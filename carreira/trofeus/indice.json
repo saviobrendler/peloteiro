@@ -1,0 +1,386 @@
+{
+ "liga:BRA1": {
+  "arquivo": "trofeus/liga-bra1.svg",
+  "pagina": "BrasileiraoA2014-.png",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "Guigoma",
+  "url": "https://commons.wikimedia.org/wiki/File:BrasileiraoA2014-.png"
+ },
+ "copa:Copa do Brasil": {
+  "arquivo": "trofeus/copa-copa-do-brasil.svg",
+  "pagina": "12.11.2025 - Troféu Copa do Brasil - Flamengo (2).jpg",
+  "fonte": "commons",
+  "licenca": "CC BY 3.0",
+  "autor": "Vinicius Loures / Câmara dos Deputados",
+  "url": "https://commons.wikimedia.org/wiki/File:12.11.2025_-_Trof%C3%A9u_Copa_do_Brasil_-_Flamengo_(2).jpg"
+ },
+ "liga:BRA2": {
+  "arquivo": "trofeus/liga-bra2.svg",
+  "pagina": "BrasileiraoB2014-.png",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "Guigoma",
+  "url": "https://commons.wikimedia.org/wiki/File:BrasileiraoB2014-.png"
+ },
+ "liga:ARG1": {
+  "arquivo": "trofeus/liga-arg1.svg",
+  "pagina": "Copa liga profesional trofeo.png",
+  "fonte": "enwiki",
+  "licenca": "não livre (uso para identificação)",
+  "autor": "Original work: Unknown Depiction: Unknown",
+  "url": "https://en.wikipedia.org/wiki/File:Copa_liga_profesional_trofeo.png"
+ },
+ "liga:URU1": {
+  "arquivo": "trofeus/liga-uru1.svg",
+  "pagina": "Silueta trofeo Campeonato Uruguayo.png",
+  "fonte": "commons",
+  "licenca": "Public domain",
+  "autor": "Unknown authorUnknown author",
+  "url": "https://commons.wikimedia.org/wiki/File:Silueta_trofeo_Campeonato_Uruguayo.png"
+ },
+ "liga:COL1": {
+  "arquivo": "trofeus/liga-col1.svg",
+  "pagina": "PrimeraA2020-.png",
+  "fonte": "commons",
+  "licenca": "CC0",
+  "autor": "LCont5",
+  "url": "https://commons.wikimedia.org/wiki/File:PrimeraA2020-.png"
+ },
+ "liga:CHI1": {
+  "arquivo": "trofeus/liga-chi1.svg",
+  "pagina": "Trofeo Primera División Chile.png",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "NicoGamer 870",
+  "url": "https://commons.wikimedia.org/wiki/File:Trofeo_Primera_Divisi%C3%B3n_Chile.png"
+ },
+ "liga:PAR1": {
+  "arquivo": "trofeus/liga-par1.svg",
+  "pagina": "CopaDePrimeraAPF2016-.png",
+  "fonte": "commons",
+  "licenca": "CC0",
+  "autor": "LCont5",
+  "url": "https://commons.wikimedia.org/wiki/File:CopaDePrimeraAPF2016-.png"
+ },
+ "liga:ECU1": {
+  "arquivo": "trofeus/liga-ecu1.svg",
+  "pagina": "Football of Ecuador - LigaPro Trophy.svg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "Sageo",
+  "url": "https://commons.wikimedia.org/wiki/File:Football_of_Ecuador_-_LigaPro_Trophy.svg"
+ },
+ "liga:PER1": {
+  "arquivo": "trofeus/liga-per1.svg",
+  "pagina": "Trofeoperu.svg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "(MCQ)",
+  "url": "https://commons.wikimedia.org/wiki/File:Trofeoperu.svg"
+ },
+ "liga:MEX1": {
+  "arquivo": "trofeus/liga-mex1.svg",
+  "pagina": "Liga MX Trophy.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY 2.0",
+  "autor": "Hefebreo",
+  "url": "https://commons.wikimedia.org/wiki/File:Liga_MX_Trophy.jpg"
+ },
+ "liga:MLS": {
+  "arquivo": "trofeus/liga-mls.svg",
+  "pagina": "Philip F. Anschutz Trophy (updated).jpg",
+  "fonte": "enwiki",
+  "licenca": "não livre (uso para identificação)",
+  "autor": "Designed by Casscles Design, Inc. Copyright Major League Soccer, LLC.",
+  "url": "https://en.wikipedia.org/wiki/File:Philip_F._Anschutz_Trophy_(updated).jpg"
+ },
+ "copa:US Open Cup": {
+  "arquivo": "trofeus/copa-us-open-cup.svg",
+  "pagina": "Lamarhunt.png",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "LIBRE CONOCIMIENTO",
+  "url": "https://commons.wikimedia.org/wiki/File:Lamarhunt.png"
+ },
+ "liga:ENG1": {
+  "arquivo": "trofeus/liga-eng1.svg",
+  "pagina": "Premier league trophy icon.png",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 2.5",
+  "autor": "Riccardo de Conciliis",
+  "url": "https://commons.wikimedia.org/wiki/File:Premier_league_trophy_icon.png"
+ },
+ "copa:FA Cup": {
+  "arquivo": "trofeus/copa-fa-cup.svg",
+  "pagina": "FA Cup.png",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 2.5",
+  "autor": "Original work by Riccardo de conciliis at it.wikipedia.",
+  "url": "https://commons.wikimedia.org/wiki/File:FA_Cup.png"
+ },
+ "liga:ENG2": {
+  "arquivo": "trofeus/liga-eng2.svg",
+  "pagina": "Football league championship cup.svg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "MacMoreno",
+  "url": "https://commons.wikimedia.org/wiki/File:Football_league_championship_cup.svg"
+ },
+ "liga:ESP1": {
+  "arquivo": "trofeus/liga-esp1.svg",
+  "pagina": "Trofeo de La Liga 9900.jpg",
+  "fonte": "commons",
+  "licenca": "CC0",
+  "autor": "Lisímaco de Egipto",
+  "url": "https://commons.wikimedia.org/wiki/File:Trofeo_de_La_Liga_9900.jpg"
+ },
+ "copa:Copa do Rei": {
+  "arquivo": "trofeus/copa-copa-do-rei.svg",
+  "pagina": "Copa del Rey 2010.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "CarlosVdeHabsburgo",
+  "url": "https://commons.wikimedia.org/wiki/File:Copa_del_Rey_2010.jpg"
+ },
+ "liga:ITA1": {
+  "arquivo": "trofeus/liga-ita1.svg",
+  "pagina": "Coppa Campioni d’Italia.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "RichiWarrior05",
+  "url": "https://commons.wikimedia.org/wiki/File:Coppa_Campioni_d%E2%80%99Italia.jpg"
+ },
+ "copa:Coppa Italia": {
+  "arquivo": "trofeus/copa-coppa-italia.svg",
+  "pagina": "Coppa Italia trophy icon.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "RichiWarrior05",
+  "url": "https://commons.wikimedia.org/wiki/File:Coppa_Italia_trophy_icon.jpg"
+ },
+ "liga:GER1": {
+  "arquivo": "trofeus/liga-ger1.svg",
+  "pagina": "desenho próprio",
+  "fonte": "proprio",
+  "licenca": "desenho feito para o jogo",
+  "autor": "—",
+  "url": ""
+ },
+ "copa:Copa da Alemanha": {
+  "arquivo": "trofeus/copa-copa-da-alemanha.svg",
+  "pagina": "2018-09-17 Eintracht Frankfurt Golf Open DFB Pokal-8909.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 3.0 de",
+  "autor": "Olaf Kosinsky",
+  "url": "https://commons.wikimedia.org/wiki/File:2018-09-17_Eintracht_Frankfurt_Golf_Open_DFB_Pokal-8909.jpg"
+ },
+ "liga:FRA1": {
+  "arquivo": "trofeus/liga-fra1.svg",
+  "pagina": "Ligue 1 Trophy 2024.png",
+  "fonte": "commons",
+  "licenca": "CC0",
+  "autor": "Papertop",
+  "url": "https://commons.wikimedia.org/wiki/File:Ligue_1_Trophy_2024.png"
+ },
+ "copa:Copa da França": {
+  "arquivo": "trofeus/copa-copa-da-franca.svg",
+  "pagina": "Coupe de France trophy.png",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "MacMoreno",
+  "url": "https://commons.wikimedia.org/wiki/File:Coupe_de_France_trophy.png"
+ },
+ "copa:Taça de Portugal": {
+  "arquivo": "trofeus/copa-taca-de-portugal.svg",
+  "pagina": "Taça de Portugal Trophy.png",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "MacMoreno",
+  "url": "https://commons.wikimedia.org/wiki/File:Ta%C3%A7a_de_Portugal_Trophy.png"
+ },
+ "liga:NED1": {
+  "arquivo": "trofeus/liga-ned1.svg",
+  "pagina": "desenho próprio",
+  "fonte": "proprio",
+  "licenca": "desenho feito para o jogo",
+  "autor": "—",
+  "url": ""
+ },
+ "copa:Copa da Holanda": {
+  "arquivo": "trofeus/copa-copa-da-holanda.svg",
+  "pagina": "KNVB Trophy.png",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "MacMoreno",
+  "url": "https://commons.wikimedia.org/wiki/File:KNVB_Trophy.png"
+ },
+ "liga:TUR1": {
+  "arquivo": "trofeus/liga-tur1.svg",
+  "pagina": "Spor Toto Süper Lig 2018-2019 Sezonu Kupası.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "Olmamisbadem",
+  "url": "https://commons.wikimedia.org/wiki/File:Spor_Toto_S%C3%BCper_Lig_2018-2019_Sezonu_Kupas%C4%B1.jpg"
+ },
+ "copa:Copa da Turquia": {
+  "arquivo": "trofeus/copa-copa-da-turquia.svg",
+  "pagina": "2010-11 Turkish Cup.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "İbrahimferhadli",
+  "url": "https://commons.wikimedia.org/wiki/File:2010-11_Turkish_Cup.jpg"
+ },
+ "copa:Copa da Escócia": {
+  "arquivo": "trofeus/copa-copa-da-escocia.svg",
+  "pagina": "Scottish cup.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 3.0",
+  "autor": "Isaac Freeman",
+  "url": "https://commons.wikimedia.org/wiki/File:Scottish_cup.jpg"
+ },
+ "liga:AUT1": {
+  "arquivo": "trofeus/liga-aut1.svg",
+  "pagina": "desenho próprio",
+  "fonte": "proprio",
+  "licenca": "desenho feito para o jogo",
+  "autor": "—",
+  "url": ""
+ },
+ "copa:Copa da Áustria": {
+  "arquivo": "trofeus/copa-copa-da-austria.svg",
+  "pagina": "ÖFB-Cup seit 2004.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 2.0",
+  "autor": "Steindy",
+  "url": "https://commons.wikimedia.org/wiki/File:%C3%96FB-Cup_seit_2004.jpg"
+ },
+ "liga:GRE1": {
+  "arquivo": "trofeus/liga-gre1.svg",
+  "pagina": "Greece Super League.svg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 3.0",
+  "autor": "Luigi Chiesa",
+  "url": "https://commons.wikimedia.org/wiki/File:Greece_Super_League.svg"
+ },
+ "copa:Copa do Rei Saudita": {
+  "arquivo": "trofeus/copa-copa-do-rei-saudita.svg",
+  "pagina": "كأس خادم الحرمين الشريفين.png",
+  "fonte": "commons",
+  "licenca": "CC0",
+  "autor": "الاتحاد السعودي لكرة القدم",
+  "url": "https://commons.wikimedia.org/wiki/File:%D9%83%D8%A3%D8%B3_%D8%AE%D8%A7%D8%AF%D9%85_%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86_%D8%A7%D9%84%D8%B4%D8%B1%D9%8A%D9%81%D9%8A%D9%86.png"
+ },
+ "comp:Champions League": {
+  "arquivo": "trofeus/comp-champions-league.svg",
+  "pagina": "Trofeo UEFA Champions League.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY 2.0",
+  "autor": "David Flores",
+  "url": "https://commons.wikimedia.org/wiki/File:Trofeo_UEFA_Champions_League.jpg"
+ },
+ "comp:Europa League": {
+  "arquivo": "trofeus/comp-europa-league.svg",
+  "pagina": "Europa league trophy.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "Damine178",
+  "url": "https://commons.wikimedia.org/wiki/File:Europa_league_trophy.jpg"
+ },
+ "comp:Libertadores": {
+  "arquivo": "trofeus/comp-libertadores.svg",
+  "pagina": "desenho próprio",
+  "fonte": "proprio",
+  "licenca": "desenho feito para o jogo",
+  "autor": "—",
+  "url": ""
+ },
+ "comp:Sul-Americana": {
+  "arquivo": "trofeus/comp-sul-americana.svg",
+  "pagina": "CopaSulamericana2002-.png",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "Guigoma",
+  "url": "https://commons.wikimedia.org/wiki/File:CopaSulamericana2002-.png"
+ },
+ "comp:Copa do Mundo de Clubes da FIFA": {
+  "arquivo": "trofeus/comp-copa-do-mundo-de-clubes-da-fifa.svg",
+  "pagina": "CWC Trophy 2025.png",
+  "fonte": "commons",
+  "licenca": "Public domain",
+  "autor": "User34790",
+  "url": "https://commons.wikimedia.org/wiki/File:CWC_Trophy_2025.png"
+ },
+ "comp:Copa do Mundo": {
+  "arquivo": "trofeus/comp-copa-do-mundo.svg",
+  "pagina": "FIFA World Cup Trophy at National Football Museum, Manchester 02.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "Ank Kumar",
+  "url": "https://commons.wikimedia.org/wiki/File:FIFA_World_Cup_Trophy_at_National_Football_Museum,_Manchester_02.jpg"
+ },
+ "comp:Eurocopa": {
+  "arquivo": "trofeus/comp-eurocopa.svg",
+  "pagina": "Coupe Henri Delaunay 2017.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 3.0",
+  "autor": "Кирилл Венедиктов",
+  "url": "https://commons.wikimedia.org/wiki/File:Coupe_Henri_Delaunay_2017.jpg"
+ },
+ "comp:Copa América": {
+  "arquivo": "trofeus/comp-copa-america.svg",
+  "pagina": "Copa america trofeo.jpg",
+  "fonte": "commons",
+  "licenca": "Public domain",
+  "autor": "Casa Escasany de Buenos Aires (trophy) Hazaña17 (photo)",
+  "url": "https://commons.wikimedia.org/wiki/File:Copa_america_trofeo.jpg"
+ },
+ "comp:Copa Ouro": {
+  "arquivo": "trofeus/comp-copa-ouro.svg",
+  "pagina": "CONCACAF - Gold Cup.svg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 3.0",
+  "autor": "Original work by 0 Noctis 0 at it.wikipedia.",
+  "url": "https://commons.wikimedia.org/wiki/File:CONCACAF_-_Gold_Cup.svg"
+ },
+ "comp:Copa da Ásia": {
+  "arquivo": "trofeus/comp-copa-da-asia.svg",
+  "pagina": "Asian cup trophy 2019-.png",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "Jefferestiw",
+  "url": "https://commons.wikimedia.org/wiki/File:Asian_cup_trophy_2019-.png"
+ },
+ "comp:Copa Africana de Nações": {
+  "arquivo": "trofeus/comp-copa-africana-de-nacoes.svg",
+  "pagina": "Trophée CAN (1).jpg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "Jeanpierrekepseu",
+  "url": "https://commons.wikimedia.org/wiki/File:Troph%C3%A9e_CAN_(1).jpg"
+ },
+ "comp:Ouro Olímpico": {
+  "arquivo": "trofeus/comp-ouro-olimpico.svg",
+  "pagina": "Gold medal.svg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 2.5",
+  "autor": "B1mbo",
+  "url": "https://commons.wikimedia.org/wiki/File:Gold_medal.svg"
+ },
+ "premio:bola": {
+  "arquivo": "trofeus/premio-bola.svg",
+  "pagina": "Zinedine Zidane's 1998 Ballon d'Or trophy, Real Madrid Museum, Santiago Bernabéu, Madrid, Spain (Ank Kumar, Infosys Limited) 01.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "Ank Kumar",
+  "url": "https://commons.wikimedia.org/wiki/File:Zinedine_Zidane%27s_1998_Ballon_d%27Or_trophy,_Real_Madrid_Museum,_Santiago_Bernab%C3%A9u,_Madrid,_Spain_(Ank_Kumar,_Infosys_Limited)_01.jpg"
+ },
+ "premio:chuteira": {
+  "arquivo": "trofeus/premio-chuteira.svg",
+  "pagina": "2011 ESM European Golden Shoe Award CR7 Museum.jpg",
+  "fonte": "commons",
+  "licenca": "CC BY-SA 4.0",
+  "autor": "Tkotw12",
+  "url": "https://commons.wikimedia.org/wiki/File:2011_ESM_European_Golden_Shoe_Award_CR7_Museum.jpg"
+ }
+}

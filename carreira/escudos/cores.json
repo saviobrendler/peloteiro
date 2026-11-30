@@ -1,0 +1,1654 @@
+{
+"aberdeen-sco": [
+"#df0916",
+"#f4f4f4"
+],
+"academia-puerto-cabello-ven": [
+"#272982",
+"#fd4c01"
+],
+"aek-atenas-gre": [
+"#fcd30e",
+"#594e2c"
+],
+"ajax-ned": [
+"#f4f4f4",
+"#d2122e"
+],
+"al-ahli-ksa": [
+"#008357",
+"#f4f4f4"
+],
+"al-ettifaq-ksa": [
+"#2e4532",
+"#f4f4f4"
+],
+"al-fateh-ksa": [
+"#00e200",
+"#003ce3"
+],
+"al-hilal-ksa": [
+"#005bab",
+"#f4f4f4"
+],
+"al-ittihad-ksa": [
+"#fcd116",
+"#111111"
+],
+"al-nassr-ksa": [
+"#fcd116",
+"#1f2d65"
+],
+"al-qadsiah-ksa": [
+"#ec0000",
+"#f4f4f4"
+],
+"al-shabab-ksa": [
+"#fefefe",
+"#111111"
+],
+"al-taawoun-ksa": [
+"#003665",
+"#e6d416"
+],
+"alanyaspor-tur": [
+"#594730",
+"#da8531"
+],
+"alaves-esp": [
+"#03329f",
+"#97aad7"
+],
+"aldosivi-arg": [
+"#55a763",
+"#f1d925"
+],
+"alianza-lima-per": [
+"#0b2a5b",
+"#f4f4f4"
+],
+"almeria-esp": [
+"#fecf00",
+"#912a1e"
+],
+"alverca-por": [
+"#c49c24",
+"#f4f4f4"
+],
+"always-ready-bol": [
+"#b8423e",
+"#f4f4f4"
+],
+"america-de-cali-col": [
+"#d61f26",
+"#f4f4f4"
+],
+"america-mex": [
+"#ffd200",
+"#002b5c"
+],
+"america-mg-bra": [
+"#0b6435",
+"#f4f4f4"
+],
+"anderlecht-bel": [
+"#4b2e83",
+"#f4f4f4"
+],
+"angers-fra": [
+"#130d0b",
+"#f4f4f4"
+],
+"antalyaspor-tur": [
+"#eb252e",
+"#f6a1a5"
+],
+"antwerp-bel": [
+"#c21425",
+"#dfbeb6"
+],
+"argentinos-juniors-arg": [
+"#0a3b88",
+"#c42336"
+],
+"aris-gre": [
+"#fcd110",
+"#342d1d"
+],
+"arouca-por": [
+"#fdea1f",
+"#475d83"
+],
+"arsenal-eng": [
+"#ef0107",
+"#f4f4f4"
+],
+"aston-villa-eng": [
+"#670e36",
+"#95bfe5"
+],
+"atalanta-ita": [
+"#0865ae",
+"#f4f4f4"
+],
+"athletic-bilbao-esp": [
+"#d50000",
+"#f4f4f4"
+],
+"athletic-mg-bra": [
+"#fefefe",
+"#111111"
+],
+"athletico-pr-bra": [
+"#c8102e",
+"#111111"
+],
+"atlanta-united-usa": [
+"#aa9667",
+"#7f2330"
+],
+"atlas-mex": [
+"#ec1c24",
+"#f4f4f4"
+],
+"atletico-de-madrid-esp": [
+"#cb3524",
+"#f4f4f4"
+],
+"atletico-go-bra": [
+"#540101",
+"#bf877e"
+],
+"atletico-mg-bra": [
+"#111111",
+"#f4f4f4"
+],
+"atletico-nacional-col": [
+"#00843d",
+"#f4f4f4"
+],
+"atletico-san-luis-mex": [
+"#73374a",
+"#f4f4f4"
+],
+"atletico-tucuman-arg": [
+"#8ab8e4",
+"#111111"
+],
+"audax-italiano-chi": [
+"#1d4694",
+"#e8bf84"
+],
+"augsburg-ger": [
+"#bf4636",
+"#edca85"
+],
+"austin-fc-usa": [
+"#00ae3f",
+"#f4f4f4"
+],
+"austria-viena-aut": [
+"#431578",
+"#f4f4f4"
+],
+"auxerre-fra": [
+"#004da0",
+"#f4f4f4"
+],
+"avai-bra": [
+"#006698",
+"#f4f4f4"
+],
+"avs-por": [
+"#ab2a33",
+"#c96856"
+],
+"az-alkmaar-ned": [
+"#da0021",
+"#f4f4f4"
+],
+"bahia-bra": [
+"#0050a0",
+"#e0001a"
+],
+"banfield-arg": [
+"#01933e",
+"#f4f4f4"
+],
+"barcelona-esp": [
+"#a50044",
+"#004d98"
+],
+"barcelona-sc-ecu": [
+"#fcd116",
+"#111111"
+],
+"barracas-central-arg": [
+"#e20013",
+"#e8d1ce"
+],
+"basaksehir-tur": [
+"#1c496f",
+"#add2e5"
+],
+"basel-sui": [
+"#d50000",
+"#0033a0"
+],
+"bayer-leverkusen-ger": [
+"#e32221",
+"#111111"
+],
+"bayern-de-munique-ger": [
+"#dc052d",
+"#f4f4f4"
+],
+"belgrano-arg": [
+"#00baf0",
+"#f4f4f4"
+],
+"benfica-por": [
+"#e20e0e",
+"#f4f4f4"
+],
+"besiktas-tur": [
+"#111111",
+"#f4f4f4"
+],
+"birmingham-city-eng": [
+"#224091",
+"#8e9dc6"
+],
+"blackburn-rovers-eng": [
+"#1d928f",
+"#692f1e"
+],
+"blau-wei-linz-aut": [
+"#014493",
+"#f4f4f4"
+],
+"boca-juniors-arg": [
+"#003da5",
+"#f7c600"
+],
+"bolivar-bol": [
+"#8cd6f7",
+"#015398"
+],
+"bologna-ita": [
+"#162737",
+"#9f1e32"
+],
+"borussia-dortmund-ger": [
+"#fde100",
+"#111111"
+],
+"borussia-m-gladbach-ger": [
+"#000000",
+"#f4f4f4"
+],
+"boston-river-uru": [
+"#215e32",
+"#f51f2a"
+],
+"botafogo-bra": [
+"#111111",
+"#f4f4f4"
+],
+"botafogo-sp-bra": [
+"#b95959",
+"#f0e8c7"
+],
+"bournemouth-eng": [
+"#963b39",
+"#6d0a0c"
+],
+"braga-por": [
+"#b43a2d",
+"#f4f4f4"
+],
+"bragantino-bra": [
+"#f4f4f4",
+"#d50000"
+],
+"brentford-eng": [
+"#c10000",
+"#f4f4f4"
+],
+"brest-fra": [
+"#327fa6",
+"#bc3323"
+],
+"brighton-eng": [
+"#004797",
+"#c5d4e4"
+],
+"bristol-city-eng": [
+"#e21c25",
+"#590b0e"
+],
+"bucaramanga-col": [
+"#fdf400",
+"#005a13"
+],
+"burnley-eng": [
+"#5e0040",
+"#f4f4f4"
+],
+"cadiz-esp": [
+"#635b1e",
+"#fee904"
+],
+"cagliari-ita": [
+"#0c2241",
+"#ae0a22"
+],
+"carabobo-ven": [
+"#5a0607",
+"#c7934b"
+],
+"caracas-fc-ven": [
+"#a93730",
+"#e5e159"
+],
+"casa-pia-por": [
+"#e72c2c",
+"#f4f4f4"
+],
+"ceara-bra": [
+"#111111",
+"#f4f4f4"
+],
+"celta-de-vigo-esp": [
+"#c4f2f2",
+"#fd0000"
+],
+"celtic-sco": [
+"#018749",
+"#f4f4f4"
+],
+"central-cordoba-arg": [
+"#000000",
+"#f4f4f4"
+],
+"cercle-brugge-bel": [
+"#05d61d",
+"#f4f4f4"
+],
+"cerro-largo-uru": [
+"#1e3d8b",
+"#afbad6"
+],
+"cerro-porteno-par": [
+"#0033a0",
+"#d50000"
+],
+"cf-montreal-usa": [
+"#003ca5",
+"#f4f4f4"
+],
+"chapecoense-bra": [
+"#00843d",
+"#f4f4f4"
+],
+"charleroi-bel": [
+"#736c19",
+"#c8bf51"
+],
+"charlotte-fc-usa": [
+"#2687c3",
+"#f4f4f4"
+],
+"charlton-athletic-eng": [
+"#d8272a",
+"#f4f4f4"
+],
+"chelsea-eng": [
+"#034694",
+"#f4f4f4"
+],
+"chicago-fire-usa": [
+"#7accee",
+"#af0616"
+],
+"chivas-mex": [
+"#cd1041",
+"#f4f4f4"
+],
+"club-brugge-bel": [
+"#0076c0",
+"#111111"
+],
+"colo-colo-chi": [
+"#f4f4f4",
+"#111111"
+],
+"colonia-ger": [
+"#e1010b",
+"#f4f4f4"
+],
+"colorado-rapids-usa": [
+"#8b2433",
+"#f4f4f4"
+],
+"columbus-crew-usa": [
+"#d4c541",
+"#f4f4f4"
+],
+"como-ita": [
+"#10416a",
+"#f4f4f4"
+],
+"coquimbo-unido-chi": [
+"#fceb04",
+"#f4f4f4"
+],
+"corinthians-bra": [
+"#f4f4f4",
+"#111111"
+],
+"coritiba-bra": [
+"#00543c",
+"#f4f4f4"
+],
+"coventry-city-eng": [
+"#4f1f1c",
+"#89713f"
+],
+"crb-bra": [
+"#cb2d30",
+"#edb8b9"
+],
+"cremonese-ita": [
+"#d09c52",
+"#ba1b20"
+],
+"criciuma-bra": [
+"#fbc400",
+"#f4f4f4"
+],
+"cruz-azul-mex": [
+"#0047ab",
+"#f4f4f4"
+],
+"cruzeiro-bra": [
+"#0033a0",
+"#f4f4f4"
+],
+"crystal-palace-eng": [
+"#0152a3",
+"#f4f4f4"
+],
+"cuiaba-bra": [
+"#006733",
+"#fddf18"
+],
+"d-c-united-usa": [
+"#231e20",
+"#f4f4f4"
+],
+"danubio-uru": [
+"#fefefe",
+"#111111"
+],
+"defensa-y-justicia-arg": [
+"#00722c",
+"#fedd00"
+],
+"defensor-sporting-uru": [
+"#53028b",
+"#9563af"
+],
+"dender-bel": [
+"#33376e",
+"#eb1e28"
+],
+"deportes-tolima-col": [
+"#8a2e2f",
+"#e6bd2d"
+],
+"deportivo-cali-col": [
+"#007837",
+"#f4f4f4"
+],
+"deportivo-la-coruna-esp": [
+"#9f3667",
+"#b89b6e"
+],
+"deportivo-riestra-arg": [
+"#222122",
+"#f4f4f4"
+],
+"deportivo-tachira-ven": [
+"#f5d045",
+"#111111"
+],
+"derby-county-eng": [
+"#11100c",
+"#f4f4f4"
+],
+"dinamo-zagreb-cro": [
+"#0033a0",
+"#f4f4f4"
+],
+"dundee-united-sco": [
+"#f46403",
+"#f4f4f4"
+],
+"eibar-esp": [
+"#2c295d",
+"#27709b"
+],
+"eintracht-frankfurt-ger": [
+"#e0020b",
+"#f5aeb1"
+],
+"elche-esp": [
+"#e0c274",
+"#892b4d"
+],
+"emelec-ecu": [
+"#1249a0",
+"#f4f4f4"
+],
+"espanyol-esp": [
+"#df0d16",
+"#4095b7"
+],
+"estoril-por": [
+"#4c4f93",
+"#1c77c1"
+],
+"estrela-da-amadora-por": [
+"#f6c359",
+"#be3b23"
+],
+"estudiantes-arg": [
+"#d50000",
+"#f4f4f4"
+],
+"estudiantes-rc-arg": [
+"#008bd0",
+"#f4f4f4"
+],
+"everton-chi": [
+"#013262",
+"#e9bd21"
+],
+"everton-eng": [
+"#003399",
+"#f4f4f4"
+],
+"excelsior-ned": [
+"#570009",
+"#f4f4f4"
+],
+"famalicao-por": [
+"#e1ba14",
+"#193049"
+],
+"fc-cincinnati-usa": [
+"#1b2f65",
+"#dc542f"
+],
+"fc-dallas-usa": [
+"#192757",
+"#732047"
+],
+"fc-tokyo-jpn": [
+"#10216c",
+"#940c33"
+],
+"fenerbahce-tur": [
+"#163962",
+"#ffed00"
+],
+"feyenoord-ned": [
+"#e4002b",
+"#f4f4f4"
+],
+"fiorentina-ita": [
+"#61358b",
+"#c53940"
+],
+"flamengo-bra": [
+"#c8102e",
+"#111111"
+],
+"fluminense-bra": [
+"#7a1b2f",
+"#00643c"
+],
+"fortaleza-bra": [
+"#0b3d91",
+"#d50000"
+],
+"fortuna-sittard-ned": [
+"#0a684c",
+"#e9d87c"
+],
+"freiburg-ger": [
+"#fefefe",
+"#111111"
+],
+"fulham-eng": [
+"#8b0e0e",
+"#f4f4f4"
+],
+"galatasaray-tur": [
+"#a90432",
+"#fdb912"
+],
+"gamba-osaka-jpn": [
+"#054582",
+"#f4f4f4"
+],
+"genk-bel": [
+"#024a93",
+"#f4f4f4"
+],
+"genoa-ita": [
+"#ae1a19",
+"#fcd514"
+],
+"gent-bel": [
+"#1c63b7",
+"#a2bee1"
+],
+"getafe-esp": [
+"#2978a3",
+"#87ae6a"
+],
+"gil-vicente-por": [
+"#e21f2a",
+"#2c4888"
+],
+"gimnasia-lp-arg": [
+"#1b2267",
+"#f4f4f4"
+],
+"gimnasia-mendoza-arg": [
+"#000000",
+"#f4f4f4"
+],
+"girona-esp": [
+"#ce0b28",
+"#f4f4f4"
+],
+"go-ahead-eagles-ned": [
+"#fde401",
+"#c30311"
+],
+"goias-bra": [
+"#00843d",
+"#f4f4f4"
+],
+"goztepe-tur": [
+"#e71d29",
+"#fdda00"
+],
+"granada-esp": [
+"#c31733",
+"#f4f4f4"
+],
+"gremio-bra": [
+"#0d80bf",
+"#111111"
+],
+"groningen-ned": [
+"#008c59",
+"#9dd3bf"
+],
+"guarani-par": [
+"#fdcb00",
+"#403400"
+],
+"hajduk-split-cro": [
+"#254299",
+"#e61e27"
+],
+"hamburgo-ger": [
+"#1d5bb2",
+"#f4f4f4"
+],
+"hartberg-aut": [
+"#259cd6",
+"#d6e3e8"
+],
+"hearts-sco": [
+"#9e172f",
+"#ce9f85"
+],
+"heerenveen-ned": [
+"#004d9e",
+"#d70d1c"
+],
+"heidenheim-ger": [
+"#1b447c",
+"#e10019"
+],
+"hellas-verona-ita": [
+"#002e6a",
+"#f4f4f4"
+],
+"heracles-ned": [
+"#000000",
+"#f4f4f4"
+],
+"hibernian-sco": [
+"#2d5245",
+"#f4f4f4"
+],
+"hoffenheim-ger": [
+"#165aa3",
+"#c2d3e7"
+],
+"houston-dynamo-usa": [
+"#ce8853",
+"#5d361b"
+],
+"huachipato-chi": [
+"#3396cd",
+"#f4f4f4"
+],
+"hull-city-eng": [
+"#f18901",
+"#f4f4f4"
+],
+"huracan-arg": [
+"#e20a14",
+"#f49fa4"
+],
+"independiente-arg": [
+"#d50000",
+"#f4f4f4"
+],
+"independiente-del-valle-ecu": [
+"#000000",
+"#f4f4f4"
+],
+"independiente-medellin-col": [
+"#fd2331",
+"#dac9b2"
+],
+"independiente-rivadavia-arg": [
+"#291871",
+"#f4f4f4"
+],
+"instituto-arg": [
+"#e11a2b",
+"#f7c2c6"
+],
+"inter-de-milao-ita": [
+"#0068a8",
+"#111111"
+],
+"inter-miami-usa": [
+"#f7b5cd",
+"#231f20"
+],
+"internacional-bra": [
+"#d50000",
+"#f4f4f4"
+],
+"ipswich-town-eng": [
+"#103b86",
+"#ca1936"
+],
+"juarez-mex": [
+"#20a52f",
+"#6c2524"
+],
+"junior-col": [
+"#052d97",
+"#d41f10"
+],
+"juventude-bra": [
+"#00843d",
+"#f4f4f4"
+],
+"juventus-ita": [
+"#111111",
+"#f4f4f4"
+],
+"kas-mpasa-tur": [
+"#000082",
+"#900d34"
+],
+"kashima-antlers-jpn": [
+"#b7173e",
+"#f4f4f4"
+],
+"kawasaki-frontale-jpn": [
+"#3da1da",
+"#f4f4f4"
+],
+"kilmarnock-sco": [
+"#293361",
+"#f4f4f4"
+],
+"konyaspor-tur": [
+"#216646",
+"#f4f4f4"
+],
+"la-galaxy-usa": [
+"#00245d",
+"#ffd200"
+],
+"la-louviere-bel": [
+"#008459",
+"#f4f4f4"
+],
+"lafc-usa": [
+"#c3a365",
+"#111111"
+],
+"lanus-arg": [
+"#7b1d2a",
+"#f4f4f4"
+],
+"las-palmas-esp": [
+"#0b5399",
+"#e9cd4c"
+],
+"lask-aut": [
+"#fefefe",
+"#111111"
+],
+"lazio-ita": [
+"#87d8f7",
+"#f4f4f4"
+],
+"ldu-quito-ecu": [
+"#f4f4f4",
+"#0033a0"
+],
+"le-havre-fra": [
+"#b5d8ef",
+"#193260"
+],
+"lecce-ita": [
+"#002755",
+"#b0945a"
+],
+"leeds-united-eng": [
+"#fedd1b",
+"#0361a7"
+],
+"leganes-esp": [
+"#2a5a2b",
+"#d3a11d"
+],
+"leicester-city-eng": [
+"#145ba1",
+"#ccb861"
+],
+"lens-fra": [
+"#b51315",
+"#dcb639"
+],
+"leon-mex": [
+"#0f7a50",
+"#d4bb50"
+],
+"levante-esp": [
+"#730729",
+"#b79e57"
+],
+"libertad-par": [
+"#020202",
+"#f4f4f4"
+],
+"lille-fra": [
+"#221f69",
+"#d32622"
+],
+"liverpool-eng": [
+"#c8102e",
+"#f4f4f4"
+],
+"liverpool-uru": [
+"#003397",
+"#f4f4f4"
+],
+"londrina-bra": [
+"#437d94",
+"#88b9d6"
+],
+"lorient-fra": [
+"#de8838",
+"#f4f4f4"
+],
+"lugano-sui": [
+"#000000",
+"#f4f4f4"
+],
+"luzern-sui": [
+"#05539d",
+"#e9e594"
+],
+"lyon-fra": [
+"#f4f4f4",
+"#1d3fa5"
+],
+"mainz-ger": [
+"#e20511",
+"#f4f4f4"
+],
+"malaga-esp": [
+"#c69a0c",
+"#08438c"
+],
+"mallorca-esp": [
+"#ed1624",
+"#e3d305"
+],
+"manchester-city-eng": [
+"#6cabdd",
+"#1c2c5b"
+],
+"manchester-united-eng": [
+"#da291c",
+"#111111"
+],
+"mazatlan-mex": [
+"#56377b",
+"#f4f4f4"
+],
+"mechelen-bel": [
+"#d12218",
+"#edbc45"
+],
+"metz-fra": [
+"#731013",
+"#f4f4f4"
+],
+"middlesbrough-eng": [
+"#c31131",
+"#e59aa8"
+],
+"milan-ita": [
+"#fb090b",
+"#111111"
+],
+"millonarios-col": [
+"#0033a0",
+"#f4f4f4"
+],
+"millwall-eng": [
+"#00357a",
+"#f4f4f4"
+],
+"minnesota-united-usa": [
+"#9bd5f1",
+"#111111"
+],
+"mirassol-bra": [
+"#f7d116",
+"#007a3d"
+],
+"monaco-fra": [
+"#e51b22",
+"#f4f4f4"
+],
+"monterrey-mex": [
+"#002b5c",
+"#f4f4f4"
+],
+"montevideo-wanderers-uru": [
+"#fefefe",
+"#111111"
+],
+"moreirense-por": [
+"#ae9612",
+"#406e20"
+],
+"motherwell-sco": [
+"#f9b82d",
+"#79133e"
+],
+"nac-breda-ned": [
+"#fddf24",
+"#111111"
+],
+"nacional-por": [
+"#eabc04",
+"#5a2e67"
+],
+"nacional-uru": [
+"#f4f4f4",
+"#0033a0"
+],
+"nantes-fra": [
+"#fdda00",
+"#01a359"
+],
+"napoli-ita": [
+"#12a0d7",
+"#f4f4f4"
+],
+"nashville-sc-usa": [
+"#eae63a",
+"#292145"
+],
+"nautico-bra": [
+"#ec1c24",
+"#f4f4f4"
+],
+"nec-nijmegen-ned": [
+"#89564a",
+"#2d976f"
+],
+"necaxa-mex": [
+"#e0001b",
+"#f4a89f"
+],
+"neom-ksa": [
+"#0b3357",
+"#e68777"
+],
+"new-england-revolution-usa": [
+"#273d57",
+"#611635"
+],
+"new-york-city-fc-usa": [
+"#a0d3fe",
+"#111111"
+],
+"new-york-red-bulls-usa": [
+"#bf2140",
+"#e7cba5"
+],
+"newcastle-eng": [
+"#111111",
+"#f4f4f4"
+],
+"newell-s-old-boys-arg": [
+"#eb2323",
+"#f4f4f4"
+],
+"nice-fra": [
+"#c9021c",
+"#f4f4f4"
+],
+"norwich-city-eng": [
+"#028a40",
+"#b2d313"
+],
+"nottingham-forest-eng": [
+"#dd0000",
+"#f4f4f4"
+],
+"novorizontino-bra": [
+"#fbed24",
+"#111111"
+],
+"ofi-creta-gre": [
+"#000000",
+"#f4f4f4"
+],
+"oh-leuven-bel": [
+"#d10019",
+"#65a950"
+],
+"olimpia-par": [
+"#f4f4f4",
+"#111111"
+],
+"olympiacos-gre": [
+"#d50000",
+"#f4f4f4"
+],
+"olympique-de-marseille-fra": [
+"#f4f4f4",
+"#2faee0"
+],
+"once-caldas-col": [
+"#3f4b71",
+"#a60e28"
+],
+"operario-pr-bra": [
+"#161415",
+"#f4f4f4"
+],
+"orlando-city-usa": [
+"#fbe7ae",
+"#633491"
+],
+"osasuna-esp": [
+"#ceae4b",
+"#2b0243"
+],
+"osijek-cro": [
+"#4e6a8d",
+"#c4d6e0"
+],
+"oxford-united-eng": [
+"#fff600",
+"#021e59"
+],
+"pachuca-mex": [
+"#222876",
+"#f4f4f4"
+],
+"palestino-chi": [
+"#0d8440",
+"#8a1b1c"
+],
+"palmeiras-bra": [
+"#006437",
+"#ffffff"
+],
+"panathinaikos-gre": [
+"#00843d",
+"#f4f4f4"
+],
+"paok-gre": [
+"#1e1a1c",
+"#f4f4f4"
+],
+"paris-fc-fra": [
+"#84c5de",
+"#2c4765"
+],
+"paris-saint-germain-fra": [
+"#004170",
+"#da291c"
+],
+"parma-ita": [
+"#243388",
+"#dab823"
+],
+"pec-zwolle-ned": [
+"#1d58ad",
+"#70c4ee"
+],
+"penarol-uru": [
+"#f7c600",
+"#111111"
+],
+"philadelphia-union-usa": [
+"#c9b88a",
+"#0f2130"
+],
+"pisa-ita": [
+"#1c4c7b",
+"#550b11"
+],
+"platense-arg": [
+"#5b3818",
+"#f4f4f4"
+],
+"plaza-colonia-uru": [
+"#01903c",
+"#f4f4f4"
+],
+"ponte-preta-bra": [
+"#221e20",
+"#f4f4f4"
+],
+"portland-timbers-usa": [
+"#0d421d",
+"#676c17"
+],
+"porto-por": [
+"#003893",
+"#f4f4f4"
+],
+"portsmouth-eng": [
+"#273d9b",
+"#c8cbe6"
+],
+"preston-north-end-eng": [
+"#82a7c7",
+"#173365"
+],
+"psv-ned": [
+"#ed1c24",
+"#f4f4f4"
+],
+"puebla-mex": [
+"#2c4b75",
+"#f4f4f4"
+],
+"pumas-mex": [
+"#132347",
+"#f4f4f4"
+],
+"qpr-eng": [
+"#2863a8",
+"#b5c9e1"
+],
+"queretaro-mex": [
+"#fefefe",
+"#111111"
+],
+"racing-arg": [
+"#6cace4",
+"#f4f4f4"
+],
+"racing-montevideo-uru": [
+"#355227",
+"#f4f4f4"
+],
+"racing-santander-esp": [
+"#856337",
+"#4f9e45"
+],
+"rangers-sco": [
+"#1b458f",
+"#f4f4f4"
+],
+"rapid-viena-aut": [
+"#074a74",
+"#bbba1e"
+],
+"rayo-vallecano-esp": [
+"#aeaa39",
+"#86331d"
+],
+"rb-leipzig-ger": [
+"#f4f4f4",
+"#dd0741"
+],
+"rb-salzburg-aut": [
+"#f4f4f4",
+"#dd0741"
+],
+"real-betis-esp": [
+"#00954c",
+"#f4f4f4"
+],
+"real-madrid-esp": [
+"#f4f4f4",
+"#c9a227"
+],
+"real-oviedo-esp": [
+"#fed400",
+"#f4f4f4"
+],
+"real-salt-lake-usa": [
+"#20285b",
+"#895d40"
+],
+"real-sociedad-esp": [
+"#0067b1",
+"#f4f4f4"
+],
+"real-valladolid-esp": [
+"#d02731",
+"#aea759"
+],
+"real-zaragoza-esp": [
+"#fc0010",
+"#5b1930"
+],
+"remo-bra": [
+"#002a6b",
+"#f4f4f4"
+],
+"rennes-fra": [
+"#b20f0f",
+"#f4f4f4"
+],
+"rijeka-cro": [
+"#c7a169",
+"#85b5c2"
+],
+"rio-ave-por": [
+"#ca8418",
+"#581906"
+],
+"river-plate-arg": [
+"#f4f4f4",
+"#d50000"
+],
+"rizespor-tur": [
+"#fefefe",
+"#111111"
+],
+"roma-ita": [
+"#8e1f2f",
+"#f0bc42"
+],
+"rosario-central-arg": [
+"#00296f",
+"#fac901"
+],
+"samsunspor-tur": [
+"#aa0406",
+"#f4f4f4"
+],
+"san-diego-fc-usa": [
+"#697175",
+"#f4f4f4"
+],
+"san-jose-earthquakes-usa": [
+"#174466",
+"#f4f4f4"
+],
+"san-lorenzo-arg": [
+"#002b7f",
+"#cf142b"
+],
+"sanfrecce-hiroshima-jpn": [
+"#55318b",
+"#b39871"
+],
+"santa-clara-por": [
+"#d8281b",
+"#f4f4f4"
+],
+"santa-fe-col": [
+"#c01f1d",
+"#f4f4f4"
+],
+"santos-bra": [
+"#f4f4f4",
+"#111111"
+],
+"santos-laguna-mex": [
+"#017f66",
+"#aca63e"
+],
+"sao-bernardo-bra": [
+"#fbd72f",
+"#302a12"
+],
+"sao-paulo-bra": [
+"#f4f4f4",
+"#d50000"
+],
+"sarmiento-arg": [
+"#008249",
+"#baddcd"
+],
+"sassuolo-ita": [
+"#1ea351",
+"#f4f4f4"
+],
+"seattle-sounders-usa": [
+"#4fb84f",
+"#0131a2"
+],
+"servette-sui": [
+"#84142b",
+"#e4cdd2"
+],
+"sevilla-esp": [
+"#f4f4f4",
+"#d50000"
+],
+"sheffield-united-eng": [
+"#d73c3f",
+"#e7cbc7"
+],
+"sheffield-wednesday-eng": [
+"#002ea0",
+"#f4f4f4"
+],
+"sint-truiden-bel": [
+"#f5d027",
+"#0461ab"
+],
+"sion-sui": [
+"#fd0d00",
+"#f4f4f4"
+],
+"southampton-eng": [
+"#ca2038",
+"#b7956b"
+],
+"sparta-rotterdam-ned": [
+"#fefefe",
+"#111111"
+],
+"sport-bra": [
+"#c8102e",
+"#111111"
+],
+"sporting-cristal-per": [
+"#39bdf2",
+"#ffe21f"
+],
+"sporting-gijon-esp": [
+"#e2b901",
+"#e10018"
+],
+"sporting-kansas-city-usa": [
+"#002e64",
+"#9cb5d2"
+],
+"sporting-por": [
+"#008057",
+"#f4f4f4"
+],
+"st-gallen-sui": [
+"#2c8448",
+"#f4f4f4"
+],
+"st-louis-city-usa": [
+"#de0049",
+"#071838"
+],
+"st-pauli-ger": [
+"#d0131a",
+"#f4f4f4"
+],
+"standard-liege-bel": [
+"#c06140",
+"#f4f4f4"
+],
+"stoke-city-eng": [
+"#d5172e",
+"#cf8270"
+],
+"strasbourg-fra": [
+"#0b9cdc",
+"#8f4159"
+],
+"sturm-graz-aut": [
+"#fefefe",
+"#111111"
+],
+"stuttgart-ger": [
+"#b2051b",
+"#f8de79"
+],
+"sunderland-eng": [
+"#af7d54",
+"#e51227"
+],
+"swansea-city-eng": [
+"#000000",
+"#f4f4f4"
+],
+"talleres-arg": [
+"#030b2c",
+"#f4f4f4"
+],
+"telstar-ned": [
+"#f50003",
+"#0858a9"
+],
+"the-strongest-bol": [
+"#efb708",
+"#f4f4f4"
+],
+"tigre-arg": [
+"#c91e27",
+"#2d2979"
+],
+"tigres-mex": [
+"#fdb913",
+"#003da5"
+],
+"tijuana-mex": [
+"#ec1c27",
+"#f4f4f4"
+],
+"toluca-mex": [
+"#9d494c",
+"#602144"
+],
+"tondela-por": [
+"#009a2e",
+"#fbd200"
+],
+"torino-ita": [
+"#871d18",
+"#c68a46"
+],
+"toronto-fc-usa": [
+"#b60d34",
+"#c695a3"
+],
+"tottenham-eng": [
+"#f4f4f4",
+"#132257"
+],
+"toulouse-fra": [
+"#37274e",
+"#8c1e4b"
+],
+"trabzonspor-tur": [
+"#5a0d26",
+"#74b6e4"
+],
+"twente-ned": [
+"#e50018",
+"#f4f4f4"
+],
+"udinese-ita": [
+"#756340",
+"#f4f4f4"
+],
+"union-arg": [
+"#ec1c24",
+"#f4f4f4"
+],
+"union-berlin-ger": [
+"#de1422",
+"#f8d543"
+],
+"union-saint-gilloise-bel": [
+"#0674b1",
+"#ffd700"
+],
+"universidad-catolica-chi": [
+"#fefefe",
+"#111111"
+],
+"universidad-de-chile-chi": [
+"#261e60",
+"#f4f4f4"
+],
+"universitario-per": [
+"#f5f0dc",
+"#7a1b2f"
+],
+"urawa-reds-jpn": [
+"#360910",
+"#e10129"
+],
+"utrecht-ned": [
+"#014185",
+"#e3011e"
+],
+"valencia-esp": [
+"#f4f4f4",
+"#111111"
+],
+"vancouver-whitecaps-usa": [
+"#022344",
+"#9cbee3"
+],
+"vasco-bra": [
+"#111111",
+"#f4f4f4"
+],
+"velez-sarsfield-arg": [
+"#f4f4f4",
+"#0033a0"
+],
+"vila-nova-bra": [
+"#ff1b32",
+"#111111"
+],
+"villarreal-esp": [
+"#ffe667",
+"#005187"
+],
+"vissel-kobe-jpn": [
+"#000000",
+"#f4f4f4"
+],
+"vitoria-bra": [
+"#c8102e",
+"#111111"
+],
+"vitoria-de-guimaraes-por": [
+"#020202",
+"#f4f4f4"
+],
+"volendam-ned": [
+"#f26617",
+"#f4f4f4"
+],
+"watford-eng": [
+"#f12727",
+"#fbf022"
+],
+"werder-bremen-ger": [
+"#008049",
+"#9ccdb8"
+],
+"west-bromwich-eng": [
+"#091150",
+"#f4f4f4"
+],
+"west-ham-eng": [
+"#7a263a",
+"#1bb1e7"
+],
+"westerlo-bel": [
+"#005c97",
+"#ddc250"
+],
+"wilstermann-bol": [
+"#10579d",
+"#7d3e57"
+],
+"wolfsberger-aut": [
+"#211e1e",
+"#f4f4f4"
+],
+"wolfsburg-ger": [
+"#035e37",
+"#f4f4f4"
+],
+"wolverhampton-eng": [
+"#fbc133",
+"#111111"
+],
+"wrexham-eng": [
+"#007a4e",
+"#b64326"
+],
+"yokohama-f-marinos-jpn": [
+"#b68c4a",
+"#4e337a"
+],
+"young-boys-sui": [
+"#fcd116",
+"#111111"
+],
+"zulte-waregem-bel": [
+"#1f8a45",
+"#d80241"
+],
+"zurich-sui": [
+"#172a52",
+"#f4f4f4"
+]
+}

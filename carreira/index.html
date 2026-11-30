@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07130f">
+<meta name="description" content="Simulador de carreira de futebol: da base aos 16 anos até virar lenda. Clubes reais, Champions, Libertadores, Copa do Mundo e Bola de Ouro em poucos minutos.">
+<title>Rumo ao Estrelato · simulador de carreira de futebol</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Rumo ao Estrelato">
+<meta property="og:image" content="https://rumo-ao-estrelato-tau.vercel.app/icones/icone-512.png">
+<meta property="og:url" content="https://rumo-ao-estrelato-tau.vercel.app/">
+<meta property="og:description" content="Da base aos 16 anos até a Bola de Ouro. Quantos minutos você leva para virar estrela?">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".35" stop-color="#f5c542"/><stop offset=".7" stop-color="#c8901c"/><stop offset="1" stop-color="#8a5a0c"/></linearGradient>
+    <linearGradient id="prata" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#cfd6dc"/><stop offset="1" stop-color="#7c8791"/></linearGradient>
+    <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd2a8"/><stop offset=".5" stop-color="#c47a3c"/><stop offset="1" stop-color="#7a4318"/></linearGradient>
+  </defs>
+  <symbol id="t-liga" viewBox="0 0 64 64"><path d="M20 13h-7c0 9 4 13 9 14M44 13h7c0 9-4 13-9 14" fill="none" stroke="url(#ouro)" stroke-width="3.2" stroke-linecap="round"/><path d="M19 8h26v7c0 11-5 18-13 20-8-2-13-9-13-20z" fill="url(#ouro)"/><rect x="29" y="34" width="6" height="9" fill="url(#ouro)"/><rect x="22" y="43" width="20" height="5" rx="1.5" fill="url(#ouro)"/><rect x="18" y="48" width="28" height="8" rx="2" fill="#3a2a10"/><rect x="21" y="50.5" width="22" height="3" rx="1" fill="url(#ouro)"/></symbol>
+  <symbol id="t-ucl" viewBox="0 0 64 64"><path d="M25 12C9 7 6 32 26 31M39 12c16-5 19 20-1 19" fill="none" stroke="url(#prata)" stroke-width="4" stroke-linecap="round"/><path d="M24 7h16c0 15-2 24-8 28-6-4-8-13-8-28z" fill="url(#prata)"/><rect x="29.5" y="34" width="5" height="10" fill="url(#prata)"/><path d="M23 44h18l3 6H20z" fill="url(#prata)"/><rect x="19" y="50" width="26" height="7" rx="2" fill="#26313b"/></symbol>
+  <symbol id="t-liberta" viewBox="0 0 64 64"><circle cx="32" cy="9" r="5" fill="url(#prata)"/><path d="M24 15h16l-3 12h-10z" fill="url(#prata)"/><rect x="29.5" y="27" width="5" height="16" fill="url(#prata)"/><path d="M26 43h12l4 6H22z" fill="url(#prata)"/><rect x="18" y="49" width="28" height="9" rx="2" fill="#2a1f12"/><rect x="21" y="51.5" width="22" height="2.5" rx="1" fill="url(#ouro)"/></symbol>
+  <symbol id="t-copaMundo" viewBox="0 0 64 64"><circle cx="32" cy="15" r="10" fill="url(#ouro)"/><path d="M26 19c-1 7 4 9 4 15 0 6-4 9-4 15h12c0-6-4-9-4-15 0-6 5-8 4-15" fill="url(#ouro)"/><path d="M24 49h16v3H24z" fill="#1f7a3e"/><path d="M23 52h18v5H23z" fill="url(#ouro)"/><path d="M27 12c3-3 7-3 10 0" fill="none" stroke="#a9741a" stroke-width="1.6"/></symbol>
+  <symbol id="t-contSel" viewBox="0 0 64 64"><circle cx="32" cy="7" r="3" fill="url(#prata)"/><path d="M22 14c0-5 5-6 10-6s10 1 10 6z" fill="url(#prata)"/><path d="M21 15h22c0 12-4 19-11 21-7-2-11-9-11-21z" fill="url(#prata)"/><path d="M21 18h-6c0 7 3 10 7 11M43 18h6c0 7-3 10-7 11" fill="none" stroke="url(#prata)" stroke-width="2.6"/><rect x="29.5" y="36" width="5" height="8" fill="url(#prata)"/><rect x="20" y="44" width="24" height="12" rx="2" fill="#20262c"/><rect x="23" y="47" width="18" height="2.5" fill="url(#prata)"/></symbol>
+  <symbol id="t-copa" viewBox="0 0 64 64"><path d="M22 10h20l-2 14c-1 6-4 9-8 9s-7-3-8-9z" fill="url(#ouro)"/><path d="M22 13h-6c0 7 3 10 7 10M42 13h6c0 7-3 10-7 10" fill="none" stroke="url(#ouro)" stroke-width="2.6"/><rect x="30" y="33" width="4" height="10" fill="url(#ouro)"/><path d="M24 43h16l2 5H22z" fill="url(#ouro)"/><rect x="20" y="48" width="24" height="8" rx="2" fill="#3a2a10"/></symbol>
+  <symbol id="t-mundial" viewBox="0 0 64 64"><path d="M32 5l13 9-4 20H23l-4-20z" fill="url(#ouro)"/><path d="M32 11l7 5-2 12h-10l-2-12z" fill="#fff3c8" opacity=".55"/><rect x="28" y="34" width="8" height="10" fill="url(#ouro)"/><path d="M21 44h22l2 6H19z" fill="url(#ouro)"/><rect x="18" y="50" width="28" height="7" rx="2" fill="#1b1f2a"/></symbol>
+  <symbol id="t-cont" viewBox="0 0 64 64"><path d="M20 8h24v8c0 10-5 16-12 18-7-2-12-8-12-18z" fill="url(#prata)"/><path d="M20 11h-6c0 9 4 12 8 13M44 11h6c0 9-4 12-8 13" fill="none" stroke="url(#prata)" stroke-width="3"/><rect x="29" y="33" width="6" height="11" fill="url(#prata)"/><rect x="20" y="44" width="24" height="5" rx="1" fill="url(#prata)"/><rect x="17" y="49" width="30" height="8" rx="2" fill="#26313b"/></symbol>
+  <symbol id="t-cont2" viewBox="0 0 64 64"><path d="M24 8h16v10c0 8-3 13-8 15-5-2-8-7-8-15z" fill="url(#prata)"/><path d="M24 12c-8 0-9 12 1 13M40 12c8 0 9 12-1 13" fill="none" stroke="url(#prata)" stroke-width="2.6"/><rect x="30" y="33" width="4" height="11" fill="url(#prata)"/><path d="M23 44h18l3 6H20z" fill="url(#prata)"/><rect x="19" y="50" width="26" height="7" rx="2" fill="#26313b"/></symbol>
+  <symbol id="t-liga2" viewBox="0 0 64 64"><path d="M22 12h20v6c0 9-4 14-10 16-6-2-10-7-10-16z" fill="url(#bronze)"/><rect x="29.5" y="34" width="5" height="10" fill="url(#bronze)"/><rect x="21" y="44" width="22" height="12" rx="2" fill="#3a2414"/></symbol>
+  <symbol id="t-olimpico" viewBox="0 0 64 64"><path d="M20 4h10l6 18h-10zM44 4H34l-6 18h10z" fill="#1d4ed8"/><path d="M30 4h4l-2 14z" fill="#f8fafc"/><circle cx="32" cy="40" r="17" fill="url(#ouro)"/><circle cx="32" cy="40" r="12" fill="none" stroke="#a9741a" stroke-width="1.6"/><path d="M32 31l2.6 5.6 6 .6-4.6 4 1.4 6-5.4-3.2-5.4 3.2 1.4-6-4.6-4 6-.6z" fill="#fff3c8"/></symbol>
+  <symbol id="p-bola" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="url(#ouro)"/><path d="M32 20l9 6.5-3.4 10.6H26.4L23 26.5z" fill="#7a4d0a"/><path d="M32 20V9M41 26.5l10-4M37.6 37.1l6.6 9M26.4 37.1l-6.6 9M23 26.5l-10-4" stroke="#7a4d0a" stroke-width="2.2"/><circle cx="24" cy="22" r="6" fill="#fff" opacity=".28"/></symbol>
+  <symbol id="p-chuteira" viewBox="0 0 64 64"><path d="M8 38c0-6 4-9 9-10l4-14h13l1 12c6 1 13 4 18 7 4 2 5 6 3 9-1 2-3 3-6 3H14c-4 0-6-3-6-7z" fill="url(#ouro)"/><path d="M12 48h4v5h-4zM24 48h4v5h-4zM40 48h4v5h-4zM50 48h4v5h-4z" fill="#8a5a0c"/><path d="M22 20l10 2M21 25l11 2" stroke="#8a5a0c" stroke-width="2"/></symbol>
+  <symbol id="p-luva" viewBox="0 0 64 64"><path d="M18 56V34l-6-10c-2-3 2-6 5-3l5 6V12c0-3 5-3 5 0v14-17c0-3 5-3 5 0v17-15c0-3 5-3 5 0v15-11c0-3 5-3 5 0v24c0 10-4 17-6 17z" fill="url(#ouro)"/><rect x="17" y="50" width="26" height="8" rx="2" fill="#8a5a0c"/></symbol>
+  <symbol id="p-estrela" viewBox="0 0 64 64"><path d="M32 6l7.6 16.4 17.9 2.1-13.2 12.2 3.5 17.7L32 45.6l-15.8 8.8 3.5-17.7L6.5 24.5l17.9-2.1z" fill="url(#ouro)"/><path d="M32 16l4 9 9.8 1.1-7.2 6.7 1.9 9.7L32 37.6" fill="#fff3c8" opacity=".45"/></symbol>
+  <symbol id="p-camisa" viewBox="0 0 64 64"><path d="M22 8l-14 8 5 12 6-3v31h26V25l6 3 5-12-14-8c-1 5-5 8-10 8s-9-3-10-8z" fill="url(#ouro)"/><text x="32" y="45" font-size="15" font-weight="800" text-anchor="middle" fill="#7a4d0a" font-family="system-ui,sans-serif">XI</text></symbol>
+  <symbol id="p-alvo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="url(#ouro)"/><circle cx="32" cy="32" r="16" fill="#7a4d0a"/><circle cx="32" cy="32" r="9" fill="url(#ouro)"/><circle cx="32" cy="32" r="3.5" fill="#7a4d0a"/></symbol>
+  <symbol id="p-passe" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="url(#ouro)"/><path d="M18 40c8-14 18-17 28-15" fill="none" stroke="#7a4d0a" stroke-width="3.4" stroke-linecap="round"/><path d="M40 18l7 7-9 4" fill="none" stroke="#7a4d0a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="41" r="4" fill="#7a4d0a"/></symbol>
+  <symbol id="p-medalha" viewBox="0 0 64 64"><path d="M22 4h8l4 16h-8zM42 4h-8l-4 16h8z" fill="#b91c1c"/><circle cx="32" cy="40" r="17" fill="url(#prata)"/><text x="32" y="46" font-size="16" font-weight="800" text-anchor="middle" fill="#3b4652" font-family="system-ui,sans-serif">2</text></symbol>
+  <symbol id="p-medalha3" viewBox="0 0 64 64"><path d="M22 4h8l4 16h-8zM42 4h-8l-4 16h8z" fill="#b91c1c"/><circle cx="32" cy="40" r="17" fill="url(#bronze)"/><text x="32" y="46" font-size="16" font-weight="800" text-anchor="middle" fill="#4a2a0c" font-family="system-ui,sans-serif">3</text></symbol>
+</svg>
+
+<div id="app" aria-live="polite"></div>
+<div id="folha" class="folha" hidden></div>
+<div id="aviso" class="aviso" role="status"></div>
+<noscript><p style="padding:24px;color:#fff">Este jogo precisa de JavaScript.</p></noscript>
+<script type="module" src="ui.js"></script>
+</body>
+</html>

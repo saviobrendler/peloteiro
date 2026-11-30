@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 200"><defs>
+<linearGradient id="lib-m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#e3e8ee"/><stop offset=".7" stop-color="#a9b3bf"/><stop offset="1" stop-color="#6c7683"/></linearGradient>
+<linearGradient id="lib-w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a33"/><stop offset=".55" stop-color="#5e381b"/><stop offset="1" stop-color="#3a2312"/></linearGradient>
+<linearGradient id="lib-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="lib-s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+<path id="lib-p" d="M55 4a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17Z M46 23h18c3 0 5 2 5 5l2 11 9-3 3 5-11 7c-2 1-4 0-4-2l-1-4-1 15H44l-1-15-1 4c0 2-2 3-4 2l-11-7 3-5 9 3 2-11c0-3 2-5 5-5Z M24 66h62c0 5-3 8-7 9 6 9 7 22 1 33-4 8-11 13-17 15v12c0 4 4 6 9 7v7H37v-7c5-1 9-3 9-7v-12c-6-2-13-7-17-15-6-11-5-24 1-33-4-1-6-4-6-9Z"/>
+<clipPath id="lib-c"><use href="#lib-p"/></clipPath>
+</defs>
+<path d="M28 149h54l5 7H23Z" fill="url(#lib-w)"/>
+<rect x="15" y="156" width="80" height="42" rx="5" fill="url(#lib-w)"/>
+<rect x="15" y="156" width="80" height="42" rx="5" fill="url(#lib-s)"/>
+<rect x="24" y="164" width="62" height="7" rx="1.5" fill="url(#lib-m)"/>
+<rect x="24" y="175" width="62" height="7" rx="1.5" fill="url(#lib-m)"/>
+<rect x="24" y="186" width="62" height="7" rx="1.5" fill="url(#lib-m)"/>
+<path d="M16 158h78" stroke="#fff" stroke-opacity=".2" stroke-width="1"/>
+<use href="#lib-p" fill="url(#lib-m)"/>
+<g clip-path="url(#lib-c)"><rect width="110" height="150" fill="url(#lib-b)"/><rect width="110" height="150" fill="url(#lib-s)"/></g>
+<path d="M25 66.5h60" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/>
+<path d="M34 79c-4 10-3 21 3 30" stroke="#fff" stroke-opacity=".38" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+</svg>

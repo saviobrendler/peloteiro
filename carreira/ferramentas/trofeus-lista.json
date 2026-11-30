@@ -1,0 +1,497 @@
+[
+  {
+    "chave": "liga:BRA1",
+    "nome": "Brasileirão",
+    "tipo": "liga",
+    "pais": "Brazil",
+    "divisao": 1,
+    "dica": "trophy of the Brasileirão (Brazil, division 1)"
+  },
+  {
+    "chave": "copa:Copa do Brasil",
+    "nome": "Copa do Brasil",
+    "tipo": "copa",
+    "pais": "Brazil",
+    "dica": "trophy of the national cup of Brazil (Copa do Brasil)"
+  },
+  {
+    "chave": "liga:BRA2",
+    "nome": "Série B",
+    "tipo": "liga",
+    "pais": "Brazil",
+    "divisao": 2,
+    "dica": "trophy of the Série B (Brazil, division 2)"
+  },
+  {
+    "chave": "liga:ARG1",
+    "nome": "Liga Profesional",
+    "tipo": "liga",
+    "pais": "Argentina",
+    "divisao": 1,
+    "dica": "trophy of the Liga Profesional (Argentina, division 1)"
+  },
+  {
+    "chave": "copa:Copa Argentina",
+    "nome": "Copa Argentina",
+    "tipo": "copa",
+    "pais": "Argentina",
+    "dica": "trophy of the national cup of Argentina (Copa Argentina)"
+  },
+  {
+    "chave": "liga:URU1",
+    "nome": "Liga AUF",
+    "tipo": "liga",
+    "pais": "Uruguay",
+    "divisao": 1,
+    "dica": "trophy of the Liga AUF (Uruguay, division 1)"
+  },
+  {
+    "chave": "liga:COL1",
+    "nome": "Liga BetPlay",
+    "tipo": "liga",
+    "pais": "Colombia",
+    "divisao": 1,
+    "dica": "trophy of the Liga BetPlay (Colombia, division 1)"
+  },
+  {
+    "chave": "liga:CHI1",
+    "nome": "Primera División",
+    "tipo": "liga",
+    "pais": "Chile",
+    "divisao": 1,
+    "dica": "trophy of the Primera División (Chile, division 1)"
+  },
+  {
+    "chave": "liga:PAR1",
+    "nome": "Primera División",
+    "tipo": "liga",
+    "pais": "Paraguay",
+    "divisao": 1,
+    "dica": "trophy of the Primera División (Paraguay, division 1)"
+  },
+  {
+    "chave": "liga:ECU1",
+    "nome": "LigaPro",
+    "tipo": "liga",
+    "pais": "Ecuador",
+    "divisao": 1,
+    "dica": "trophy of the LigaPro (Ecuador, division 1)"
+  },
+  {
+    "chave": "liga:PER1",
+    "nome": "Liga 1",
+    "tipo": "liga",
+    "pais": "Peru",
+    "divisao": 1,
+    "dica": "trophy of the Liga 1 (Peru, division 1)"
+  },
+  {
+    "chave": "liga:BOL1",
+    "nome": "División Profesional",
+    "tipo": "liga",
+    "pais": "Bolivia",
+    "divisao": 1,
+    "dica": "trophy of the División Profesional (Bolivia, division 1)"
+  },
+  {
+    "chave": "liga:VEN1",
+    "nome": "Liga FUTVE",
+    "tipo": "liga",
+    "pais": "Venezuela",
+    "divisao": 1,
+    "dica": "trophy of the Liga FUTVE (Venezuela, division 1)"
+  },
+  {
+    "chave": "liga:MEX1",
+    "nome": "Liga MX",
+    "tipo": "liga",
+    "pais": "Mexico",
+    "divisao": 1,
+    "dica": "trophy of the Liga MX (Mexico, division 1)"
+  },
+  {
+    "chave": "liga:MLS",
+    "nome": "MLS",
+    "tipo": "liga",
+    "pais": "United States",
+    "divisao": 1,
+    "dica": "trophy of the MLS (United States, division 1)"
+  },
+  {
+    "chave": "copa:US Open Cup",
+    "nome": "US Open Cup",
+    "tipo": "copa",
+    "pais": "United States",
+    "dica": "trophy of the national cup of United States (US Open Cup)"
+  },
+  {
+    "chave": "liga:ENG1",
+    "nome": "Premier League",
+    "tipo": "liga",
+    "pais": "England",
+    "divisao": 1,
+    "dica": "trophy of the Premier League (England, division 1)"
+  },
+  {
+    "chave": "copa:FA Cup",
+    "nome": "FA Cup",
+    "tipo": "copa",
+    "pais": "England",
+    "dica": "trophy of the national cup of England (FA Cup)"
+  },
+  {
+    "chave": "liga:ENG2",
+    "nome": "Championship",
+    "tipo": "liga",
+    "pais": "England",
+    "divisao": 2,
+    "dica": "trophy of the Championship (England, division 2)"
+  },
+  {
+    "chave": "liga:ESP1",
+    "nome": "LaLiga",
+    "tipo": "liga",
+    "pais": "Spain",
+    "divisao": 1,
+    "dica": "trophy of the LaLiga (Spain, division 1)"
+  },
+  {
+    "chave": "copa:Copa do Rei",
+    "nome": "Copa do Rei",
+    "tipo": "copa",
+    "pais": "Spain",
+    "dica": "trophy of the national cup of Spain (Copa do Rei)"
+  },
+  {
+    "chave": "liga:ESP2",
+    "nome": "LaLiga Hypermotion",
+    "tipo": "liga",
+    "pais": "Spain",
+    "divisao": 2,
+    "dica": "trophy of the LaLiga Hypermotion (Spain, division 2)"
+  },
+  {
+    "chave": "liga:ITA1",
+    "nome": "Serie A",
+    "tipo": "liga",
+    "pais": "Italy",
+    "divisao": 1,
+    "dica": "trophy of the Serie A (Italy, division 1)"
+  },
+  {
+    "chave": "copa:Coppa Italia",
+    "nome": "Coppa Italia",
+    "tipo": "copa",
+    "pais": "Italy",
+    "dica": "trophy of the national cup of Italy (Coppa Italia)"
+  },
+  {
+    "chave": "liga:GER1",
+    "nome": "Bundesliga",
+    "tipo": "liga",
+    "pais": "Germany",
+    "divisao": 1,
+    "dica": "trophy of the Bundesliga (Germany, division 1)"
+  },
+  {
+    "chave": "copa:Copa da Alemanha",
+    "nome": "Copa da Alemanha",
+    "tipo": "copa",
+    "pais": "Germany",
+    "dica": "trophy of the national cup of Germany (Copa da Alemanha)"
+  },
+  {
+    "chave": "liga:FRA1",
+    "nome": "Ligue 1",
+    "tipo": "liga",
+    "pais": "France",
+    "divisao": 1,
+    "dica": "trophy of the Ligue 1 (France, division 1)"
+  },
+  {
+    "chave": "copa:Copa da França",
+    "nome": "Copa da França",
+    "tipo": "copa",
+    "pais": "France",
+    "dica": "trophy of the national cup of France (Copa da França)"
+  },
+  {
+    "chave": "liga:POR1",
+    "nome": "Liga Portugal",
+    "tipo": "liga",
+    "pais": "Portugal",
+    "divisao": 1,
+    "dica": "trophy of the Liga Portugal (Portugal, division 1)"
+  },
+  {
+    "chave": "copa:Taça de Portugal",
+    "nome": "Taça de Portugal",
+    "tipo": "copa",
+    "pais": "Portugal",
+    "dica": "trophy of the national cup of Portugal (Taça de Portugal)"
+  },
+  {
+    "chave": "liga:NED1",
+    "nome": "Eredivisie",
+    "tipo": "liga",
+    "pais": "Netherlands",
+    "divisao": 1,
+    "dica": "trophy of the Eredivisie (Netherlands, division 1)"
+  },
+  {
+    "chave": "copa:Copa da Holanda",
+    "nome": "Copa da Holanda",
+    "tipo": "copa",
+    "pais": "Netherlands",
+    "dica": "trophy of the national cup of Netherlands (Copa da Holanda)"
+  },
+  {
+    "chave": "liga:BEL1",
+    "nome": "Pro League",
+    "tipo": "liga",
+    "pais": "Belgium",
+    "divisao": 1,
+    "dica": "trophy of the Pro League (Belgium, division 1)"
+  },
+  {
+    "chave": "copa:Copa da Bélgica",
+    "nome": "Copa da Bélgica",
+    "tipo": "copa",
+    "pais": "Belgium",
+    "dica": "trophy of the national cup of Belgium (Copa da Bélgica)"
+  },
+  {
+    "chave": "liga:TUR1",
+    "nome": "Süper Lig",
+    "tipo": "liga",
+    "pais": "Turkey",
+    "divisao": 1,
+    "dica": "trophy of the Süper Lig (Turkey, division 1)"
+  },
+  {
+    "chave": "copa:Copa da Turquia",
+    "nome": "Copa da Turquia",
+    "tipo": "copa",
+    "pais": "Turkey",
+    "dica": "trophy of the national cup of Turkey (Copa da Turquia)"
+  },
+  {
+    "chave": "liga:SCO1",
+    "nome": "Premiership",
+    "tipo": "liga",
+    "pais": "Scotland",
+    "divisao": 1,
+    "dica": "trophy of the Premiership (Scotland, division 1)"
+  },
+  {
+    "chave": "copa:Copa da Escócia",
+    "nome": "Copa da Escócia",
+    "tipo": "copa",
+    "pais": "Scotland",
+    "dica": "trophy of the national cup of Scotland (Copa da Escócia)"
+  },
+  {
+    "chave": "liga:AUT1",
+    "nome": "Bundesliga Austríaca",
+    "tipo": "liga",
+    "pais": "Austria",
+    "divisao": 1,
+    "dica": "trophy of the Bundesliga Austríaca (Austria, division 1)"
+  },
+  {
+    "chave": "copa:Copa da Áustria",
+    "nome": "Copa da Áustria",
+    "tipo": "copa",
+    "pais": "Austria",
+    "dica": "trophy of the national cup of Austria (Copa da Áustria)"
+  },
+  {
+    "chave": "liga:SUI1",
+    "nome": "Super League",
+    "tipo": "liga",
+    "pais": "Switzerland",
+    "divisao": 1,
+    "dica": "trophy of the Super League (Switzerland, division 1)"
+  },
+  {
+    "chave": "copa:Copa da Suíça",
+    "nome": "Copa da Suíça",
+    "tipo": "copa",
+    "pais": "Switzerland",
+    "dica": "trophy of the national cup of Switzerland (Copa da Suíça)"
+  },
+  {
+    "chave": "liga:GRE1",
+    "nome": "Super League Grega",
+    "tipo": "liga",
+    "pais": "Greece",
+    "divisao": 1,
+    "dica": "trophy of the Super League Grega (Greece, division 1)"
+  },
+  {
+    "chave": "copa:Copa da Grécia",
+    "nome": "Copa da Grécia",
+    "tipo": "copa",
+    "pais": "Greece",
+    "dica": "trophy of the national cup of Greece (Copa da Grécia)"
+  },
+  {
+    "chave": "liga:CRO1",
+    "nome": "HNL",
+    "tipo": "liga",
+    "pais": "Croatia",
+    "divisao": 1,
+    "dica": "trophy of the HNL (Croatia, division 1)"
+  },
+  {
+    "chave": "copa:Copa da Croácia",
+    "nome": "Copa da Croácia",
+    "tipo": "copa",
+    "pais": "Croatia",
+    "dica": "trophy of the national cup of Croatia (Copa da Croácia)"
+  },
+  {
+    "chave": "liga:KSA1",
+    "nome": "Saudi Pro League",
+    "tipo": "liga",
+    "pais": "Saudi Arabia",
+    "divisao": 1,
+    "dica": "trophy of the Saudi Pro League (Saudi Arabia, division 1)"
+  },
+  {
+    "chave": "copa:Copa do Rei Saudita",
+    "nome": "Copa do Rei Saudita",
+    "tipo": "copa",
+    "pais": "Saudi Arabia",
+    "dica": "trophy of the national cup of Saudi Arabia (Copa do Rei Saudita)"
+  },
+  {
+    "chave": "liga:JPN1",
+    "nome": "J1 League",
+    "tipo": "liga",
+    "pais": "Japan",
+    "divisao": 1,
+    "dica": "trophy of the J1 League (Japan, division 1)"
+  },
+  {
+    "chave": "copa:Copa do Imperador",
+    "nome": "Copa do Imperador",
+    "tipo": "copa",
+    "pais": "Japan",
+    "dica": "trophy of the national cup of Japan (Copa do Imperador)"
+  },
+  {
+    "chave": "comp:Champions League",
+    "nome": "Champions League",
+    "tipo": "continental",
+    "dica": "trophy of the UEFA main club competition (Champions League)"
+  },
+  {
+    "chave": "comp:Europa League",
+    "nome": "Europa League",
+    "tipo": "continental",
+    "dica": "trophy of the UEFA secondary club competition (Europa League)"
+  },
+  {
+    "chave": "comp:Libertadores",
+    "nome": "Libertadores",
+    "tipo": "continental",
+    "dica": "trophy of the CONMEBOL main club competition (Libertadores)"
+  },
+  {
+    "chave": "comp:Sul-Americana",
+    "nome": "Sul-Americana",
+    "tipo": "continental",
+    "dica": "trophy of the CONMEBOL secondary club competition (Sul-Americana)"
+  },
+  {
+    "chave": "comp:Copa dos Campeões da CONCACAF",
+    "nome": "Copa dos Campeões da CONCACAF",
+    "tipo": "continental",
+    "dica": "trophy of the CONCACAF main club competition (Copa dos Campeões da CONCACAF)"
+  },
+  {
+    "chave": "comp:Champions League da Ásia",
+    "nome": "Champions League da Ásia",
+    "tipo": "continental",
+    "dica": "trophy of the AFC main club competition (Champions League da Ásia)"
+  },
+  {
+    "chave": "comp:Copa do Mundo de Clubes da FIFA",
+    "nome": "Copa do Mundo de Clubes da FIFA",
+    "tipo": "mundial",
+    "dica": "FIFA Club World Cup trophy (new trophy used from 2025)"
+  },
+  {
+    "chave": "comp:Copa do Mundo",
+    "nome": "Copa do Mundo",
+    "tipo": "selecoes",
+    "dica": "FIFA World Cup Trophy"
+  },
+  {
+    "chave": "comp:Eurocopa",
+    "nome": "Eurocopa",
+    "tipo": "selecoes",
+    "dica": "trophy of the Eurocopa (UEFA national teams)"
+  },
+  {
+    "chave": "comp:Copa América",
+    "nome": "Copa América",
+    "tipo": "selecoes",
+    "dica": "trophy of the Copa América (CONMEBOL national teams)"
+  },
+  {
+    "chave": "comp:Copa Ouro",
+    "nome": "Copa Ouro",
+    "tipo": "selecoes",
+    "dica": "trophy of the Copa Ouro (CONCACAF national teams)"
+  },
+  {
+    "chave": "comp:Copa da Ásia",
+    "nome": "Copa da Ásia",
+    "tipo": "selecoes",
+    "dica": "trophy of the Copa da Ásia (AFC national teams)"
+  },
+  {
+    "chave": "comp:Copa Africana de Nações",
+    "nome": "Copa Africana de Nações",
+    "tipo": "selecoes",
+    "dica": "trophy of the Copa Africana de Nações (CAF national teams)"
+  },
+  {
+    "chave": "comp:Ouro Olímpico",
+    "nome": "Ouro Olímpico",
+    "tipo": "olimpico",
+    "dica": "Olympic gold medal (football)"
+  },
+  {
+    "chave": "premio:bola",
+    "nome": "Bola de Ouro",
+    "tipo": "premio",
+    "dica": "Ballon d'Or trophy"
+  },
+  {
+    "chave": "premio:chuteira",
+    "nome": "Chuteira de Ouro",
+    "tipo": "premio",
+    "dica": "European Golden Shoe trophy"
+  },
+  {
+    "chave": "premio:luva",
+    "nome": "Troféu Yashin",
+    "tipo": "premio",
+    "dica": "Yashin Trophy (best goalkeeper, Ballon d'Or ceremony)"
+  },
+  {
+    "chave": "premio:jovem",
+    "nome": "Troféu Kopa",
+    "tipo": "premio",
+    "dica": "Kopa Trophy (best young player, Ballon d'Or ceremony)"
+  },
+  {
+    "chave": "premio:craqueCopa",
+    "nome": "Bola de Ouro da Copa do Mundo",
+    "tipo": "premio",
+    "dica": "FIFA World Cup Golden Ball award"
+  }
+]
