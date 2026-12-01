@@ -385,12 +385,11 @@
  },
  "copa:Copa Argentina": {
   "arquivo": "trofeus/copa-copa-argentina.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "liga:BOL1": {
   "arquivo": "trofeus/liga-bol1.svg",
@@ -412,164 +411,146 @@
  },
  "liga:ESP2": {
   "arquivo": "trofeus/liga-esp2.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "liga:POR1": {
   "arquivo": "trofeus/liga-por1.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "liga:BEL1": {
   "arquivo": "trofeus/liga-bel1.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "copa:Copa da Bélgica": {
   "arquivo": "trofeus/copa-copa-da-belgica.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "liga:SCO1": {
   "arquivo": "trofeus/liga-sco1.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "liga:SUI1": {
   "arquivo": "trofeus/liga-sui1.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "copa:Copa da Suíça": {
   "arquivo": "trofeus/copa-copa-da-suica.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "copa:Copa da Grécia": {
   "arquivo": "trofeus/copa-copa-da-grecia.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "liga:CRO1": {
   "arquivo": "trofeus/liga-cro1.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "copa:Copa da Croácia": {
   "arquivo": "trofeus/copa-copa-da-croacia.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "liga:KSA1": {
   "arquivo": "trofeus/liga-ksa1.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "liga:JPN1": {
   "arquivo": "trofeus/liga-jpn1.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "copa:Copa do Imperador": {
   "arquivo": "trofeus/copa-copa-do-imperador.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "comp:Copa dos Campeões da CONCACAF": {
   "arquivo": "trofeus/comp-copa-dos-campeoes-da-concacaf.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "comp:Champions League da Ásia": {
   "arquivo": "trofeus/comp-champions-league-da-asia.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "premio:luva": {
   "arquivo": "trofeus/premio-luva.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "premio:jovem": {
   "arquivo": "trofeus/premio-jovem.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  },
  "premio:craqueCopa": {
   "arquivo": "trofeus/premio-craquecopa.svg",
-  "pagina": "desenho genérico",
+  "pagina": "desenho próprio a partir de fotos do troféu real",
   "fonte": "proprio",
   "licenca": "desenho feito para o jogo",
   "autor": "—",
-  "url": "",
-  "generico": true
+  "url": ""
  }
 }

@@ -1,10 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 0 60 95"><defs>
-<linearGradient id="copacopadabelgicam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#e3e8ee"/><stop offset=".7" stop-color="#a9b3bf"/><stop offset="1" stop-color="#6c7683"/></linearGradient>
-<linearGradient id="copacopadabelgicaw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b2f38"/><stop offset="1" stop-color="#15171c"/></linearGradient>
-<linearGradient id="copacopadabelgicab" x1="0" y1="0" x2="1" y2="1"><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="copacopadabelgicas" x1="0" y1="0" x2="1" y2="0"><stop offset=".64" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
-<clipPath id="copacopadabelgicac"><path d="M50 2a5 5 0 1 1 0 10 5 5 0 1 1 0-10z M38 14h24l-3 6H41z M33 20h34c0 20-6 30-13 34v14h7l3 7H36l3-7h7V54c-7-4-13-14-13-34z M33 24c-8 0-10 14 0 18l1-5c-4-2-4-8 0-9z M67 24c8 0 10 14 0 18l-1-5c4-2 4-8 0-9z"/></clipPath></defs>
-<path d="M32 75h36v18H32z" fill="url(#copacopadabelgicaw)"/><path d="M32 75h36v18H32z" fill="url(#copacopadabelgicas)"/>
-<path d="M50 2a5 5 0 1 1 0 10 5 5 0 1 1 0-10z M38 14h24l-3 6H41z M33 20h34c0 20-6 30-13 34v14h7l3 7H36l3-7h7V54c-7-4-13-14-13-34z M33 24c-8 0-10 14 0 18l1-5c-4-2-4-8 0-9z M67 24c8 0 10 14 0 18l-1-5c4-2 4-8 0-9z" fill="url(#copacopadabelgicam)"/>
-<g clip-path="url(#copacopadabelgicac)"><rect width="100" height="108" fill="url(#copacopadabelgicab)"/><rect width="100" height="108" fill="url(#copacopadabelgicas)"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 6 77 119"><defs>
+<linearGradient id="copadabelgicam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#e3e8ee"/><stop offset=".7" stop-color="#a9b3bf"/><stop offset="1" stop-color="#6c7683"/></linearGradient>
+<linearGradient id="copadabelgicaw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b2f38"/><stop offset="1" stop-color="#15171c"/></linearGradient>
+<linearGradient id="copadabelgicab" x1="0" y1="0" x2="1" y2="1"><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="copadabelgicas" x1="0" y1="0" x2="1" y2="0"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+<path id="copadabelgicap" d="M35 10H90L88 25H90V28H88C90 52 80 67 70 75V79H72V83H70V87H72V90H70C70 94 72 97 76 100C80 102 82 104 82 107H43C43 104 45 102 49 100C53 97 55 94 55 90H53V87H55V83H53V79H55V75C45 67 35 52 37 28H35V25H37Z M36 11C30 8 26 11 27 16C28 21 33 23 38 22L38 19C34 19 31 18 31 15C31 13 33 12 36 14Z M 89 11 C 95 8 99 11 98 16 C 97 21 92 23 87 22 L 87 19 C 91 19 94 18 94 15 C 94 13 92 12 89 14 Z"/>
+<clipPath id="copadabelgicac"><use href="#copadabelgicap"/></clipPath>
+<linearGradient id="copadabelgicak" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4a26"/><stop offset=".6" stop-color="#55331a"/><stop offset="1" stop-color="#3a2312"/></linearGradient>
+</defs>
+<path d="M41 107H84V118H41Z" fill="url(#copadabelgicak)"/><path d="M47 109.5H78V115.5H47Z" fill="url(#copadabelgicam)"/><path d="M36 118H89V124H36Z" fill="url(#copadabelgicaw)"/>
+<use href="#copadabelgicap" fill="url(#copadabelgicam)"/>
+<g clip-path="url(#copadabelgicac)"><rect x="24" y="6" width="77" height="119" fill="url(#copadabelgicab)"/><rect x="24" y="6" width="77" height="119" fill="url(#copadabelgicas)"/></g>
+<path d="M35.5 11H89.5" stroke="#fff" stroke-opacity=".75" stroke-width="1.2"/><path d="M37 26.5H88" stroke="#6c7683" stroke-opacity=".8" stroke-width="1.1"/><path d="M42 32C42 46 50 60 57 70" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" fill="none" stroke-linecap="round"/>
 </svg>

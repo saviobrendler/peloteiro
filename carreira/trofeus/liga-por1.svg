@@ -1,10 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="15 11 70 85"><defs>
-<linearGradient id="ligapor1m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".35" stop-color="#f7cf55"/><stop offset=".65" stop-color="#d9a21b"/><stop offset="1" stop-color="#8f5d0c"/></linearGradient>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="9 1 84 142"><defs>
+<linearGradient id="ligapor1m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#e3e8ee"/><stop offset=".7" stop-color="#a9b3bf"/><stop offset="1" stop-color="#6c7683"/></linearGradient>
 <linearGradient id="ligapor1w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b2f38"/><stop offset="1" stop-color="#15171c"/></linearGradient>
 <linearGradient id="ligapor1b" x1="0" y1="0" x2="1" y2="1"><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="ligapor1s" x1="0" y1="0" x2="1" y2="0"><stop offset=".64" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
-<clipPath id="ligapor1c"><path d="M28 14h44v6c0 22-8 34-17 38v12h8l4 8H33l4-8h8V58c-9-4-17-16-17-38z M28 20h-10c0 16 8 22 14 24l-1-6c-4-2-7-6-7-12h5z M72 20h10c0 16-8 22-14 24l1-6c4-2 7-6 7-12h-5z"/></clipPath></defs>
-<path d="M30 78h40v16H30z" fill="url(#ligapor1w)"/><path d="M30 78h40v16H30z" fill="url(#ligapor1s)"/>
-<path d="M28 14h44v6c0 22-8 34-17 38v12h8l4 8H33l4-8h8V58c-9-4-17-16-17-38z M28 20h-10c0 16 8 22 14 24l-1-6c-4-2-7-6-7-12h5z M72 20h10c0 16-8 22-14 24l1-6c4-2 7-6 7-12h-5z" fill="url(#ligapor1m)"/>
-<g clip-path="url(#ligapor1c)"><rect width="100" height="112" fill="url(#ligapor1b)"/><rect width="100" height="112" fill="url(#ligapor1s)"/></g>
+<linearGradient id="ligapor1s" x1="0" y1="0" x2="1" y2="0"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+<path id="ligapor1p" d="M30 48H72C72 75 66 95 61 110H41C36 95 30 75 30 48Z M39 40H63L70 48H32Z M36 113H66V118H36Z M35 118H67L72 137H30Z M34 25C24 10 12 10 12 22C12 46 25 82 40 105L44 101C31 78 18 44 18 25C18 18 24 18 31 30Z M 68 25 C 78 10 90 10 90 22 C 90 46 77 82 62 105 L 58 101 C 71 78 84 44 84 25 C 84 18 78 18 71 30 Z"/>
+<clipPath id="ligapor1c"><use href="#ligapor1p"/></clipPath>
+<linearGradient id="ligapor1o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".35" stop-color="#f7cf55"/><stop offset=".65" stop-color="#d9a21b"/><stop offset="1" stop-color="#8f5d0c"/></linearGradient>
+<radialGradient id="ligapor1r" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d5dbe2"/><stop offset=".85" stop-color="#8a94a1"/><stop offset="1" stop-color="#5d6672"/></radialGradient>
+</defs>
+<use href="#ligapor1p" fill="url(#ligapor1m)"/>
+<g clip-path="url(#ligapor1c)"><rect x="9" y="1" width="84" height="142" fill="url(#ligapor1b)"/><rect x="9" y="1" width="84" height="142" fill="url(#ligapor1s)"/></g>
+<path d="M37 35H65L63 40H39Z" fill="url(#ligapor1o)"/><path d="M39 110H63V113H39Z" fill="url(#ligapor1o)"/><path d="M29 137H73V140H29Z" fill="url(#ligapor1o)"/><path d="M38.5 115.5H63.5" stroke="#d9a21b" stroke-width="2.4" stroke-dasharray="2.2 1.6"/><path d="M30 48.6H72" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/><path d="M35 56C36 78 40 95 45 106" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<circle cx="51" cy="19" r="17" fill="url(#ligapor1r)"/><path d="M51 13L57 17.4L54.7 24.5H47.3L45 17.4Z" fill="url(#ligapor1o)"/><path d="M43 3.5C47 2 55 2 59 3.5L57 7.5H45Z M35 15C35 11 37 8 39 6.5L42 10L39 17Z M67 15C67 11 65 8 63 6.5L60 10L63 17Z M38 29L42 25.5L46 30.5L43 33.5C41 32.5 39 31 38 29Z M64 29L60 25.5L56 30.5L59 33.5C61 32.5 63 31 64 29Z" fill="url(#ligapor1o)"/><ellipse cx="45" cy="11" rx="5" ry="3" fill="#fff" opacity=".7" transform="rotate(-30 45 11)"/>
 </svg>

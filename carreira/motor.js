@@ -468,6 +468,8 @@ function api(st, r) {
       const ids = idsDaLiga(st, ligaDe(st, st.clube)).filter((id) => id !== st.clube).sort((x, y) => CLUBES[y].forca - CLUBES[x].forca);
       return ids[0];
     },
+    clubeDaLiga: (id) => [...LIGA[id].ids].sort((x, y) => CLUBES[y].forca - CLUBES[x].forca)[inteiro(r, 0, 3)],
+    emCasa: () => CLUBES[st.clube].pais === st.jogador.pais || LIGA_DO_PAIS[st.jogador.pais] === ligaDe(st, st.clube),
     clubeArabe: () => [...LIGA.KSA1.ids].sort((x, y) => CLUBES[y].forca - CLUBES[x].forca)[inteiro(r, 0, 2)],
     clubeCasa: () => {
       const l = LIGA_DO_PAIS[st.jogador.pais];
@@ -634,14 +636,15 @@ function simularTemporada(st) {
   t.campeaoLiga = tab[0];
   if (t.posicao === 1) t.trofeus.push({ comp: info.ligaNome, tipo: info.div === 1 ? 'liga' : 'liga2', liga: info.ligaId });
   // Acesso e rebaixamento do clube do jogador (Brasil, Inglaterra, Espanha).
+  // A troca de divisão só vale no fim da temporada: os rankings e a vitrine deste ano são da liga em que ele jogou.
   const div2 = Object.values(LIGA).find((l) => l.pais === info.pais && l.div === 2);
   const div1 = Object.values(LIGA).find((l) => l.pais === info.pais && l.div === 1);
   if (info.div === 1 && div2 && t.posicao > tab.length - (info.pais === 'BRA' ? 4 : 3)) {
     const sobe = tabelas[div2.id][0];
-    st.ligaDe[st.clube] = div2.id; st.ligaDe[sobe] = div1.id; t.rebaixado = true;
+    st.ligaPendente = [[st.clube, div2.id], [sobe, div1.id]]; t.rebaixado = true;
   } else if (info.div === 2 && t.posicao <= (info.pais === 'BRA' ? 4 : 2)) {
     const desce = tabelas[div1.id][tabelas[div1.id].length - 1];
-    st.ligaDe[st.clube] = div1.id; st.ligaDe[desce] = div2.id; t.acesso = true;
+    st.ligaPendente = [[st.clube, div1.id], [desce, div2.id]]; t.acesso = true;
   }
 
   // Copa nacional: os 16 mais fortes do país na temporada.
@@ -729,7 +732,7 @@ function simularTemporada(st) {
   const gols = Math.round(jogos * taxa[0] * fOvr * fClube * P.fGol * fTr(0) * (1 + ef('gols')) * entre(r, 0.8, 1.2));
   const ast = Math.round(jogos * taxa[1] * fOvr * fClube * P.fGol * fTr(1) * (1 + ef('ast')) * entre(r, 0.8, 1.2));
   Object.assign(t, { jogos, gols, ast, golsLiga: jogos ? Math.round(gols * jogosLiga / jogos) : 0, astLiga: jogos ? Math.round(ast * jogosLiga / jogos) : 0, jogosLiga });
-  const pesoJsg = { GOL: 0.01, DEF: 0.006, MEI: 0.002, ATA: 0 }[grupo(j.pos)];
+  const pesoJsg = PESO_JSG[grupo(j.pos)];
   t.jsg = Math.round((1 + efTraco(j.traco, 'jsg')) * jogos * limitar(0.25 + (info.forca - media) * 0.015 + (j.ovr - 75) * pesoJsg, 0.08, 0.6));
 
   // Seleção.
@@ -737,7 +740,7 @@ function simularTemporada(st) {
   const corte = corteSelecao(ps);
   const vis = perfilOferta(st, st.clube).vitrine;
   t.vitrine = vis;
-  const corteEf = corte - (vis - 45) / 10 - (papel === 'titular' ? 1 : papel === 'reserva' ? -3 : 0);
+  const corteEf = corte - (vis - 45) / 10 - (papel === 'titular' ? 1 : papel === 'reserva' ? -3 : 0) - ef('selecao');
   const conv = j.ovr >= corteEf && j.idade >= 18 && ef('jogos') > -0.6;
   t.sel = { pais: ps, convocado: conv };
   const forcaSel = (cod) => {
@@ -775,6 +778,11 @@ function simularTemporada(st) {
     const conf = PAISES[ps] ? PAISES[ps][2] : 'UEFA';
     const lista = [...Object.keys(PAISES).filter((c) => PAISES[c][2] === conf), ...(EXTRAS_SELECOES[conf] || []).map((x) => x[0])];
     torneio(`${TORNEIO_SELECOES[conf]} ${ano}`, lista, lista.length >= 16 ? 16 : 8, lista.length >= 16 ? ROTULOS[16] : ROTULOS[8], 'contSel');
+  }
+
+  if (conv) {
+    const fSel = (PAISES[ps] ? PAISES[ps][3] : EXTRA_FORCA[ps] || 60) - 75;
+    t.sel.jsg = Math.round((1 + efTraco(j.traco, 'jsg')) * t.sel.jogos * limitar(0.3 + fSel * 0.015 + (j.ovr - 75) * pesoJsg, 0.08, 0.65));
   }
 
   // Momento decisivo: uma final por temporada vale um lance seu.
@@ -824,6 +832,7 @@ function aplicarFinal(st, t, m, venceu) {
 // ---------- fechar temporada: estrelas, prêmios, evolução ----------
 const PESO_TROFEU = { liga: 4, liga2: 1, copa: 1.5, ucl: 11, liberta: 6, cont: 3, cont2: 3, mundial: 3, copaMundo: 14, contSel: 7 };
 
+const PESO_JSG = { GOL: 0.01, DEF: 0.006, MEI: 0.002, ATA: 0 };
 function statsEstrela(st, r, e, t) {
   const c = CLUBES[e.clube]; const l = LIGA[ligaDe(st, e.clube)];
   const papel = papelDe(e.ovr - c.forca);
@@ -837,6 +846,7 @@ function statsEstrela(st, r, e, t) {
   e.astT = Math.round(jogos * tx[1] * fOvr * P.fGol * entre(r, 0.75, 1.25));
   e.golsLigaT = Math.round(e.golsT * jogosLiga / jogos);
   e.astLigaT = Math.round(e.astT * jogosLiga / jogos);
+  e.jsgT = Math.round(jogos * limitar(0.25 + (c.forca - 75) * 0.015 + (e.ovr - 75) * PESO_JSG[grupo(e.pos)], 0.08, 0.6));
   e.trofT = [];
   const lid = ligaDe(st, e.clube);
   if ((st.mundo.proxTabelas[lid] || [])[0] === e.clube) e.trofT.push(LIGAS_TOP.has(lid) ? 'liga' : 'liga2');
@@ -879,13 +889,14 @@ function fecharTemporada(st, t) {
   const ano = st.ano + 1;
 
   // Bola de Ouro (pódio).
-  t.bola = ordem.slice(0, 3).map(resumo);
-  const posBola = ordem.indexOf(eu);
-  if (!st.flags.banidoBola || st.flags.banidoBola < st.ano) {
-    if (posBola === 0) premio(st, t, 'bola', `Bola de Ouro ${ano}`);
-    else if (posBola <= 2) premio(st, t, 'bola' + (posBola + 1), `${posBola + 1}º na Bola de Ouro ${ano}`);
-  }
-  ordem[0].bolas = (ordem[0].bolas || 0) + (ordem[0].eu ? 0 : 1);
+  // Suspenso da votação: sai do pódio e o prêmio vai para o próximo da fila.
+  const banido = st.flags.banidoBola && st.flags.banidoBola >= st.ano;
+  const ordemBola = banido ? ordem.filter((p) => !p.eu) : ordem;
+  t.bola = ordemBola.slice(0, 3).map(resumo);
+  const posBola = ordemBola.indexOf(eu);
+  if (posBola === 0) premio(st, t, 'bola', `Bola de Ouro ${ano}`);
+  else if (posBola === 1 || posBola === 2) premio(st, t, 'bola' + (posBola + 1), `${posBola + 1}º na Bola de Ouro ${ano}`);
+  ordemBola[0].bolas = (ordemBola[0].bolas || 0) + (ordemBola[0].eu ? 0 : 1);
 
   // Seleção do Ano (4-3-3).
   const vagas = { GOL: 1, DEF: 4, MEI: 3, ATA: 3 };
@@ -961,9 +972,11 @@ function fecharTemporada(st, t) {
   if (t.rebaixado) t.destaques.push({ tipo: 'rebaixado', texto: `${CLUBES[st.clube].nome} rebaixado` });
   if (t.acesso) t.destaques.push({ tipo: 'acesso', texto: `${CLUBES[st.clube].nome} conquista o acesso` });
 
-  // Totais.
+  // Totais. Agora sim os clubes trocam de divisão.
+  for (const [c, l] of st.ligaPendente || []) st.ligaDe[c] = l;
+  delete st.ligaPendente;
   t.ovrDepois = 0;
-  st.selecao.jogos += t.sel.jogos || 0; st.selecao.gols += t.sel.gols || 0; st.selecao.ast += t.sel.ast || 0;
+  st.selecao.jogos += t.sel.jogos || 0; st.selecao.gols += t.sel.gols || 0; st.selecao.ast += t.sel.ast || 0; st.selecao.jsg = (st.selecao.jsg || 0) + (t.sel.jsg || 0);
 
   // Evolução do jogador.
   const minutos = PAPEIS[t.papel].fCresc;
@@ -996,8 +1009,7 @@ function fecharTemporada(st, t) {
     e.ovr = limitar(e.ovr + crescimento(r, e, Math.max(fMin, e.idade < 23 ? 1 : 0)), 50, 97);
     e.idade++;
     if (e.rival) {
-      e.gols += e.golsT; e.ast += e.astT; e.jogos += e.jogosT; e.titulos += e.trofT.length;
-      if (ordem[0] === e) e.bolas = e.bolas; // já contado acima
+      e.gols += e.golsT; e.ast += e.astT; e.jogos += e.jogosT; e.titulos += e.trofT.length; e.jsg = (e.jsg || 0) + (e.jsgT || 0);
     }
     const c = CLUBES[e.clube];
     if ((e.ovr - c.forca >= 3 && r() < 0.5) || (c.forca - e.ovr >= 6 && r() < 0.5)) e.clube = clubeParaEstrela(st, r, e.ovr, e.idade, e.clube);
@@ -1006,7 +1018,7 @@ function fecharTemporada(st, t) {
       st.mundo.estrelas[i] = novaEstrela(st, r, e.pos, idade, inteiro(r, 74, 80), inteiro(r, 86, 94));
     }
   }
-  t.rival = (() => { const e = st.mundo.estrelas[0]; return { nome: e.nome, pais: e.pais, ovr: Math.round(e.ovr), clube: e.clube, bolas: e.bolas, gols: e.gols, titulos: e.titulos }; })();
+  t.rival = (() => { const e = st.mundo.estrelas[0]; return { nome: e.nome, pais: e.pais, ovr: Math.round(e.ovr), clube: e.clube, bolas: e.bolas, gols: e.gols, ast: e.ast, jsg: e.jsg || 0, titulos: e.titulos }; })();
   st.mundo.historico.push({ ano, bola: t.bola[0], campeaoLiga: t.campeaoLiga });
 
   // Efeitos passam.
@@ -1076,7 +1088,7 @@ export const METAS = [
     ok: (st) => { const i = st.temporadas.findIndex((t) => t.rebaixado); return i >= 0 && st.temporadas.slice(i + 1).some((t) => t.trofeus.some((x) => x.tipo === 'liga')); } },
   { id: 'frio', nome: 'Sangue frio', texto: 'Decida 3 finais no lance decisivo.', ok: (st) => (st.momentosVencidos || 0) >= 3 },
   { id: 'rival', nome: 'Maior que o rival', texto: 'Termine com mais Bolas de Ouro e mais títulos que o seu rival.',
-    ok: (st) => { const r = st.mundo.estrelas[0]; return st.fim && premios(st, 'bola') >= r.bolas && st.trofeus.length > r.titulos && (premios(st, 'bola') > r.bolas || premios(st, 'bola') > 0); } },
+    ok: (st) => { const r = st.mundo.estrelas[0]; return st.fim && premios(st, 'bola') > r.bolas && st.trofeus.length > r.titulos; } },
   { id: 'lenda', nome: 'Lenda', texto: 'Termine uma carreira com nota 74 ou mais.', ok: (st) => st.fim && st.nota && st.nota.nota >= 74 },
   { id: 'imortal', nome: 'Imortal', texto: 'Termine uma carreira com nota 88 ou mais.', ok: (st) => st.fim && st.nota && st.nota.nota >= 88 },
 ];

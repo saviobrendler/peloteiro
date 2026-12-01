@@ -1,10 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="15 11 70 85"><defs>
-<linearGradient id="ligasco1m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".35" stop-color="#f7cf55"/><stop offset=".65" stop-color="#d9a21b"/><stop offset="1" stop-color="#8f5d0c"/></linearGradient>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 2 104 163"><defs>
+<linearGradient id="ligasco1m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#e3e8ee"/><stop offset=".7" stop-color="#a9b3bf"/><stop offset="1" stop-color="#6c7683"/></linearGradient>
 <linearGradient id="ligasco1w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b2f38"/><stop offset="1" stop-color="#15171c"/></linearGradient>
 <linearGradient id="ligasco1b" x1="0" y1="0" x2="1" y2="1"><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="ligasco1s" x1="0" y1="0" x2="1" y2="0"><stop offset=".64" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
-<clipPath id="ligasco1c"><path d="M28 14h44v6c0 22-8 34-17 38v12h8l4 8H33l4-8h8V58c-9-4-17-16-17-38z M28 20h-10c0 16 8 22 14 24l-1-6c-4-2-7-6-7-12h5z M72 20h10c0 16-8 22-14 24l1-6c4-2 7-6 7-12h-5z"/></clipPath></defs>
-<path d="M30 78h40v16H30z" fill="url(#ligasco1w)"/><path d="M30 78h40v16H30z" fill="url(#ligasco1s)"/>
-<path d="M28 14h44v6c0 22-8 34-17 38v12h8l4 8H33l4-8h8V58c-9-4-17-16-17-38z M28 20h-10c0 16 8 22 14 24l-1-6c-4-2-7-6-7-12h5z M72 20h10c0 16-8 22-14 24l1-6c4-2 7-6 7-12h-5z" fill="url(#ligasco1m)"/>
-<g clip-path="url(#ligasco1c)"><rect width="100" height="112" fill="url(#ligasco1b)"/><rect width="100" height="112" fill="url(#ligasco1s)"/></g>
+<linearGradient id="ligasco1s" x1="0" y1="0" x2="1" y2="0"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+<path id="ligasco1p" d="M33 5H87L86 12C80 50 68 86 64 104V108H66V111H64C66 120 72 126 77 133H43C48 126 54 120 56 111H54V108H56V104C52 86 40 50 34 12Z M36 10L15 9L11 15L30 37L39 33L35 29L31 32L19 15L21 13L37 14Z M 84 10 L 105 9 L 109 15 L 90 37 L 81 33 L 85 29 L 89 32 L 101 15 L 99 13 L 83 14 Z"/>
+<clipPath id="ligasco1c"><use href="#ligasco1p"/></clipPath>
+<linearGradient id="ligasco1k" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4a26"/><stop offset=".6" stop-color="#55331a"/><stop offset="1" stop-color="#3a2312"/></linearGradient>
+</defs>
+<path d="M41 133H79V137H41Z" fill="url(#ligasco1k)"/><path d="M39 137H81V156H39Z" fill="url(#ligasco1m)"/><path d="M39 137H81V156H39Z" fill="url(#ligasco1s)"/><path d="M48 141H72V152H48Z" fill="#3a404a" opacity=".55"/><path d="M37 156H83V162H37Z" fill="url(#ligasco1w)"/>
+<use href="#ligasco1p" fill="url(#ligasco1m)"/>
+<g clip-path="url(#ligasco1c)"><rect x="8" y="2" width="104" height="163" fill="url(#ligasco1b)"/><rect x="8" y="2" width="104" height="163" fill="url(#ligasco1s)"/></g>
+<path d="M37.5 13L58 100M46.5 13L58.8 100M55.5 13L59.6 100M64.5 13L60.4 100M73.5 13L61.2 100M82.5 13L62 100" stroke="#6c7683" stroke-opacity=".55" stroke-width="1" fill="none"/><path d="M33.5 6H86.5M34 11.5H86" stroke="#fff" stroke-opacity=".7" stroke-width="1.1"/><path d="M54 109.5H66" stroke="#6c7683" stroke-width="1"/><path d="M42 20C47 48 54 75 58 96" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" fill="none" stroke-linecap="round"/>
 </svg>

@@ -124,6 +124,9 @@ function confirmado(b, texto) {
   return false;
 }
 const PC = matchMedia('(min-width: 1024px)');
+// Aparelho com pouca memória ou poucos núcleos: corta efeitos caros de pintura.
+const LEVE = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;
+if (LEVE) document.documentElement.classList.add('leve');
 PC.addEventListener('change', () => { if (st && st.decisao && document.querySelector('.dock')) mostrarDecisao(); });
 
 const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg-logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe07a"/><stop offset="1" stop-color="#f0a312"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg-logo)"/><path d="M16 6.5l2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L16 20.5l-5.6 3.2 1.3-6.3-4.8-4.3 6.4-.7z" fill="#1a1204"/></svg>';
@@ -211,8 +214,13 @@ function aviso(titulo, texto = '', ms = 3200) {
   clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('on'), ms);
 }
 function salvar() { if (st) gravar(CH.carreira, st); }
+// O que já apareceu na tela: durante a revelação, a vitrine e o duelo não adiantam o que vem.
+function visivel() {
+  const ate = (st.temporadas[mostradas - 1]?.ano ?? 0) + 1;
+  return { ...st, temporadas: st.temporadas.slice(0, mostradas), trofeus: st.trofeus.filter((t) => t.ano <= ate), premios: st.premios.filter((p) => p.ano <= ate) };
+}
 function topo(botoes = true) {
-  const n = st ? st.trofeus.filter((t) => t.ano <= (st.temporadas[mostradas - 1]?.ano ?? 0) + 1).length : 0;
+  const n = st ? visivel().trofeus.length : 0;
   return `<header class="topo"><div class="marca">${LOGO}<span>Rumo ao Estrelato</span></div>
     ${botoes ? `<button class="ib" data-acao="ver-vitrine" aria-label="Vitrine de troféus">${IC.trofeu}${n ? `<span class="badge num">${n}</span>` : ''}</button>
     <button class="ib" data-acao="ver-mundo" aria-label="O mundo e o seu rival">${IC.mundo}</button>
@@ -265,7 +273,7 @@ function telaCapa(manterRolagem = false) {
 // ---------- criação ----------
 let cri = null;
 function novaCriacao(extra = {}) {
-  document.querySelectorAll('.dock').forEach((d) => d.remove()); document.documentElement.style.setProperty('--dock', '0px'); document.getElementById('aviso').classList.remove('on');
+  tirarDocas(); document.documentElement.style.setProperty('--dock', '0px'); document.getElementById('aviso').classList.remove('on');
   const u = prefs.ultimo || {};
   cri = { passo: 0, sobrenome: u.sobrenome || '', numero: u.numero || 10, pe: u.pe || 'D', pais: u.pais || null, pos: u.pos || null, traco: null, busca: '', modo: prefs.modo, ...extra };
   if (!cri.seed) cri.seed = 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
@@ -410,17 +418,27 @@ function quadroHTML(n, { atual = true, nova = -1 } = {}) {
     } else if (!st.fim) linhas += `<div class="q-linha vazia"><span class="q-idade num">${idade}</span></div>`;
   }
   const ts = st.temporadas.slice(0, n);
-  const sj = ts.reduce((a, t) => a + (t.sel.jogos || 0), 0), sg = ts.reduce((a, t) => a + (t.sel.gols || 0), 0), sa = ts.reduce((a, t) => a + (t.sel.ast || 0), 0);
+  const sj = ts.reduce((a, t) => a + (t.sel.jogos || 0), 0), sg = ts.reduce((a, t) => a + (t.sel.gols || 0), 0), sa = ts.reduce((a, t) => a + (t.sel.ast || 0), 0), sz = ts.reduce((a, t) => a + (t.sel.jsg || 0), 0);
   const titulosSel = ts.flatMap((t) => t.trofeus.filter((x) => x.tipo === 'copaMundo' || x.tipo === 'contSel').map((x) => imgTrofeu(x))).slice(0, 3).join('');
   return `<div class="q-cab"><span>Idade</span><span>Clube</span><span>OVR</span><span>J</span><span>${ROT_COL[cols[0]][0]}</span><span>${ROT_COL[cols[1]][0]}</span></div>${linhas}
-    <div class="q-linha q-sel cheia"><span class="q-idade">${band(st.paisSelecao, 22)}</span><span class="q-clube"><b>${esc(M.nomePais(st.paisSelecao))}</b>${sj ? '' : '<span class="emp">sem convocação</span>'}<span class="tr">${titulosSel}</span></span><span></span><span class="q-n ${sj ? '' : 'z'}">${sj}</span>${cols.map((c) => { const v = { gols: sg, ast: sa, jsg: null }[c]; return v === null ? '<span class="q-n z">–</span>' : `<span class="q-n ${v ? '' : 'z'}">${v}</span>`; }).join('')}</div>`;
+    <div class="q-linha q-sel cheia"><span class="q-idade">${band(st.paisSelecao, 22)}</span><span class="q-clube"><b>${esc(M.nomePais(st.paisSelecao))}</b>${sj ? '' : '<span class="emp">sem convocação</span>'}<span class="tr">${titulosSel}</span></span><span></span><span class="q-n ${sj ? '' : 'z'}">${sj}</span>${cols.map((c) => { const v = { gols: sg, ast: sa, jsg: sz }[c]; return `<span class="q-n ${v ? '' : 'z'}">${v}</span>`; }).join('')}</div>`;
 }
+// Troca só os filhos que mudaram: os escudos e linhas iguais não são recriados a cada temporada.
+function trocarFilhos(alvo, html) {
+  const tpl = document.createElement('template'); tpl.innerHTML = html;
+  const novos = [...tpl.content.children]; const velhos = [...alvo.children];
+  const soltos = [...tpl.content.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+  if (soltos || novos.length !== velhos.length) { alvo.replaceChildren(...tpl.content.childNodes); return; }
+  novos.forEach((n, i) => { if (!n.isEqualNode(velhos[i])) velhos[i].replaceWith(n); });
+}
+const topoFeito = new WeakMap();
 function desenhar(nova = -1) {
   const f = fotoDe(mostradas);
   if (f.clube) aplicarCores(f.clube);
-  $('#cab-jogador').innerHTML = jogadorHTML(f);
-  $('#quadro').innerHTML = quadroHTML(mostradas, { nova });
-  const t = $('.topo'); if (t) t.outerHTML = topo(true);
+  trocarFilhos($('#cab-jogador'), jogadorHTML(f));
+  trocarFilhos($('#quadro'), quadroHTML(mostradas, { nova }));
+  const t = $('.topo'); const h = topo(true);
+  if (t && topoFeito.get(t) !== h) { t.outerHTML = h; topoFeito.set($('.topo'), h); }
 }
 function rolarParaAtual() {
   const alvo = $('#quadro .q-linha.nova') || $('#quadro .q-linha.atual');
@@ -456,19 +474,30 @@ function festa(t) {
   });
 }
 
+// Leitor de tela: uma frase curta por temporada revelada (no modo acelerado, só a última).
+function anunciar(t) {
+  const el = $('#anuncio'); if (!el) return;
+  const c = colunas(st.jogador.pos);
+  const nums = c.map((k) => `${t[k] || 0} ${ROT_COL[k][1].toLowerCase()}`).join(', ');
+  const tit = t.trofeus.length ? `. Títulos: ${t.trofeus.map((x) => x.comp).join(', ')}` : '';
+  const pr = t.premios.length ? `. Prêmios: ${t.premios.map((p) => p.nome).join(', ')}` : '';
+  el.textContent = `${temporada(t.ano)}, ${M.CLUBES[t.clube].nome}: ${t.jogos} jogos, ${nums}. OVR ${t.ovrDepois}${tit}${pr}.`;
+}
+
 // ---------- fluxo ----------
 async function revelar() {
   const minha = corrida;
   const botao = document.createElement('button');
   botao.className = 'pular'; botao.textContent = 'Toque para acelerar'; botao.dataset.acao = 'pular';
   document.body.appendChild(botao);
-  if (!PC.matches) document.documentElement.style.setProperty('--dock', '76px');
+  document.documentElement.style.setProperty('--dock', '76px');
   while (mostradas < st.temporadas.length) {
     const i = mostradas;
     mostradas++;
     desenhar(Math.floor(i / st.k));
     rolarParaAtual();
     const t = st.temporadas[i];
+    anunciar(t);
     for (const d of t.destaques) if (d.tipo === 'lesao' || d.tipo === 'rebaixado' || d.tipo === 'estreia' || d.tipo === 'acesso') aviso(d.tipo === 'estreia' ? 'Convocado!' : d.tipo === 'acesso' ? 'Acesso!' : d.tipo === 'lesao' ? 'Lesão' : 'Rebaixamento', d.texto, 2600);
     await espera(prefs.veloc === 'rapido' ? 380 : 750);
     if (minha !== corrida) return false;
@@ -519,7 +548,7 @@ function barraChance(txt) {
 }
 function mostrarDecisao() {
   const d = st.decisao; if (!d) return;
-  document.querySelectorAll('.dock').forEach((d) => d.remove());
+  tirarDocas();
   const ico = icone(d.tipo === 'evento' || d.tipo === 'estilo' ? d.icone : d.tipo);
   let corpo = '';
   if (d.tipo === 'evento' || d.tipo === 'estilo') {
@@ -543,15 +572,19 @@ function mostrarDecisao() {
     document.body.insertAdjacentHTML('beforeend', html);
     const dock = $('body > .dock');
     const ajustar = () => document.documentElement.style.setProperty('--dock', `${dock.offsetHeight}px`);
-    ajustar(); new ResizeObserver(ajustar).observe(dock);
+    roDock?.disconnect();
+    ajustar(); roDock = new ResizeObserver(() => { if (dock.isConnected) ajustar(); }); roDock.observe(dock);
   }
   vibrar(12);
 }
+// Remove a doca de decisão e desliga o observador de altura dela.
+let roDock = null;
+function tirarDocas() { roDock?.disconnect(); roDock = null; document.querySelectorAll('.dock').forEach((d) => d.remove()); }
 async function escolher(i) {
   if (ocupado || !st.decisao) return;
   if (!['evento', 'estilo'].includes(st.decisao.tipo)) st.ui = { ...(st.ui || {}), vistoBarras: (st.ui?.vistoBarras || 0) + 1 >= 2 ? true : (st.ui?.vistoBarras || 0) + 1 };
   vibrar(18);
-  document.querySelectorAll('.dock').forEach((d) => d.remove());
+  tirarDocas();
   document.documentElement.style.setProperty('--dock', '0px');
   st = M.escolher(st, Number(i));
   salvar();
@@ -623,10 +656,10 @@ function cenaPenalti(m, coresA, coresB, corGk) {
   <g transform="translate(0 180)">
   <rect x="-10" y="-180" width="420" height="34" fill="#030406"/>
   <path d="M-10 -146 H410" stroke="#2a3040" stroke-width="2"/>
-  <path d="M-10 -140 Q200 -160 410 -140 L410 30 Q200 8 -10 30 Z" fill="url(#torcida)" filter="url(#desfoque)" opacity=".75"/>
+  <path d="M-10 -140 Q200 -160 410 -140 L410 30 Q200 8 -10 30 Z" fill="url(#torcida)"${LEVE ? '' : ' filter="url(#desfoque)"'} opacity=".75"/>
   <path d="M-10 -140 Q200 -160 410 -140 L410 30 Q200 8 -10 30 Z" fill="url(#sombraArq)"/>
   <path d="M-10 30 Q200 8 410 30" stroke="#000" stroke-opacity=".6" stroke-width="5" fill="none"/>
-  <path d="M-10 40 Q200 10 410 40 L410 150 L-10 150 Z" fill="url(#torcida)" filter="url(#desfoque)"/>
+  <path d="M-10 40 Q200 10 410 40 L410 150 L-10 150 Z" fill="url(#torcida)"${LEVE ? '' : ' filter="url(#desfoque)"'}/>
   <path d="M-10 40 Q200 10 410 40 L410 150 L-10 150 Z" fill="url(#sombraArq)"/>
   <path d="M-10 92 Q200 74 410 92" stroke="#000" stroke-opacity=".5" stroke-width="3" fill="none"/>
   <g class="flashes">${flashes}</g>
@@ -650,8 +683,7 @@ function cenaPenalti(m, coresA, coresB, corGk) {
   <path d="M66 333 V194 H334 V333" fill="none" stroke="url(#trave)" stroke-width="8" stroke-linejoin="round"/>
   <path d="M66 333 V194 H334 V333" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2" transform="translate(2 2)"/>
   ${m.tipo === 'falta' ? barreiraSVG(coresB) : ''}
-  <circle id="mira" cx="200" cy="238" r="13" fill="none" stroke="#ffc940" stroke-width="3"/>
-  <circle id="mira-p" cx="200" cy="238" r="3.5" fill="#ffc940"/>
+  <g id="mira-g" transform="translate(200 238)"><circle r="19" fill="none" stroke="#ffc940" stroke-opacity=".22" stroke-width="8"/><circle id="mira" r="13" fill="none" stroke="#ffc940" stroke-width="3"/><circle id="mira-p" r="3.5" fill="#ffc940"/></g>
   <circle id="onda" cx="200" cy="238" r="2" fill="none" stroke="#fff" stroke-width="2" opacity="0"/>
   <ellipse id="sombra-bola" cx="200" cy="490" rx="22" ry="6" fill="#000" opacity=".4"/>
   <g id="bola" transform="translate(200 470)">${bolaSVG()}</g>
@@ -731,7 +763,7 @@ function jogarMomento(m, aoDecidir) {
       bola.setAttribute('transform', `translate(${x} ${y}) scale(.45) rotate(${t * 720})`);
     });
     if (!defesa) {
-      const mira = q('#mira'), miraP = q('#mira-p');
+      const miraG = q('#mira-g');
       const periodo = (1.45 + Math.max(0, m.ovr - 60) * 0.025) * (m.facil ? 1.4 : 1);
       const falta = m.tipo === 'falta';
       const t0 = performance.now(); let x = 0.5; let y = 238; let vivo = true;
@@ -740,13 +772,13 @@ function jogarMomento(m, aoDecidir) {
         const seg = (agora - t0) / 1000;
         x = 0.5 + 0.47 * Math.sin((2 * Math.PI * seg) / periodo);
         if (falta) y = 252 + 46 * Math.sin((2 * Math.PI * seg) / (periodo * 1.7) + 1);
-        const px = 70 + x * 260; mira.setAttribute('cx', px); miraP.setAttribute('cx', px); mira.setAttribute('cy', y); miraP.setAttribute('cy', y);
+        miraG.setAttribute('transform', `translate(${70 + x * 260} ${y})`);
         requestAnimationFrame(anima);
       };
       requestAnimationFrame(anima);
       const chutar = async () => {
         if (!vivo || performance.now() - t0 < 400) return; vivo = false;
-        mira.style.opacity = 0; miraP.style.opacity = 0; q('#chutar').disabled = true; dica.textContent = '';
+        miraG.style.opacity = 0; q('#chutar').disabled = true; dica.textContent = '';
         const k = 0.12 + Math.random() * 0.76;
         const tx = 70 + x * 260, ty = y;
         const naBarreira = falta && ty > 262 && tx > 148 && tx < 252;
@@ -761,7 +793,7 @@ function jogarMomento(m, aoDecidir) {
       q('#chutar').onclick = chutar;
       el.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) chutar(); });
     } else {
-      q('#mira').style.display = 'none'; q('#mira-p').style.display = 'none';
+      q('#mira-g').style.display = 'none';
       const lado = Math.floor(Math.random() * 3);
       const acerto = Math.min(0.85, 0.45 + Math.max(0, m.ovr - 70) * 0.015 + (m.facil ? 0.12 : 0));
       const mostrado = Math.random() < acerto ? lado : [0, 1, 2].filter((v) => v !== lado)[Math.floor(Math.random() * 2)];
@@ -788,12 +820,19 @@ function jogarMomento(m, aoDecidir) {
 }
 
 // ---------- folhas ----------
+let focoAntes = null;
 function abrirFolha(titulo, html) {
-  folha.innerHTML = `<div class="folha-corpo" role="dialog" aria-modal="true"><div class="alca"></div><div class="folha-cab"><h3>${titulo}</h3><button class="ib" data-acao="fechar" aria-label="Fechar">${IC.fechar}</button></div>${html}</div>`;
+  if (folha.hidden) focoAntes = document.activeElement;
+  folha.innerHTML = `<div class="folha-corpo" role="dialog" aria-modal="true" aria-labelledby="folha-titulo"><div class="alca"></div><div class="folha-cab"><h3 id="folha-titulo">${titulo}</h3><button class="ib" data-acao="fechar" aria-label="Fechar">${IC.fechar}</button></div>${html}</div>`;
   folha.hidden = false;
   folha.querySelector('[data-acao="fechar"]')?.focus({ preventScroll: true });
 }
-function fecharFolha() { folha.hidden = true; folha.innerHTML = ''; }
+function fecharFolha() {
+  folha.hidden = true; folha.innerHTML = '';
+  // O foco volta para o botão que abriu a janela, se ele ainda estiver na tela.
+  if (focoAntes && focoAntes.isConnected) focoAntes.focus({ preventScroll: true });
+  focoAntes = null;
+}
 
 function linhaComp(nome, fase, campeaoId, tipoTrofeu, ehSel, liga) {
   if (!fase) return '';
@@ -812,7 +851,7 @@ function temporadaHTML(t) {
     t.cont ? linhaComp(t.cont.nome, t.cont.fase, t.cont.campeao, tipoCont('cont')) : '',
     t.cont2 ? linhaComp(t.cont2.nome, t.cont2.fase, t.cont2.campeao, 'cont2') : '',
     t.mundial ? linhaComp(t.mundial.nome, t.mundial.fase, t.mundial.campeao, 'mundial') : '',
-    t.sel.convocado ? `<div class="comp"><span class="n">Seleção ${band(t.sel.pais, 18)}</span><span class="f">${t.sel.jogos} jogos, ${t.sel.gols} gols${t.sel.titular ? '' : ' (reserva)'}</span></div>` : '',
+    t.sel.convocado ? `<div class="comp"><span class="n">Seleção ${band(t.sel.pais, 18)}</span><span class="f">${t.sel.jogos} jogos, ${colunas(st.jogador.pos)[0] === 'jsg' ? `${t.sel.jsg || 0} sem sofrer gol` : `${t.sel.gols} gols`}${t.sel.titular ? '' : ' (reserva)'}</span></div>` : '',
     t.sel.torneio ? linhaComp(t.sel.torneio.nome, t.sel.torneio.fase, t.sel.torneio.campeao, t.sel.torneio.tipo, true) : '',
   ].join('');
   const pil = [...t.premios.map((p) => `<span class="pilula">${imgPremio(p)}${esc(p.nome.replace(/ \d{4}$/, ''))}${p.det ? ` · ${esc(p.det)}` : ''}</span>`)].join('');
@@ -854,20 +893,23 @@ function verBloco(idxs, sel = idxs[idxs.length - 1]) {
     <h4>Assistências ${esc(M.artigoLiga(t.liga))}</h4>${rankHTML(t.assistencias)}`);
 }
 function vitrineHTML() {
-  const tr = M.contarTrofeus(st); const pr = M.contarPremios(st);
+  const v = visivel();
+  const tr = M.contarTrofeus(v); const pr = M.contarPremios(v);
   const grade = tr.length ? `<div class="grade-trofeus">${tr.map((x) => `<div class="trofeu">${x.n > 1 ? `<span class="xn num">${x.n}×</span>` : ''}${imgTrofeu(x)}<small>${esc(x.comp)}</small><span class="anos">${x.anos.slice(0, 6).join(', ')}${x.anos.length > 6 ? '…' : ''}</span></div>`).join('')}</div>` : '<div class="vazio">Nenhum título ainda. Os troféus aparecem aqui.</div>';
   const premios = pr.length ? `<div class="premios-lista">${pr.map((p) => `<div class="pl">${imgPremio(p)}<b class="num">${p.n}×</b><span>${esc(p.nome)}<small>${p.anos.slice(0, 8).join(', ')}</small></span></div>`).join('')}</div>` : '<div class="vazio">Nenhum prêmio individual ainda.</div>';
-  return { grade, premios, n: st.trofeus.length };
+  return { grade, premios, n: v.trofeus.length };
 }
 function verVitrine() {
   const v = vitrineHTML();
   abrirFolha(`Vitrine <span class="sub" style="font-size:15px;font-stretch:100%;font-weight:600">${v.n} ${v.n === 1 ? 'título' : 'títulos'}</span>`, `${v.grade}<h4>Prêmios individuais</h4><div class="bloco">${v.premios}</div>`);
 }
 function duelo() {
-  const r = st.mundo.estrelas[0]; const tot = M.totais(st);
-  const eu = [st.premios.filter((p) => p.id === 'bola').length, st.trofeus.length, tot.gols, Math.round(st.jogador.ovr)];
-  const ele = [r.bolas, r.titulos, r.gols, Math.round(r.ovr)];
-  const rot = ['Bolas de Ouro', 'Títulos', 'Gols', 'OVR atual'];
+  const v = visivel(); const f = fotoDe(mostradas);
+  const r = { ...st.mundo.estrelas[0], ...(f.rival || {}) }; const tot = M.totais(v);
+  const c = colunas(st.jogador.pos)[0];
+  const eu = [v.premios.filter((p) => p.id === 'bola').length, v.trofeus.length, tot[c] || 0, Math.round(f.ovr)];
+  const ele = [r.bolas, r.titulos, r[c] || 0, Math.round(r.ovr)];
+  const rot = ['Bolas de Ouro', 'Títulos', ROT_COL[c][1], 'OVR atual'];
   return `<div class="duelo"><div class="quem">${band(st.paisSelecao, 20)}<span>${esc(st.jogador.sobrenome)}</span></div><div class="rot">x</div><div class="quem">${band(r.pais, 20)}<span>${esc(abreviar(r.nome))}</span></div>
     ${rot.map((x, k) => `<div class="lado ${eu[k] > ele[k] ? 'ganha' : ''}"><b class="num">${eu[k]}</b></div><div class="rot">${x}</div><div class="lado ${ele[k] > eu[k] ? 'ganha' : ''}"><b class="num">${ele[k]}</b></div>`).join('')}</div>`;
 }
@@ -1124,7 +1166,18 @@ document.addEventListener('click', (e) => {
   const f = acoes[b.dataset.acao];
   if (f) f(b.dataset, b);
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !folha.hidden) fecharFolha(); });
+document.addEventListener('keydown', (e) => {
+  if (folha.hidden) return;
+  if (e.key === 'Escape') { fecharFolha(); return; }
+  if (e.key !== 'Tab') return;
+  // Com a janela aberta, o Tab circula só dentro dela.
+  const focaveis = [...folha.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((x) => !x.disabled && x.offsetParent !== null);
+  if (!focaveis.length) return;
+  const [primeiro, ultimo] = [focaveis[0], focaveis[focaveis.length - 1]];
+  if (!folha.contains(document.activeElement)) { e.preventDefault(); primeiro.focus(); }
+  else if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+  else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+});
 
 // ---------- início ----------
 async function iniciar() {

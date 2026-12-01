@@ -3,6 +3,9 @@
 
 const sim = (a, p, ok, falha) => (a.sorte(p) ? ok() : falha());
 
+// Texto do lance conforme a posição: goleiro não faz gol; defensor raramente.
+const lance = (a, gol, goleiro, defensor = gol) => (a.grupo() === 'GOL' ? goleiro : a.grupo() === 'DEF' ? defensor : gol);
+
 export const EVENTOS = [
   {
     id: 'madrugada', titulo: 'Treino na madrugada', icone: 'relogio', peso: 60,
@@ -35,8 +38,8 @@ export const EVENTOS = [
     quando: (st, a) => a.tem('traidor') && st.flags.traidor !== st.clube,
     texto: (st, a) => `Jogo contra o ${a.nomeClube(st.flags.traidor)}. A torcida preparou vaias e um mosaico contra você.`,
     opcoes: [
-      { rotulo: 'Fazer o gol e provocar', detalhe: '60%: vira herói, +1 OVR · 40%: confusão e suspensão', aplicar: (a) => { a.flag('traidor', false); return sim(a, 0.6, () => (a.ovr(1), 'Gol, provocação e manchete no mundo inteiro.'), () => (a.efeito('jogos', -0.35, 1), 'Briga generalizada. Gancho longo.')); } },
-      { rotulo: 'Não comemorar', detalhe: 'Respeito das duas torcidas', aplicar: (a) => { a.flag('traidor', false); return 'Gol sem comemoração. Até os rivais aplaudiram.'; } },
+      { rotulo: 'Decidir o jogo e provocar', detalhe: '60%: vira herói, +1 OVR · 40%: confusão e suspensão', aplicar: (a) => { a.flag('traidor', false); return sim(a, 0.6, () => (a.ovr(1), lance(a, 'Gol, provocação e manchete no mundo inteiro.', 'Defesa decisiva, provocação e manchete no mundo inteiro.')), () => (a.efeito('jogos', -0.35, 1), 'Briga generalizada. Gancho longo.')); } },
+      { rotulo: 'Não comemorar', detalhe: 'Respeito das duas torcidas', aplicar: (a) => { a.flag('traidor', false); return lance(a, 'Gol sem comemoração. Até os rivais aplaudiram.', 'Defesa decisiva sem comemoração. Até os rivais aplaudiram.'); } },
     ],
   },
   {
@@ -136,7 +139,7 @@ export const EVENTOS = [
   },
   {
     id: 'casa', titulo: 'Saudade de casa', icone: 'casa', peso: 45,
-    quando: (st, a) => st.jogador.idade >= 27 && a.clube().pais !== st.jogador.pais && !!a.clubeCasa(),
+    quando: (st, a) => st.jogador.idade >= 27 && !a.emCasa() && !!a.clubeCasa(),
     texto: 'Sua família pede que você volte a jogar perto de casa.',
     opcoes: [
       { rotulo: 'Voltar para o seu país', detalhe: 'Vai para um grande do seu país', aplicar: (a) => { a.mudarPara(a.clubeCasa()); a.efeito('titulo', 0.8, 2); return 'De volta às origens.'; } },
@@ -371,17 +374,17 @@ export const EVENTOS = [
   },
 // ---------- mais variedade ----------
   {
-    id: 'oferta-china', titulo: 'Proposta da China', icone: 'dinheiro', peso: 35,
-    quando: (st) => st.jogador.idade >= 26 && st.jogador.idade <= 31 && st.jogador.ovr < 82,
-    texto: 'Um clube chinês oferece um salário três vezes maior, mas longe dos holofotes.',
+    id: 'oferta-china', titulo: 'Proposta do Japão', icone: 'dinheiro', peso: 35,
+    quando: (st, a) => st.jogador.idade >= 26 && st.jogador.idade <= 31 && st.jogador.ovr < 82 && st.jogador.pais !== 'JPN' && a.clube().liga !== 'JPN1',
+    texto: 'Um clube japonês oferece um salário três vezes maior, mas longe dos holofotes.',
     opcoes: [
       { rotulo: 'Recusar e seguir competindo', detalhe: '+1 OVR com a motivação', aplicar: (a) => (a.ovr(1), 'A vitrine vale mais que o dinheiro.') },
-      { rotulo: 'Aceitar e encerrar na seleção', detalhe: 'Some da Bola de Ouro por 3 temporadas', aplicar: (a) => (a.efeito('bola', -10, 3), 'Você negociou uma saída em grande estilo, mas ficou esquecido.') },
+      { rotulo: 'Aceitar e ir para o Japão', detalhe: 'Vai para a J1 League e some da Bola de Ouro por 3 temporadas', aplicar: (a) => { a.mudarPara(a.clubeDaLiga('JPN1')); a.efeito('bola', -10, 3); return 'Você negociou uma saída em grande estilo, mas ficou longe dos holofotes.'; } },
     ],
   },
   {
     id: 'idioma', titulo: 'Novo idioma', icone: 'celular', peso: 45,
-    quando: (st, a) => a.clube().pais !== st.jogador.pais,
+    quando: (st, a) => !a.emCasa(),
     texto: 'No clube estrangeiro, o vestiário fala outra língua e você se sente isolado.',
     opcoes: [
       { rotulo: 'Fazer aulas todos os dias', detalhe: '+1 OVR e time mais unido', aplicar: (a) => { a.ovr(1); a.efeito('titulo', 0.5, 2); return 'Em seis meses você já fazia piada no vestiário.'; } },
@@ -403,7 +406,7 @@ export const EVENTOS = [
     texto: 'Seu primeiro filho vai nascer na semana da semifinal.',
     opcoes: [
       { rotulo: 'Estar no parto', detalhe: 'Perde o jogo, mas a torcida entende: +1 OVR na volta', aplicar: (a) => (a.ovr(1), 'Você voltou leve e decisivo.') },
-      { rotulo: 'Jogar a semifinal', detalhe: 'Time mais forte na temporada · a família não esquece', aplicar: (a) => (a.efeito('titulo', 1, 1), 'Gol dedicado ao filho, comemorado de longe.') },
+      { rotulo: 'Jogar a semifinal', detalhe: 'Time mais forte na temporada · a família não esquece', aplicar: (a) => (a.efeito('titulo', 1, 1), lance(a, 'Gol dedicado ao filho, comemorado de longe.', 'Pênalti defendido e dedicado ao filho, comemorado de longe.')) },
     ],
   },
   {
@@ -438,7 +441,7 @@ export const EVENTOS = [
     quando: (st, a) => a.papel() === 'titular' && st.jogador.idade >= 22,
     texto: 'Depois de três jogos ruins, a torcida pede você no banco.',
     opcoes: [
-      { rotulo: 'Responder em campo', detalhe: '55%: +2 OVR · 45%: vai mesmo para o banco', aplicar: (a) => sim(a, 0.55, () => (a.ovr(2), 'Dois gols e a torcida cantou seu nome.'), () => (a.efeito('papel', -6, 1), 'O técnico cedeu à pressão.')) },
+      { rotulo: 'Responder em campo', detalhe: '55%: +2 OVR · 45%: vai mesmo para o banco', aplicar: (a) => sim(a, 0.55, () => (a.ovr(2), lance(a, 'Dois gols e a torcida cantou seu nome.', 'Três defesas difíceis e a torcida cantou seu nome.', 'Partida perfeita e a torcida cantou seu nome.')), () => (a.efeito('papel', -6, 1), 'O técnico cedeu à pressão.')) },
       { rotulo: 'Pedir para descansar', detalhe: 'Menos jogos por meia temporada', aplicar: (a) => (a.efeito('jogos', -0.2, 1), 'Cabeça fresca para voltar.') },
     ],
   },
@@ -447,7 +450,7 @@ export const EVENTOS = [
     quando: (st) => !st.selecao.estreia && st.jogador.idade >= 20 && st.jogador.ovr >= 70,
     texto: 'O técnico da seleção quer te ver de perto num período de treinos.',
     opcoes: [
-      { rotulo: 'Ir e se mostrar', detalhe: 'Mais vitrine por 2 temporadas · perde parte da pré-temporada', aplicar: (a) => { a.efeito('bola', 2, 2); a.ovr(-1); return 'O técnico anotou o seu nome.'; } },
+      { rotulo: 'Ir e se mostrar', detalhe: 'Mais perto da convocação por 2 temporadas · −1 OVR na pré-temporada', aplicar: (a) => { a.efeito('selecao', 3, 2); a.ovr(-1); return 'O técnico anotou o seu nome.'; } },
       { rotulo: 'Focar no clube', detalhe: '+1 OVR', aplicar: (a) => (a.ovr(1), 'A seleção vem com o tempo.') },
     ],
   },
@@ -465,7 +468,7 @@ export const EVENTOS = [
     quando: (st, a) => a.clube().div === 1,
     texto: 'O maior clássico do país é no domingo e a imprensa pergunta se você vai provocar o rival.',
     opcoes: [
-      { rotulo: 'Provocar na entrevista', detalhe: '50%: decide o jogo e vira ídolo · 50%: some em campo, −1 OVR', aplicar: (a) => sim(a, 0.5, () => { a.flag('idolo', a.clube().id); return 'Gol e comemoração na frente da torcida rival.'; }, () => (a.ovr(-1), 'A provocação voltou contra você.')) },
+      { rotulo: 'Provocar na entrevista', detalhe: '50%: decide o jogo e vira ídolo · 50%: some em campo, −1 OVR', aplicar: (a) => sim(a, 0.5, () => { a.flag('idolo', a.clube().id); return lance(a, 'Gol e comemoração na frente da torcida rival.', 'Defesa no último lance e comemoração na frente da torcida rival.'); }, () => (a.ovr(-1), 'A provocação voltou contra você.')) },
       { rotulo: 'Respeitar o adversário', detalhe: 'Nada muda', aplicar: () => 'Elegância também ganha jogo.' },
     ],
   },

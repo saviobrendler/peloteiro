@@ -77,7 +77,7 @@ for (let passo = 0; passo < 160; passo++) {
     continue;
   }
   if (estado.pular && !fotoTemp && decisoes >= 2) { await espera(900); await foto('revelando'); fotoTemp = true;
-    console.log('revelando:', await page.evaluate(() => ({ cartoes: document.querySelectorAll('#quadro .q-linha.cheia').length, idades: document.querySelector('.ovr-tile b')?.textContent, hud: document.querySelector('.ficha .dados')?.textContent }))); }
+    console.log('revelando:', await page.evaluate(() => ({ cartoes: document.querySelectorAll('#quadro .q-linha.cheia').length, idades: document.querySelector('.carta-ovr b')?.textContent, hud: document.querySelector('.carta-dados')?.textContent }))); }
   if (estado.pular) { if (decisoes >= 5) await page.evaluate(() => document.querySelector('.pular')?.click()); continue; }
   if (estado.decisao) {
     decisoes++;

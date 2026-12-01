@@ -1,10 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="15 11 70 85"><defs>
-<linearGradient id="ligabel1m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".35" stop-color="#f7cf55"/><stop offset=".65" stop-color="#d9a21b"/><stop offset="1" stop-color="#8f5d0c"/></linearGradient>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 -2 68 124"><defs>
+<linearGradient id="ligabel1m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#e3e8ee"/><stop offset=".7" stop-color="#a9b3bf"/><stop offset="1" stop-color="#6c7683"/></linearGradient>
 <linearGradient id="ligabel1w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b2f38"/><stop offset="1" stop-color="#15171c"/></linearGradient>
 <linearGradient id="ligabel1b" x1="0" y1="0" x2="1" y2="1"><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="ligabel1s" x1="0" y1="0" x2="1" y2="0"><stop offset=".64" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
-<clipPath id="ligabel1c"><path d="M28 14h44v6c0 22-8 34-17 38v12h8l4 8H33l4-8h8V58c-9-4-17-16-17-38z M28 20h-10c0 16 8 22 14 24l-1-6c-4-2-7-6-7-12h5z M72 20h10c0 16-8 22-14 24l1-6c4-2 7-6 7-12h-5z"/></clipPath></defs>
-<path d="M30 78h40v16H30z" fill="url(#ligabel1w)"/><path d="M30 78h40v16H30z" fill="url(#ligabel1s)"/>
-<path d="M28 14h44v6c0 22-8 34-17 38v12h8l4 8H33l4-8h8V58c-9-4-17-16-17-38z M28 20h-10c0 16 8 22 14 24l-1-6c-4-2-7-6-7-12h5z M72 20h10c0 16-8 22-14 24l1-6c4-2 7-6 7-12h-5z" fill="url(#ligabel1m)"/>
-<g clip-path="url(#ligabel1c)"><rect width="100" height="112" fill="url(#ligabel1b)"/><rect width="100" height="112" fill="url(#ligabel1s)"/></g>
+<linearGradient id="ligabel1s" x1="0" y1="0" x2="1" y2="0"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+<path id="ligabel1p" d="M47 58L53 55L60 57L68 54L75 59L73 68L76 76L72 86L75 95L74 103H48L50 94L46 85L50 76L46 67Z"/>
+<clipPath id="ligabel1c"><use href="#ligabel1p"/></clipPath>
+<linearGradient id="ligabel1o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6a777"/><stop offset=".5" stop-color="#b4673a"/><stop offset="1" stop-color="#6e3516"/></linearGradient>
+<radialGradient id="ligabel1g" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3b414c"/><stop offset="1" stop-color="#1a1d23"/></radialGradient>
+<clipPath id="ligabel1k"><circle cx="62" cy="29" r="28"/></clipPath>
+</defs>
+<path d="M45 103H77V120H45Z" fill="url(#ligabel1w)"/><path d="M48 108H74V116H48Z" fill="url(#ligabel1m)" opacity=".85"/>
+<use href="#ligabel1p" fill="url(#ligabel1m)"/>
+<g clip-path="url(#ligabel1c)"><rect x="28" y="-2" width="68" height="124" fill="url(#ligabel1b)"/><rect x="28" y="-2" width="68" height="124" fill="url(#ligabel1s)"/></g>
+<path d="M53 55L58 72L52 86M68 54L64 70L70 84L66 103M47 67L57 80M75 59L66 74" stroke="#6c7683" stroke-opacity=".75" stroke-width="1" fill="none"/><path d="M49 62L52 75L49 88" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<path d="M55 47C55 52 57 56 60 57H64C67 56 69 52 69 47Z" fill="url(#ligabel1o)"/>
+<circle cx="62" cy="29" r="28" fill="url(#ligabel1g)"/><g clip-path="url(#ligabel1k)"><path d="M68.2 11.0 74.5 14.6 74.5 21.8 68.2 25.4 62.0 21.8 62.0 14.6ZM37.1 21.8 43.3 25.4 43.3 32.6 37.1 36.2 30.8 32.6 30.8 25.4ZM68.2 32.6 74.5 36.2 74.5 43.4 68.2 47.0 62.0 43.4 62.0 36.2ZM80.7 32.6 86.9 36.2 86.9 43.4 80.7 47.0 74.5 43.4 74.5 36.2ZM49.5 43.4 55.8 47.0 55.8 54.2 49.5 57.8 43.3 54.2 43.3 47.0Z" fill="url(#ligabel1o)"/><path d="M49.5 0.2 55.8 3.8 55.8 11.0 49.5 14.6 43.3 11.0 43.3 3.8ZM62.0 0.2 68.2 3.8 68.2 11.0 62.0 14.6 55.8 11.0 55.8 3.8ZM74.5 0.2 80.7 3.8 80.7 11.0 74.5 14.6 68.2 11.0 68.2 3.8ZM43.3 11.0 49.5 14.6 49.5 21.8 43.3 25.4 37.1 21.8 37.1 14.6ZM55.8 11.0 62.0 14.6 62.0 21.8 55.8 25.4 49.5 21.8 49.5 14.6ZM68.2 11.0 74.5 14.6 74.5 21.8 68.2 25.4 62.0 21.8 62.0 14.6ZM80.7 11.0 86.9 14.6 86.9 21.8 80.7 25.4 74.5 21.8 74.5 14.6ZM37.1 21.8 43.3 25.4 43.3 32.6 37.1 36.2 30.8 32.6 30.8 25.4ZM49.5 21.8 55.8 25.4 55.8 32.6 49.5 36.2 43.3 32.6 43.3 25.4ZM62.0 21.8 68.2 25.4 68.2 32.6 62.0 36.2 55.8 32.6 55.8 25.4ZM74.5 21.8 80.7 25.4 80.7 32.6 74.5 36.2 68.2 32.6 68.2 25.4ZM86.9 21.8 93.2 25.4 93.2 32.6 86.9 36.2 80.7 32.6 80.7 25.4ZM43.3 32.6 49.5 36.2 49.5 43.4 43.3 47.0 37.1 43.4 37.1 36.2ZM55.8 32.6 62.0 36.2 62.0 43.4 55.8 47.0 49.5 43.4 49.5 36.2ZM68.2 32.6 74.5 36.2 74.5 43.4 68.2 47.0 62.0 43.4 62.0 36.2ZM80.7 32.6 86.9 36.2 86.9 43.4 80.7 47.0 74.5 43.4 74.5 36.2ZM49.5 43.4 55.8 47.0 55.8 54.2 49.5 57.8 43.3 54.2 43.3 47.0ZM62.0 43.4 68.2 47.0 68.2 54.2 62.0 57.8 55.8 54.2 55.8 47.0ZM74.5 43.4 80.7 47.0 80.7 54.2 74.5 57.8 68.2 54.2 68.2 47.0Z" fill="none" stroke="url(#ligabel1m)" stroke-width="1.7" stroke-linejoin="round"/></g><circle cx="62" cy="29" r="27.2" fill="none" stroke="url(#ligabel1m)" stroke-width="2.2"/>
 </svg>

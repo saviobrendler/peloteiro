@@ -1,10 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="15 11 70 85"><defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -1 130 184"><defs>
 <linearGradient id="ligasui1m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".35" stop-color="#f7cf55"/><stop offset=".65" stop-color="#d9a21b"/><stop offset="1" stop-color="#8f5d0c"/></linearGradient>
 <linearGradient id="ligasui1w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b2f38"/><stop offset="1" stop-color="#15171c"/></linearGradient>
 <linearGradient id="ligasui1b" x1="0" y1="0" x2="1" y2="1"><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="ligasui1s" x1="0" y1="0" x2="1" y2="0"><stop offset=".64" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
-<clipPath id="ligasui1c"><path d="M28 14h44v6c0 22-8 34-17 38v12h8l4 8H33l4-8h8V58c-9-4-17-16-17-38z M28 20h-10c0 16 8 22 14 24l-1-6c-4-2-7-6-7-12h5z M72 20h10c0 16-8 22-14 24l1-6c4-2 7-6 7-12h-5z"/></clipPath></defs>
-<path d="M30 78h40v16H30z" fill="url(#ligasui1w)"/><path d="M30 78h40v16H30z" fill="url(#ligasui1s)"/>
-<path d="M28 14h44v6c0 22-8 34-17 38v12h8l4 8H33l4-8h8V58c-9-4-17-16-17-38z M28 20h-10c0 16 8 22 14 24l-1-6c-4-2-7-6-7-12h5z M72 20h10c0 16-8 22-14 24l1-6c4-2 7-6 7-12h-5z" fill="url(#ligasui1m)"/>
-<g clip-path="url(#ligasui1c)"><rect width="100" height="112" fill="url(#ligasui1b)"/><rect width="100" height="112" fill="url(#ligasui1s)"/></g>
+<linearGradient id="ligasui1s" x1="0" y1="0" x2="1" y2="0"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+<path id="ligasui1p" d="M15 18H105V22C103 55 92 90 80 116H40C28 90 17 55 15 22Z M17 21C10 10 3 -2 -1 5C-4 14 5 60 36 112L40 109C14 68 3 22 4 12C6 6 11 14 17 26Z M 103 21 C 110 10 117 -2 121 5 C 124 14 115 60 84 112 L 80 109 C 106 68 117 22 116 12 C 114 6 109 14 103 26 Z M40 116H80V121H40Z M44 121H76V140H44Z M43 140H77L83 176H37Z"/>
+<clipPath id="ligasui1c"><use href="#ligasui1p"/></clipPath>
+</defs>
+<path d="M34 175H86V181H34Z" fill="url(#ligasui1w)"/>
+<use href="#ligasui1p" fill="url(#ligasui1m)"/>
+<g clip-path="url(#ligasui1c)"><rect x="-5" y="-1" width="130" height="184" fill="url(#ligasui1b)"/><rect x="-5" y="-1" width="130" height="184" fill="url(#ligasui1s)"/></g>
+<path d="M15 21H105" stroke="#8f5d0c" stroke-opacity=".6" stroke-width="1.2"/><path d="M15 18.6H105" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/><path d="M40 118.5H80M44 129H76M43 141H77" stroke="#8f5d0c" stroke-opacity=".55" stroke-width="1.2"/><path d="M24 30C28 60 36 88 46 108" stroke="#fff" stroke-opacity=".45" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M48 148L45 172" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
 </svg>
