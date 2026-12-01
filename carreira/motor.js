@@ -165,13 +165,13 @@ function criarMundo(st) {
     const pot = Math.max(ovr + (idade < 25 ? inteiro(r, 2, 8) : 0), inteiro(r, 84, 94));
     estrelas.push(novaEstrela(st, r, pos, idade, ovr, Math.min(96, pot)));
   }
-  // O rival: mesma idade, mesmo setor do campo, outro país, potencial de craque.
+  // O rival: mesma idade, mesmo setor do campo, outro país, potencial parecido com o seu (um pouco acima).
   const paisRival = (() => { let p; do p = paisSorteado(r); while (p === st.jogador.pais); return p; })();
   const posRival = escolha(r, Object.keys(POSICOES).filter((p) => grupo(p) === grupo(st.jogador.pos)));
   const ligaRival = LIGA_DO_PAIS[paisRival];
   const clubesRival = ligaRival ? [...LIGA[ligaRival].ids].sort((a, b) => CLUBES[b].forca - CLUBES[a].forca).slice(0, 3) : ['benfica-por', 'ajax-ned', 'sporting-por'];
   const rival = { id: 'rival', rival: true, nome: nomeInventado(r, paisRival), pais: paisRival, pos: posRival, idade: 16, ovr: 53,
-    pot: inteiro(r, 89, 94), perfil: 'normal', clube: escolha(r, clubesRival), bolas: 0, gols: 0, ast: 0, jogos: 0, titulos: 0 };
+    pot: limitar(st.jogador.pot + inteiro(r, 0, 4), 82, 94), perfil: 'normal', clube: escolha(r, clubesRival), bolas: 0, gols: 0, ast: 0, jogos: 0, titulos: 0 };
   estrelas.unshift(rival);
 }
 
@@ -1006,7 +1006,8 @@ function fecharTemporada(st, t) {
   for (let i = 0; i < st.mundo.estrelas.length; i++) {
     const e = st.mundo.estrelas[i];
     const fMin = PAPEIS[papelDe(e.ovr - CLUBES[e.clube].forca)].fCresc;
-    e.ovr = limitar(e.ovr + crescimento(r, e, Math.max(fMin, e.idade < 23 ? 1 : 0)), 50, 97);
+    // Mesma regra do jogador: até os 18 todo mundo evolui igual; depois, quem não joga evolui menos.
+    e.ovr = limitar(e.ovr + crescimento(r, e, e.idade < 19 ? 1 : fMin), 50, 97);
     e.idade++;
     if (e.rival) {
       e.gols += e.golsT; e.ast += e.astT; e.jogos += e.jogosT; e.titulos += e.trofT.length; e.jsg = (e.jsg || 0) + (e.jsgT || 0);
