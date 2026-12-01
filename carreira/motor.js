@@ -186,10 +186,66 @@ export const TRACOS = {
   midia: { nome: 'Estrela da mídia', texto: 'Mais votos na Bola de Ouro e valor de mercado 30% maior.', icone: 'estrela' },
   pavio: { nome: 'Pavio curto', texto: '+3 de OVR agora, mas polêmicas aparecem com frequência.', icone: 'fogo' },
   cria: { nome: 'Cria da casa', texto: 'O gigante do seu país entra nas ofertas de base, e ficar no clube rende mais.', icone: 'casa' },
+  // Estilos ligados à posição (são os únicos oferecidos na criação).
+  cabeceio: { nome: 'Cabeceio letal', texto: '+15% de gols e mais lances decisivos nas finais.', icone: 'cabeca' },
+  velocista: { nome: 'Velocidade explosiva', texto: '+12% de gols e de assistências, e chega primeiro em toda bola.', icone: 'raio' },
+  driblador: { nome: 'Drible desconcertante', texto: '+20% de assistências e mais votos na Bola de Ouro.', icone: 'chuteira' },
+  maestro: { nome: 'Maestro', texto: 'O time joga em volta de você: mais chances de título.', icone: 'prancheta' },
+  chuteLonge: { nome: 'Chute de longe', texto: '+22% de gols de fora da área.', icone: 'mira' },
+  bolaParada: { nome: 'Bola parada', texto: 'Mais faltas decisivas nas finais, e elas ficam mais fáceis. +8% de gols.', icone: 'bola' },
+  pulmao: { nome: 'Pulmão de aço', texto: 'Joga todos os jogos: o declínio começa 2 anos depois.', icone: 'halter' },
+  desarme: { nome: 'Desarme cirúrgico', texto: 'Rouba bolas como ninguém: mais chances de título e vaga garantida.', icone: 'mao' },
+  lider: { nome: 'Líder nato', texto: 'Capitão por natureza: titular com mais facilidade e mais votos nos prêmios.', icone: 'faixa' },
+  xerife: { nome: 'Xerife da zaga', texto: 'A defesa não cai: muito mais chances de título.', icone: 'estrela' },
+  zagGol: { nome: 'Gol de cabeça', texto: 'Perigo na bola parada: gols em dobro para um zagueiro.', icone: 'cabeca' },
+  apoio: { nome: 'Apoio ao ataque', texto: 'Lateral que vira ponta: +60% de assistências.', icone: 'seta' },
+  marcacao: { nome: 'Marcação implacável', texto: 'O ponta adversário some do jogo: mais chances de título.', icone: 'olho' },
+  paredao: { nome: 'Paredão', texto: '+25% de jogos sem sofrer gol e mais chances de título.', icone: 'luva' },
+  pegaPenalti: { nome: 'Pegador de pênaltis', texto: 'Mais pênaltis decisivos nas finais, e eles ficam mais fáceis de defender.', icone: 'luva' },
+  longevo: { nome: 'Goleiro longevo', texto: 'Reflexos que não envelhecem: o declínio começa 3 anos depois.', icone: 'relogio' },
+  reflexo: { nome: 'Reflexo felino', texto: 'Começa com +4 de OVR e mais votos para o Troféu Yashin.', icone: 'raio' },
 };
-export function tracosOferecidos(seed) {
-  const r = rngDe(seed, 'tracos');
-  return embaralhar(r, Object.keys(TRACOS)).slice(0, 3);
+// Cada posição tem o próprio baralho; a criação sorteia 3 cartas dele.
+const ESTILOS_POSICAO = {
+  CA: ['matador', 'cabeceio', 'frio', 'chuteLonge', 'lider'],
+  PE: ['velocista', 'driblador', 'matador', 'frio', 'chuteLonge'],
+  PD: ['velocista', 'driblador', 'matador', 'frio', 'chuteLonge'],
+  MEI: ['garcom', 'maestro', 'chuteLonge', 'bolaParada', 'driblador'],
+  MC: ['garcom', 'maestro', 'pulmao', 'bolaParada', 'chuteLonge'],
+  ME: ['garcom', 'velocista', 'driblador', 'bolaParada', 'pulmao'],
+  MD: ['garcom', 'velocista', 'driblador', 'bolaParada', 'pulmao'],
+  VOL: ['desarme', 'pulmao', 'lider', 'maestro', 'aco'],
+  ZAG: ['xerife', 'zagGol', 'lider', 'aco', 'desarme'],
+  LE: ['apoio', 'marcacao', 'velocista', 'pulmao', 'lider'],
+  LD: ['apoio', 'marcacao', 'velocista', 'pulmao', 'lider'],
+  GOL: ['paredao', 'pegaPenalti', 'longevo', 'reflexo', 'lider'],
+};
+// Efeitos de cada estilo, num lugar só.
+const EF_TRACO = {
+  matador: { gols: 0.18 }, garcom: { ast: 0.22 }, cabeceio: { gols: 0.15, momentos: 1.3 }, velocista: { gols: 0.12, ast: 0.12, papel: 1 },
+  driblador: { ast: 0.2, bola: 2 }, maestro: { time: 1 }, chuteLonge: { gols: 0.22 }, bolaParada: { gols: 0.08, momentos: 1.3, facil: true, falta: true },
+  pulmao: { declinio: 2 }, desarme: { time: 0.8, papel: 2 }, lider: { papel: 2, bola: 2 }, xerife: { time: 1.2 }, zagGol: { gols: 1 },
+  apoio: { ast: 0.6 }, marcacao: { time: 1 }, paredao: { time: 0.8, jsg: 0.25 }, pegaPenalti: { momentos: 1.3, facil: true }, longevo: { declinio: 3 },
+  reflexo: { bola: 2 }, aco: { declinio: 2 }, frio: { momentos: 1.3, facil: true }, midia: { bola: 3 },
+};
+export const efTraco = (traco, k) => (EF_TRACO[traco] || {})[k] || 0;
+function decisaoEstilo(st) {
+  const j = st.jogador;
+  const ops = tracosOferecidos(`${st.seed}-${st.ano}`, j.pos).filter((t) => t !== 'reflexo');
+  const atual = TRACOS[j.traco];
+  return {
+    tipo: 'estilo', titulo: 'Novo estilo de jogo', icone: 'prancheta',
+    texto: `Agora você joga como ${POSICOES[j.pos].nome.toLowerCase()}. Quer adaptar o seu estilo à nova posição?`,
+    opcoes: [
+      ...ops.map((t) => ({ tipo: 'estilo', traco: t, rotulo: TRACOS[t].nome, titulo: TRACOS[t].nome, sub: TRACOS[t].texto })),
+      { tipo: 'manterEstilo', rotulo: 'Manter o estilo atual', titulo: `Manter "${atual ? atual.nome : 'estilo atual'}"`, sub: 'Nada muda' },
+    ],
+  };
+}
+export function tracosOferecidos(seed, pos) {
+  const r = rngDe(seed, 'tracos', pos || '');
+  const baralho = ESTILOS_POSICAO[pos] || Object.keys(EF_TRACO).slice(0, 5);
+  return embaralhar(r, baralho).slice(0, 3);
 }
 
 export function novaCarreira({ sobrenome, numero, pe, pais, pos, modo = 'normal', seed, traco }) {
@@ -201,6 +257,7 @@ export function novaCarreira({ sobrenome, numero, pe, pais, pos, modo = 'normal'
   if (traco === 'joia') { ovr += 5; perfil = 'precoce'; }
   if (traco === 'tardio') { pot += 5; perfil = 'tardio'; }
   if (traco === 'pavio') ovr += 3;
+  if (traco === 'reflexo') ovr += 4;
   const st = {
     v: VERSAO, seed, modo, k: MODOS[modo].k,
     jogador: { sobrenome: sobrenome.trim().toUpperCase(), numero, pe, pais, pos, traco, idade: 16, ovr, pot: Math.min(97, pot), perfil, valor: valorMercado(ovr, 16) },
@@ -430,7 +487,12 @@ function api(st, r) {
     pos: () => st.jogador.pos,
     grupo: () => grupo(st.jogador.pos),
     nomePosicao: (p) => POSICOES[p || st.jogador.pos].nome.toLowerCase(),
-    mudarPosicao: (p) => { if (p !== 'GOL' && st.jogador.pos !== 'GOL' && POSICOES[p]) { st.jogador.pos = p; st.flags.trocouPosicao = true; } },
+    mudarPosicao: (p) => {
+      if (p !== 'GOL' && st.jogador.pos !== 'GOL' && POSICOES[p]) {
+        st.jogador.pos = p; st.flags.trocouPosicao = true;
+        if (ESTILOS_POSICAO[p] && !ESTILOS_POSICAO[p].includes(st.jogador.traco)) st.flags.trocarEstilo = true;
+      }
+    },
     paisAvo: () => {
       if (st.flags.avoPais === undefined) {
         const ra = rngDe(st.seed, 'avo');
@@ -473,12 +535,20 @@ export function escolher(st, indice) {
     case 'definitivo': st.emprestimo = null; st.dono = null; break;
     case 'ficar': if (st.jogador.traco === 'cria' && st.clube === st.clubeBase) st.jogador.ovr = Math.min(99, st.jogador.ovr + 1); break;
     case 'aposentar': encerrar(st, 'voluntaria'); st.decisao = null; return st;
+    case 'estilo': st.jogador.traco = o.traco; break;
+    case 'manterEstilo': break;
     case 'evento': {
       const ev = EVENTOS.find((e) => e.id === d.id);
       const texto = ev.opcoes[o.indice].aplicar(api(st, r));
       st.resultadoEvento = { titulo: ev.titulo, escolha: o.rotulo, texto: texto || '' };
       break;
     }
+  }
+  if (o.tipo === 'evento' && st.flags.trocarEstilo) {
+    // A troca de posição pede um estilo novo antes de seguir a carreira.
+    st.flags.trocarEstilo = false;
+    st.decisao = decisaoEstilo(st);
+    return st;
   }
   st.decisao = null;
   if (st.fim) return st;
@@ -544,10 +614,10 @@ function simularTemporada(st) {
   const j = st.jogador;
   const info = infoClube(st, st.clube);
   const ef = (tipo) => st.efeitos.filter((e) => e.tipo === tipo).reduce((a, e) => a + e.valor, 0);
-  let papel = papelDe(j.ovr - info.forca + ef('papel'));
+  let papel = papelDe(j.ovr - info.forca + ef('papel') + efTraco(j.traco, 'papel'));
   if (j.idade < 18 && ORDEM_PAPEL.indexOf(papel) > 1) papel = 'opcao';
   const P = PAPEIS[papel];
-  const infl = limitar((j.ovr - info.forca) * P.peso, -1, 4) + ef('titulo');
+  const infl = limitar((j.ovr - info.forca) * P.peso, -1, 4) + ef('titulo') + efTraco(j.traco, 'time');
   const forcas = {};
   for (const id of Object.keys(CLUBES)) forcas[id] = forcaEfetiva(st, r, id, infl);
   const t = { ano: st.ano, idade: j.idade, clube: st.clube, ligaId: info.ligaId, liga: info.ligaNome, div: info.div, emprestimo: !!st.emprestimo,
@@ -655,11 +725,12 @@ function simularTemporada(st) {
   const taxa = TAXAS[j.pos];
   const fOvr = limitar(1 + (j.ovr - 80) * 0.04, 0.25, 1.6);
   const fClube = limitar(1 + (info.forca - media) * 0.03, 0.6, 1.45);
-  const fTr = (k) => (j.traco === 'matador' && k === 0 ? 1.18 : j.traco === 'garcom' && k === 1 ? 1.22 : 1);
+  const fTr = (k) => 1 + efTraco(j.traco, k === 0 ? 'gols' : 'ast');
   const gols = Math.round(jogos * taxa[0] * fOvr * fClube * P.fGol * fTr(0) * (1 + ef('gols')) * entre(r, 0.8, 1.2));
   const ast = Math.round(jogos * taxa[1] * fOvr * fClube * P.fGol * fTr(1) * (1 + ef('ast')) * entre(r, 0.8, 1.2));
   Object.assign(t, { jogos, gols, ast, golsLiga: jogos ? Math.round(gols * jogosLiga / jogos) : 0, astLiga: jogos ? Math.round(ast * jogosLiga / jogos) : 0, jogosLiga });
-  if (grupo(j.pos) === 'GOL') t.jsg = Math.round(jogos * limitar(0.25 + (info.forca - media) * 0.015 + (j.ovr - 75) * 0.01, 0.08, 0.6));
+  const pesoJsg = { GOL: 0.01, DEF: 0.006, MEI: 0.002, ATA: 0 }[grupo(j.pos)];
+  t.jsg = Math.round((1 + efTraco(j.traco, 'jsg')) * jogos * limitar(0.25 + (info.forca - media) * 0.015 + (j.ovr - 75) * pesoJsg, 0.08, 0.6));
 
   // Seleção.
   const ps = st.paisSelecao;
@@ -709,7 +780,7 @@ function simularTemporada(st) {
   // Momento decisivo: uma final por temporada vale um lance seu.
   const finais = [];
   const titular = papel === 'titular' || papel === 'rotacao';
-  const freq = j.traco === 'frio' ? 1.6 : 1.25;
+  const freq = 1.25 * (efTraco(j.traco, 'momentos') ? 1.3 : 1);
   for (const k of ['cont', 'mundial', 'cont2']) if (t[k] && t[k].final && t[k].final.includes(st.clube)) finais.push({ k, peso: k === 'cont' ? 0.7 : 0.45 });
   if (t.sel.torneio && t.sel.torneio.final && t.sel.torneio.final.includes(ps)) finais.push({ k: 'sel', peso: 0.8 });
   if (titular && st.momentosUsados < MAX_MOMENTOS && finais.length) {
@@ -721,7 +792,7 @@ function simularTemporada(st) {
       const meu = f.k === 'sel' ? ps : st.clube;
       const adv = ctx.final.find((x) => x !== meu);
       t.momento = { k: f.k, comp: ctx.nome, adversario: f.k === 'sel' ? nomePais(adv) : CLUBES[adv].nome, advId: adv,
-        tipo: grupo(j.pos) === 'GOL' ? 'defesa' : r() < 0.4 ? 'falta' : 'penalti', facil: j.traco === 'frio' || !!st.flags.frio, ovr: j.ovr, natural: ctx.fase === 'Campeão' };
+        tipo: grupo(j.pos) === 'GOL' ? 'defesa' : r() < (efTraco(j.traco, 'falta') ? 0.75 : 0.4) ? 'falta' : 'penalti', facil: !!efTraco(j.traco, 'facil') || !!st.flags.frio, ovr: j.ovr, natural: ctx.fase === 'Campeão' };
     }
   }
   st.mundo.proxTabelas = tabelas;
@@ -800,7 +871,7 @@ function fecharTemporada(st, t) {
   const eu = { id: 'eu', eu: true, nome: `${j.sobrenome}`, pais: j.pais, pos: j.pos, idade: j.idade, ovr: j.ovr, clube: st.clube,
     jogosT: t.jogos, golsT: t.gols + (t.sel.gols || 0), astT: t.ast + (t.sel.ast || 0), golsLigaT: t.golsLiga, astLigaT: t.astLiga, trofT: t.trofeus.map((x) => x.tipo) };
   const nota = (e) => notaTemporada({ ovr: e.ovr, pos: e.pos, gols: e.golsT, ast: e.astT, jogos: e.jogosT, trofeus: e.trofT, liga: ligaDe(st, e.clube),
-    bonus: (e.eu ? ef('bola') + (j.traco === 'midia' ? 3 : 0) + ((t.vitrine ?? 50) - 50) / 11 - st.premios.filter((p) => p.id === 'bola').length * 2.2 : 0) + normal(r) * 1.5 });
+    bonus: (e.eu ? ef('bola') + efTraco(j.traco, 'bola') + ((t.vitrine ?? 50) - 50) / 11 - st.premios.filter((p) => p.id === 'bola').length * 2.2 : 0) + normal(r) * 1.5 });
   const todos = [eu, ...st.mundo.estrelas];
   for (const p of todos) p.notaT = nota(p);
   const ordem = [...todos].sort((a, b) => b.notaT - a.notaT);
@@ -865,6 +936,21 @@ function fecharTemporada(st, t) {
   }
   const craqueLiga = [...daLiga, ...figurantes].sort((a, b) => b.notaT - a.notaT)[0];
   if (craqueLiga === eu && t.papel === 'titular') premio(st, t, 'craqueLiga', `Craque ${artigoLiga(L.nome)} ${ano}`);
+  const gEu = grupo(j.pos);
+  if (gEu !== 'ATA' && t.papel === 'titular') {
+    // Melhor da posição no campeonato: disputa com as estrelas da liga e três titulares fortes do setor.
+    const posRep = { GOL: 'GOL', DEF: 'ZAG', MEI: 'MC' }[gEu];
+    const fortes = [...idsDaLiga(st, t.ligaId)].sort((a, b) => CLUBES[b].forca - CLUBES[a].forca).slice(0, 6);
+    const rivaisSetor = [0, 1, 2].map((i) => {
+      const clube = fortes[(i * 2 + Math.floor(rf() * 2)) % fortes.length];
+      const ovr = Math.round(CLUBES[clube].forca + 4 + rf() * 6);
+      return { notaT: notaTemporada({ ovr, pos: posRep, gols: gEu === 'MEI' ? 6 : 2, ast: gEu === 'MEI' ? 8 : 2, jogos: 38,
+        trofeus: clube === t.campeaoLiga ? ['liga'] : [], liga: t.ligaId }) + normal(rf) * 1.5 };
+    });
+    const melhor = [...daLiga.filter((p) => grupo(p.pos) === gEu), ...rivaisSetor].sort((a, b) => b.notaT - a.notaT)[0];
+    const nomePremio = { GOL: 'Melhor goleiro', DEF: 'Melhor defensor', MEI: 'Melhor meio-campista' }[gEu];
+    if (melhor === eu) premio(st, t, { GOL: 'goleiroLiga', DEF: 'defensorLiga', MEI: 'meioLiga' }[gEu], `${nomePremio} ${artigoLiga(L.nome)} ${ano}`);
+  }
   if (t.sel.torneio && t.sel.torneio.tipo === 'copaMundo' && ['Campeão', 'Vice', 'Semifinal'].includes(t.sel.torneio.fase) && t.sel.titular) {
     const rivais = st.mundo.estrelas.filter((e) => e.pais === t.mundo.copaMundo).map((e) => e.notaT);
     if (eu.notaT + (t.sel.torneio.fase === 'Campeão' ? 4 : 0) > Math.max(0, ...rivais) + 2) premio(st, t, 'craqueCopa', `Bola de Ouro da ${t.sel.torneio.nome}`);
@@ -881,7 +967,7 @@ function fecharTemporada(st, t) {
 
   // Evolução do jogador.
   const minutos = PAPEIS[t.papel].fCresc;
-  const ini = (grupo(j.pos) === 'GOL' ? 32 : 30) + (j.perfil === 'precoce' ? -1 : j.perfil === 'tardio' ? 1 : 0) + (j.traco === 'aco' ? 2 : 0) + ef('declinio');
+  const ini = (grupo(j.pos) === 'GOL' ? 32 : 30) + (j.perfil === 'precoce' ? -1 : j.perfil === 'tardio' ? 1 : 0) + efTraco(j.traco, 'declinio') + ef('declinio');
   let g = crescimento(r, { ...j, inicioDeclinio: ini }, minutos) + ef('cresc');
   if (t.papel === 'reserva' && j.idade >= 24) g = Math.min(g, crescimento(r, { ...j, inicioDeclinio: ini }, minutos));
   // Lesão aleatória (rara).
@@ -937,7 +1023,7 @@ function fecharTemporada(st, t) {
 }
 const LESOES = [['Lesão no ligamento do joelho', 6], ['Ruptura do tendão de Aquiles', 8], ['Fratura no pé', 3], ['Lesão muscular grave', 2], ['Lesão no tornozelo', 2]];
 
-const artigoLiga = (nome) => (['Brasileirão', 'Championship'].includes(nome) ? 'do ' : 'da ') + nome;
+export const artigoLiga = (nome) => (['Brasileirão', 'Championship'].includes(nome) ? 'do ' : 'da ') + nome;
 function premio(st, t, id, nome, det) {
   t.premios.push({ id, nome, det });
   st.premios.push({ id, nome, ano: st.ano + 1, det });
@@ -950,7 +1036,7 @@ function encerrar(st, motivo) {
 
 // ---------- nota de lenda ----------
 const PONTOS_TROFEU = { liga: 4, liga2: 1, copa: 1.2, ucl: 9, liberta: 6, cont: 3, cont2: 2, mundial: 3, copaMundo: 14, contSel: 6, olimpico: 3 };
-const PONTOS_PREMIO = { bola: 14, bola2: 4, bola3: 2, selecaoAno: 2.5, jovem: 2, luva: 4, chuteira: 4, artilheiro: 1.5, garcom: 1, craqueLiga: 1.5, craqueCopa: 5 };
+const PONTOS_PREMIO = { bola: 14, bola2: 4, bola3: 2, selecaoAno: 2.5, jovem: 2, luva: 4, chuteira: 4, artilheiro: 1.5, garcom: 1, craqueLiga: 1.5, craqueCopa: 5, goleiroLiga: 1.5, defensorLiga: 1.5, meioLiga: 1.5 };
 export const FAIXAS = [[0, 'Anônimo'], [18, 'Profissional'], [32, 'Titular de respeito'], [46, 'Ídolo'], [60, 'Craque'], [74, 'Lenda'], [88, 'Imortal']];
 // Faixa estimada do teto: larga aos 16, quase exata aos 24.
 export function tetoEstimado(st) {
@@ -1022,6 +1108,6 @@ export function contarTrofeus(st) {
 export function contarPremios(st) {
   const m = new Map();
   for (const p of st.premios) { const k = p.nome.replace(/ \d{4}$/, '').replace(/ da Copa do Mundo \d{4}/, ' da Copa do Mundo'); const x = m.get(k) || { nome: k, id: p.id, n: 0, anos: [] }; x.n++; x.anos.push(p.ano); m.set(k, x); }
-  const ordem = ['bola', 'craqueCopa', 'bola2', 'bola3', 'chuteira', 'luva', 'jovem', 'selecaoAno', 'craqueLiga', 'artilheiro', 'garcom'];
+  const ordem = ['bola', 'craqueCopa', 'bola2', 'bola3', 'chuteira', 'luva', 'jovem', 'selecaoAno', 'craqueLiga', 'goleiroLiga', 'defensorLiga', 'meioLiga', 'artilheiro', 'garcom'];
   return [...m.values()].sort((a, b) => ordem.indexOf(a.id) - ordem.indexOf(b.id));
 }

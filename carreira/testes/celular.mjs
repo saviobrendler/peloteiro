@@ -48,7 +48,7 @@ await foto('paises'); await verificar('paises');
 await tocar('[data-acao="pais"][data-p="BRA"]'); await tocar('#b-av');
 await espera(500);
 await foto('posicao'); await verificar('posicao');
-await tocar('[data-acao="pos"][data-p="CA"]'); await tocar('#b-av');
+await tocar(`[data-acao="pos"][data-p="${process.env.POS || 'CA'}"]`); await tocar('#b-av');
 await espera(700);
 await foto('estilo'); await verificar('estilo');
 await tocar('.traco');
@@ -57,7 +57,7 @@ await espera(600);
 await foto('base'); await verificar('base');
 
 let decisoes = 0; let momentos = 0; let fotoTemp = false; let fotoEvento = false; let fotoFesta = false;
-for (let passo = 0; passo < 60; passo++) {
+for (let passo = 0; passo < 160; passo++) {
   await espera(300);
   const estado = await page.evaluate(() => ({
     pular: !!document.querySelector('.pular'), decisao: !!document.querySelector('.dock'), momento: !!document.querySelector('.momento'),

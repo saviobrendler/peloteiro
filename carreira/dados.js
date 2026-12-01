@@ -213,9 +213,9 @@ export const PAISES = {
   SRB: ['Sérvia', 'rs', 'UEFA', 74, 'hr'], UKR: ['Ucrânia', 'ua', 'UEFA', 74, 'ru'], RUS: ['Rússia', 'ru', 'UEFA', 70, 'ru'],
   JPN: ['Japão', 'jp', 'AFC', 78, 'jp'], KOR: ['Coreia do Sul', 'kr', 'AFC', 76, 'kr'], KSA: ['Arábia Saudita', 'sa', 'AFC', 65, 'ar'],
   AUS: ['Austrália', 'au', 'AFC', 70, 'en'], IRN: ['Irã', 'ir', 'AFC', 72, 'ar'],
-  MAR: ['Marrocos', 'ma', 'CAF', 82, 'ar'], SEN: ['Senegal', 'sn', 'CAF', 79, 'fr'], NGA: ['Nigéria', 'ng', 'CAF', 76, 'en'],
+  MAR: ['Marrocos', 'ma', 'CAF', 82, 'ar'], SEN: ['Senegal', 'sn', 'CAF', 79, 'fr'], NGA: ['Nigéria', 'ng', 'CAF', 76, 'af'],
   EGY: ['Egito', 'eg', 'CAF', 72, 'ar'], CMR: ['Camarões', 'cm', 'CAF', 72, 'fr'], CIV: ['Costa do Marfim', 'ci', 'CAF', 76, 'fr'],
-  GHA: ['Gana', 'gh', 'CAF', 70, 'en'], ALG: ['Argélia', 'dz', 'CAF', 73, 'ar'],
+  GHA: ['Gana', 'gh', 'CAF', 70, 'af'], ALG: ['Argélia', 'dz', 'CAF', 73, 'ar'],
 };
 
 // Ordem em que as nacionalidades aparecem na escolha (as mais procuradas primeiro).
@@ -263,6 +263,8 @@ export const TAXAS = {
 
 // Nomes inventados, por origem. Servem para os rivais e para os outros craques do mundo.
 export const NOMES = {
+  af: [['Chidi', 'Emeka', 'Tunde', 'Kelechi', 'Obinna', 'Ikenna', 'Femi', 'Kwame', 'Kofi', 'Yaw', 'Sani', 'Uche', 'Dele', 'Nnamdi', 'Segun'],
+    ['Adewale', 'Okonkwo', 'Nwosu', 'Olawale', 'Owusu', 'Asante', 'Adjei', 'Ugwu', 'Chukwu', 'Bello', 'Lawal', 'Danso', 'Ofori', 'Amadi', 'Ekwueme', 'Sarpong', 'Oduro', 'Ibekwe']],
   br: [['Davi', 'Enzo', 'Kauã', 'Rafael', 'Thiago', 'Matheus', 'Gabriel', 'Lucas', 'Vitor', 'Caio', 'Pedro', 'Igor', 'Yuri', 'Breno', 'Luan'],
     ['Ferreira', 'Rocha', 'Moraes', 'Teixeira', 'Barbosa', 'Freitas', 'Andrade', 'Pires', 'Nogueira', 'Cardoso', 'Siqueira', 'Damasceno', 'Toledo', 'Vilela', 'Bastos', 'Peixoto', 'Arantes', 'Quintela']],
   es: [['Mateo', 'Santiago', 'Thiago', 'Joaquín', 'Facundo', 'Tomás', 'Bruno', 'Iker', 'Álvaro', 'Nico', 'Julián', 'Lautaro', 'Emiliano', 'Diego', 'Gael'],

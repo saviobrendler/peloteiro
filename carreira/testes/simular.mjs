@@ -15,7 +15,8 @@ for (let i = 0; i < N; i++) {
   try {
     const seed = 'teste' + i;
     const pais = rnd() < 0.4 ? 'BRA' : paises[Math.floor(rnd() * paises.length)];
-    let st = novaCarreira({ sobrenome: 'Teste', numero: 10, pe: 'D', pais, pos: posicoes[Math.floor(rnd() * posicoes.length)], modo: MODO, seed, traco: tracosOferecidos(seed)[0] });
+    const pos = posicoes[Math.floor(rnd() * posicoes.length)];
+    let st = novaCarreira({ sobrenome: 'Teste', numero: 10, pe: 'D', pais, pos, modo: MODO, seed, traco: tracosOferecidos(seed, pos)[Math.floor(rnd() * 3)] });
     let passos = 0;
     while (!st.fim && passos < 80) {
       passos++;

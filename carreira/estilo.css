@@ -2,7 +2,7 @@
 
 :root {
   --bg: #0b0c10; --p1: #14161c; --p2: #1b1e26; --p3: #252a34; --linha: rgba(255,255,255,.07); --linha2: rgba(255,255,255,.12);
-  --texto: #f3f4f6; --sub: #9298a6; --fraco: #5c6272;
+  --texto: #f3f4f6; --sub: #9298a6; --fraco: #7d8493;
   --estrela: #ffc940; --menta: #34d399; --coral: #ff6b5b; --azul: #7aa7ff; --ambar: #ffb347;
   --r-xl: 24px; --r-l: 18px; --r-m: 14px; --r-s: 10px;
   --fonte: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -336,7 +336,7 @@ img { display: block; }
 .recorde { color: var(--estrela); font-weight: 700; font-size: 14px; margin-top: 8px; }
 .confete { position: fixed; inset: 0; pointer-events: none; z-index: 70; }
 
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
 
 /* ---------- troféus reais (imagens recortadas) ---------- */
 .tf { display: inline-block; object-fit: contain; flex: none; }
@@ -561,3 +561,107 @@ body > .dock > div { box-shadow: 0 -24px 60px rgba(0,0,0,.6), inset 0 3px 0 colo
 .aviso b { font-size: 13.5px; }
 .aviso span { color: var(--sub); font-size: 13px; margin-top: 1px; }
 @media (min-width: 1024px) { .aviso { top: 84px; bottom: auto; } }
+
+
+/* ---------- rodada de acabamento ---------- */
+:root { color-scheme: dark; scrollbar-color: #252a34 transparent; }
+html { scroll-padding-top: 76px; scroll-padding-bottom: calc(var(--dock) + 16px); }
+.ib { width: 44px; height: 44px; }
+.seg button { min-height: 44px; }
+.btn.confirmar { background: var(--coral); color: #2a0703; box-shadow: none; }
+
+/* aviso: faixa na altura da barra do topo, nunca em cima da carta */
+.aviso { top: calc(var(--topo) + 6px); min-height: 46px; }
+.aviso b { white-space: nowrap; }
+.aviso span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (min-width: 1024px) { .aviso { top: 14px; } }
+
+/* ofertas: faixas com altura fixa para os cartões ficarem alinhados */
+.oferta .o-rot { min-height: 1.2em; display: flex; align-items: center; justify-content: center; line-height: 1.2; }
+.oferta .o-liga { min-height: 1.3em; }
+.ofertas.rot2 .o-rot { min-height: 2.4em; }
+.ofertas.liga2 .o-liga { min-height: 2.6em; }
+.oferta .cont { display: none; }
+.ofertas.tem-cont .cont { min-height: 1.25em; display: block; }
+.oferta .o-tit { min-height: 1.3em; justify-content: center; }
+.ofertas.tit2 .o-tit { min-height: 2.3em; }
+.oferta .papel.opcao { color: #ff9f6b; }
+.dock-meta { font-size: 12.5px; font-weight: 700; color: var(--sub); margin: 6px 0 0; }
+.dock p { margin-top: 4px; }
+/* quatro opções: cartões compactos numa grade 2x2 que cabe na tela */
+.ofertas.muitas { gap: 6px; }
+.ofertas.muitas .oferta { padding: 8px 8px 9px; gap: 2px; border-radius: 14px; }
+.ofertas.muitas .oferta .esc { width: 34px !important; height: 34px !important; margin: 0; }
+.ofertas.muitas .o-rot { min-height: 0; font-size: 10.5px; }
+.ofertas.muitas .o-tit { min-height: 0; font-size: 14px; }
+.ofertas.muitas .o-liga { min-height: 0; font-size: 11px; }
+.ofertas.muitas .cont { display: none; }
+.ofertas.muitas .barras { gap: 3px; padding-top: 2px; }
+.ofertas.muitas .br small { font-size: 9.5px; }
+.ofertas.muitas .br > i { height: 4px; }
+
+/* tabela: selo de títulos fora do escudo; troféus na capa e na linha da seleção */
+.q-clube { gap: 12px; }
+.q-esc .bd.t { top: -6px; right: -10px; min-width: 14px; height: 14px; font-size: 9px; padding: 0 3px; }
+.q-esc .bd.e { bottom: -5px; right: -10px; min-width: 14px; height: 14px; font-size: 9px; }
+.vitrine-demo .q-clube .tr, .q-sel .q-clube .tr { display: flex; }
+
+/* carta: nível inicial legível */
+.carta.t-base .carta-ovr b { background: linear-gradient(170deg, #e6e9ef, #8d95a3); -webkit-background-clip: text; background-clip: text; }
+@supports not (background: color-mix(in srgb, red, blue)) {
+  .carta { background: linear-gradient(140deg, #1d2230, #14161c); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.16); }
+}
+
+/* folhas: título e fechar sempre à vista */
+.folha-cab { position: sticky; top: -10px; z-index: 3; background: var(--bg); padding: 10px 0; margin: 0 0 6px; }
+.quem-c { display: inline-flex; align-items: center; gap: 5px; }
+.quem-c small { font-size: 11px; font-weight: 500; color: var(--fraco); }
+.trofeu svg { width: 76px; height: 76px; }
+.premios-lista .pl b { min-width: 40px; text-align: right; }
+.duelo { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.duelo .quem { flex-direction: column; gap: 4px; min-width: 0; }
+.duelo .quem span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta .selo svg { width: 18px; height: 18px; }
+.meta.feita .selo svg { fill: currentColor; }
+.par-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.par-botoes .btn { font-size: 14.5px; min-height: 50px; }
+
+/* lance decisivo */
+.momento-topo { padding-top: calc(var(--topo) + 22px); }
+.momento-topo h2 { margin: 8px 0 6px; line-height: 1; }
+.momento .res { top: 24%; }
+.momento-base { min-height: 148px; align-content: end; }
+.momento-base .btn[disabled] { opacity: .5; background: var(--p3); color: var(--sub); }
+
+/* telas pequenas */
+@media (max-width: 379px), (max-height: 620px) {
+  .capa h1 { font-size: 34px; margin-top: 4px; }
+  .capa .lead { font-size: 14.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .vitrine-demo { padding: 10px; }
+  .vitrine-demo .q-linha { min-height: 38px; }
+  .pais { gap: 8px; padding: 10px 6px; font-size: 13.5px; }
+  .pais .band { width: 30px !important; height: 21px !important; }
+  .pais span { min-width: 0; overflow-wrap: anywhere; }
+  .campinho { aspect-ratio: 68 / 72; }
+  .pos-btn { height: 40px; min-width: 54px; font-size: 15px; padding: 0 10px; }
+  .criacao p.sub { margin-bottom: 10px; }
+  .camisa { width: 118px; height: 126px; margin: 0 auto 8px; }
+}
+
+/* PC */
+@media (min-width: 1024px) {
+  .fim-a { max-height: calc(100dvh - 96px); overflow-y: auto; scrollbar-width: thin; }
+  .cena-wrap { width: min(100%, 560px, calc((100dvh - 170px) * 0.74)); }
+}
+
+/* quem pediu menos movimento: some só o decorativo, o que informa continua */
+@media (prefers-reduced-motion: reduce) {
+  .carta.t-estrela::before, .cena .flash, .cena .respira, .tremer, .flash-tela.on, .festa .trofeus-f svg, .festa .trofeus-f .tf, .q-linha.nova { animation: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- estilo do jogador ---------- */
+.carta-estilo { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; max-width: 100%; font-size: 11.5px; font-weight: 750; color: var(--estrela);
+  padding: 3px 9px 3px 6px; border-radius: 999px; background: rgba(255,201,64,.12); box-shadow: inset 0 0 0 1px rgba(255,201,64,.3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carta-estilo .ico-mini svg { width: 14px; height: 14px; display: block; }
+.fim-estilo { margin-top: 8px; font-size: 12.5px; }

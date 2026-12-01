@@ -1,5 +1,5 @@
 // Funciona sem internet depois da primeira visita. Escudos e bandeiras entram no cache quando aparecem.
-const VERSAO = 'estrelato-v7';
+const VERSAO = 'estrelato-v11';
 const ESSENCIAIS = ['./', 'index.html', 'estilo.css', 'ui.js', 'motor.js', 'dados.js', 'eventos.js', 'manifest.webmanifest',
   'escudos/indice.json', 'escudos/cores.json', 'trofeus/indice.json', 'fontes/archivo.woff2', 'icones/icone.svg', 'icones/icone-192.png'];
 
@@ -13,8 +13,8 @@ self.addEventListener('fetch', (e) => {
   const ehCodigo = /\.(js|css|html|json|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
   if (ehCodigo) {
     // Código: rede primeiro, para receber atualizações; cache se estiver offline.
-    e.respondWith(fetch(e.request).then((r) => { const c = r.clone(); caches.open(VERSAO).then((k) => k.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
+    e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const c = r.clone(); caches.open(VERSAO).then((k) => k.put(e.request, c)); } return r; }).catch(() => caches.match(e.request)));
   } else {
-    e.respondWith(caches.match(e.request).then((m) => m || fetch(e.request).then((r) => { const c = r.clone(); caches.open(VERSAO).then((k) => k.put(e.request, c)); return r; })));
+    e.respondWith(caches.match(e.request).then((m) => m || fetch(e.request).then((r) => { if (r.ok) { const c = r.clone(); caches.open(VERSAO).then((k) => k.put(e.request, c)); } return r; })));
   }
 });

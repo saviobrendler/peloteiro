@@ -632,3 +632,5 @@ Os troféus do jogo (trofeus/*.svg) são ilustrações vetoriais derivadas das i
 | Ouro Olímpico | commons | [Gold medal.svg](https://commons.wikimedia.org/wiki/File:Gold_medal.svg) | CC BY-SA 2.5 | B1mbo |
 | Bola de Ouro | commons | [Zinedine Zidane's 1998 Ballon d'Or trophy, Real Madrid Museum, Santiago Bernabéu, Madrid, Spain (Ank Kumar, Infosys Limited) 01.jpg](https://commons.wikimedia.org/wiki/File:Zinedine_Zidane%27s_1998_Ballon_d%27Or_trophy,_Real_Madrid_Museum,_Santiago_Bernab%C3%A9u,_Madrid,_Spain_(Ank_Kumar,_Infosys_Limited)_01.jpg) | CC BY-SA 4.0 | Ank Kumar |
 | Chuteira de Ouro | commons | [2011 ESM European Golden Shoe Award CR7 Museum.jpg](https://commons.wikimedia.org/wiki/File:2011_ESM_European_Golden_Shoe_Award_CR7_Museum.jpg) | CC BY-SA 4.0 | Tkotw12 |
+
+Os troféus marcados como "desenho genérico" em trofeus/indice.json são formas próprias do jogo (taça de liga, copa ou continental), usadas quando não havia imagem confiável do troféu atual.

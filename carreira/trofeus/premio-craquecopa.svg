@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 4 64 102"><defs>
+<linearGradient id="premiocraquecopam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".35" stop-color="#f7cf55"/><stop offset=".65" stop-color="#d9a21b"/><stop offset="1" stop-color="#8f5d0c"/></linearGradient>
+<linearGradient id="premiocraquecopaw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b2f38"/><stop offset="1" stop-color="#15171c"/></linearGradient>
+<linearGradient id="premiocraquecopab" x1="0" y1="0" x2="1" y2="1"><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="premiocraquecopas" x1="0" y1="0" x2="1" y2="0"><stop offset=".64" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+<clipPath id="premiocraquecopac"><path d="M50 6a30 30 0 1 1 0 60 30 30 0 1 1 0-60z M44 66h12l3 14H41z"/></clipPath></defs>
+<path d="M34 80h32v24H34z" fill="url(#premiocraquecopaw)"/><path d="M34 80h32v24H34z" fill="url(#premiocraquecopas)"/>
+<path d="M50 6a30 30 0 1 1 0 60 30 30 0 1 1 0-60z M44 66h12l3 14H41z" fill="url(#premiocraquecopam)"/>
+<g clip-path="url(#premiocraquecopac)"><rect width="100" height="108" fill="url(#premiocraquecopab)"/><rect width="100" height="108" fill="url(#premiocraquecopas)"/></g>
+</svg>
