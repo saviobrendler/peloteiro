@@ -286,15 +286,17 @@ function alcanceOfertas(st) {
   if (o >= 72) return 'confederacao';
   return 'pais';
 }
+// Clube dá mais chance para garoto: até os 18, +3 na disputa por posição; aos 19 e 20, +2.
+export const bonusJovem = (idade) => (idade <= 18 ? 3 : idade <= 20 ? 2 : 0);
 function projecao(st, id) {
   const forca = CLUBES[id].forca;
-  return papelDe(st.jogador.ovr - forca);
+  return papelDe(st.jogador.ovr - forca + bonusJovem(st.jogador.idade));
 }
 const PRESTIGIO = { ENG1: 76, ESP1: 76, ITA1: 70, GER1: 70, FRA1: 62, POR1: 48, NED1: 46, BRA1: 46, ARG1: 40, TUR1: 38, BEL1: 34, MEX1: 30, SCO1: 30, KSA1: 22, MLS: 24 };
 // O que cada clube oferece: minutos em campo, chance de título e vitrine (Bola de Ouro e seleção).
 export function perfilOferta(st, id) {
   const c = CLUBES[id]; const info = infoClube(st, id);
-  const delta = st.jogador.ovr - c.forca;
+  const delta = st.jogador.ovr - c.forca + bonusJovem(st.jogador.idade);
   const papel = papelDe(delta);
   const minutos = Math.round(limitar((PAPEIS[papel].share[0] + PAPEIS[papel].share[1]) * 50 + limitar(delta, -3, 3) * 2, 3, 98));
   const ord = [...idsDaLiga(st, info.ligaId)].sort((a, b) => CLUBES[b].forca - CLUBES[a].forca);
@@ -616,7 +618,7 @@ function simularTemporada(st) {
   const j = st.jogador;
   const info = infoClube(st, st.clube);
   const ef = (tipo) => st.efeitos.filter((e) => e.tipo === tipo).reduce((a, e) => a + e.valor, 0);
-  let papel = papelDe(j.ovr - info.forca + ef('papel') + efTraco(j.traco, 'papel'));
+  let papel = papelDe(j.ovr - info.forca + ef('papel') + efTraco(j.traco, 'papel') + bonusJovem(j.idade));
   if (j.idade < 18 && ORDEM_PAPEL.indexOf(papel) > 1) papel = 'opcao';
   const P = PAPEIS[papel];
   const infl = limitar((j.ovr - info.forca) * P.peso, -1, 4) + ef('titulo') + efTraco(j.traco, 'time');
@@ -992,7 +994,7 @@ function fecharTemporada(st, t) {
   }
   j.ovr = limitar(Math.round((j.ovr + g) * 10) / 10, 40, 99);
   if (j.idade <= 23 && (j.idade >= 18 || t.papel === 'titular')) {
-    const dp = { titular: 0.7, rotacao: 0.1, opcao: -0.6, reserva: -1.3 }[t.papel];
+    const dp = { titular: 0.7, rotacao: 0.1, opcao: 0, reserva: -0.4 }[t.papel];
     j.pot = limitar(j.pot + dp, 60, 99);
     t.potDelta = dp;
   }
