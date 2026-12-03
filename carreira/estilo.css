@@ -621,3 +621,21 @@ html { scroll-padding-top: 76px; scroll-padding-bottom: calc(var(--dock) + 16px)
 html.leve .topo, html.leve .aviso { backdrop-filter: none; -webkit-backdrop-filter: none; }
 html.leve .topo { background: rgba(11,12,16,.98); }
 .so-leitor { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- confirmação da oferta, papel na temporada, dicas de toque ---------- */
+.oferta[aria-pressed="true"] { background: var(--p3); box-shadow: inset 0 0 0 2px var(--estrela); }
+.oferta.ficar[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--estrela); }
+.btn.assinar { margin-top: 12px; min-height: 50px; font-size: 16px; }
+.btn.assinar:disabled { background: var(--p2); color: var(--sub); cursor: default; }
+.q-nome { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.papel-chip { font-size: 11px; font-weight: 700; margin-top: 2px; white-space: nowrap; }
+.papel-chip.p-titular { color: var(--menta); }
+.papel-chip.p-rotacao { color: var(--ambar); }
+.papel-chip.p-opcao, .papel-chip.p-reserva { color: var(--coral); }
+.motivo-papel { display: grid; gap: 3px; margin: 0 0 12px; padding: 10px 12px; border-radius: var(--r-m); background: var(--p2); font-size: 13.5px; line-height: 1.45; color: var(--sub); border-left: 3px solid var(--menta); }
+.motivo-papel b { color: var(--texto); font-size: 14px; }
+.motivo-papel.p-rotacao { border-left-color: var(--ambar); }
+.motivo-papel.p-opcao, .motivo-papel.p-reserva { border-left-color: var(--coral); }
+.rival .r-seta { margin-left: 2px; font-size: 22px; line-height: 1; color: var(--sub); }
+button.carta-teto { width: 100%; min-height: 30px; text-align: left; grid-template-columns: auto 1fr auto auto; }
+.carta-teto .ajuda { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.14); font-style: normal; font-size: 10.5px; font-weight: 800; }

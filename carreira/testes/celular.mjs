@@ -93,7 +93,12 @@ for (let passo = 0; passo < 160; passo++) {
       await clicar('[data-acao="ver-mundo"]'); await espera(400); await foto('mundo'); await clicar('[data-acao="fechar"]');
       await page.evaluate(() => document.querySelector('.dock').style.display = '');
     }
-    await page.evaluate(() => document.querySelector('.dock .oferta, .dock .escolha').click());
+    // Oferta pede dois toques: o primeiro marca, o segundo confirma.
+    const ehOferta = await page.evaluate(() => { const e = document.querySelector('.dock .oferta, .dock .escolha'); e.click(); return e.classList.contains('oferta'); });
+    if (ehOferta) {
+      if (decisoes === 3) { await espera(300); await foto('oferta-marcada'); }
+      await page.evaluate(() => document.querySelector('.dock .assinar').click());
+    }
   }
 }
 await espera(2500);

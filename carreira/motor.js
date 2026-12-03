@@ -625,7 +625,9 @@ function simularTemporada(st) {
   const forcas = {};
   for (const id of Object.keys(CLUBES)) forcas[id] = forcaEfetiva(st, r, id, infl);
   const t = { ano: st.ano, idade: j.idade, clube: st.clube, ligaId: info.ligaId, liga: info.ligaNome, div: info.div, emprestimo: !!st.emprestimo,
-    papel, ovrAntes: j.ovr, trofeus: [], premios: [], destaques: [], mundo: {} };
+    papel, ovrAntes: j.ovr, trofeus: [], premios: [], destaques: [], mundo: {},
+    // Para explicar a minutagem na tela: nível do elenco e o que somou ou tirou na briga por posição.
+    elenco: Math.round(info.forca), ajustePapel: { jovem: bonusJovem(j.idade), outros: Math.round(ef('papel') + efTraco(j.traco, 'papel')), base: j.idade < 18 } };
 
   // Ligas: tabela final por força + acaso.
   const tabelas = {};

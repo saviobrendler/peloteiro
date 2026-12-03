@@ -372,10 +372,10 @@ function jogadorHTML(f) {
         <span class="carta-clube">${f.clube ? escudo(f.clube, 20) + `<span>${esc(M.CLUBES[f.clube].nome)}</span>` : '<span>Sem clube</span>'}</span>
         <span class="carta-dados">${f.idade} anos · ${valor(f.valor)}</span>
         ${M.TRACOS[j.traco] ? `<span class="carta-estilo">${icone(M.TRACOS[j.traco].icone, 'ico-mini')}${esc(M.TRACOS[j.traco].nome)}</span>` : ''}
-        <span class="carta-teto" title="Até onde o seu OVR pode chegar. A faixa fica mais precisa com a idade."><small>Teto</small><i class="trilho"><i class="faixa-teto" style="left:${x(teto.min)}%;width:${Math.max(2, x(teto.max) - x(teto.min))}%"></i><i class="atual" style="left:${x(f.ovr)}%"></i></i><b class="num">${teto.min === teto.max ? teto.max : `${teto.min}–${teto.max}`}</b></span>
+        <button class="carta-teto" data-acao="ajuda-teto" aria-label="Teto: até onde o seu OVR pode chegar. Toque para saber mais."><small>Teto</small><i class="trilho"><i class="faixa-teto" style="left:${x(teto.min)}%;width:${Math.max(2, x(teto.max) - x(teto.min))}%"></i><i class="atual" style="left:${x(f.ovr)}%"></i></i><b class="num">${teto.min === teto.max ? teto.max : `${teto.min}–${teto.max}`}</b><i class="ajuda" aria-hidden="true">?</i></button>
       </div>
     </section>
-    ${r ? `<button class="rival" data-acao="ver-mundo"><span class="tag">Rival</span>${band(r.pais, 18)}<span class="r-nome">${esc(r.nome)}</span>${escudo(r.clube, 20)}<span class="mini-ovr num ${nivel(r.ovr)}">${r.ovr}</span>${r.bolas ? `<span class="r-bolas">${svg('p-bola')}${r.bolas}</span>` : ''}</button>` : ''}`;
+    ${r ? `<button class="rival" data-acao="ver-mundo"><span class="tag">Rival</span>${band(r.pais, 18)}<span class="r-nome">${esc(r.nome)}</span>${escudo(r.clube, 20)}<span class="mini-ovr num ${nivel(r.ovr)}">${r.ovr}</span>${r.bolas ? `<span class="r-bolas">${svg('p-bola')}${r.bolas}</span>` : ''}<span class="r-seta" aria-hidden="true">›</span></button>` : ''}`;
 }
 function blocosAte(n) {
   const g = [];
@@ -391,8 +391,10 @@ function linhaBloco(idade, idxs, nova) {
   const tr = icones.slice(0, 2).join('') + (icones.length > 2 ? `<span class="emp">+${icones.length - 2}</span>` : '');
   const n = (v) => `<span class="q-n ${v ? '' : 'z'}">${v}</span>`;
   const marcas = (icones.length ? `<span class="bd t num">${icones.length}</span>` : '') + (t0.emprestimo ? '<span class="bd e">E</span>' : '');
+  const conta = {}; for (const t of ts) conta[t.papel] = (conta[t.papel] || 0) + 1;
+  const papel = Object.keys(conta).sort((a, b) => conta[b] - conta[a])[0];
   return `<button class="q-linha cheia ${nova ? 'nova' : ''}" data-acao="ver-bloco" data-i="${idxs.join(',')}"><span class="q-idade num">${idade}</span>
-    <span class="q-clube"><span class="q-esc">${escudo(t0.clube, 22)}${marcas}</span><b>${esc(M.CLUBES[t0.clube].nome)}</b>${t0.emprestimo ? '<span class="emp">emp.</span>' : ''}<span class="tr">${tr}</span></span>
+    <span class="q-clube"><span class="q-esc">${escudo(t0.clube, 22)}${marcas}</span><span class="q-nome"><b>${esc(M.CLUBES[t0.clube].nome)}</b><small class="papel-chip p-${papel}">${M.PAPEIS[papel].curto}</small></span><span class="tr">${tr}</span></span>
     <span class="ovr-pill num ${nivel(Math.round(t0.ovrAntes))}">${Math.round(t0.ovrAntes)}</span>${n(soma((t) => t.jogos))}${cols.map((c) => n(soma((t) => t[c] || 0))).join('')}</button>`;
 }
 function textoEspera() {
@@ -415,7 +417,7 @@ function quadroHTML(n, { atual = true, nova = -1 } = {}) {
     else if (atual && b === blocos.length && !st.fim) {
       const o = fotoDe(n).ovr;
       linhas += `<div class="q-linha atual"><span class="q-idade num">${idade}</span><span class="q-clube"><span class="esperando">${esc(textoEspera())}</span></span><span class="ovr-pill num ${nivel(o)}">${o}</span><span></span><span></span><span></span></div>`;
-    } else if (!st.fim) linhas += `<div class="q-linha vazia"><span class="q-idade num">${idade}</span></div>`;
+    } else if (!st.fim && b <= blocos.length + 2) linhas += `<div class="q-linha vazia"><span class="q-idade num">${idade}</span></div>`;
   }
   const ts = st.temporadas.slice(0, n);
   const sj = ts.reduce((a, t) => a + (t.sel.jogos || 0), 0), sg = ts.reduce((a, t) => a + (t.sel.gols || 0), 0), sa = ts.reduce((a, t) => a + (t.sel.ast || 0), 0), sz = ts.reduce((a, t) => a + (t.sel.jsg || 0), 0);
@@ -450,7 +452,16 @@ function telaCarreira() {
   if (mostradas > st.temporadas.length) mostradas = st.temporadas.length;
   app.innerHTML = `${topo(true)}<div class="carreira"><aside class="lado"><div id="cab-jogador"></div><div class="slot-decisao" id="slot-decisao"></div></aside><section class="quadro" id="quadro"></section></div>`;
   desenhar();
+  dica('teto', 'Barra de teto', 'Até onde o seu OVR pode chegar. Toque para rever.');
   fluxo();
+}
+// Dicas que aparecem uma única vez neste aparelho.
+function dica(id, titulo, texto) {
+  prefs.dicas = prefs.dicas || {};
+  if (prefs.dicas[id]) return false;
+  prefs.dicas[id] = true; gravar(CH.prefs, prefs);
+  aviso(titulo, texto, 5200);
+  return true;
 }
 
 // ---------- comemoração ----------
@@ -513,7 +524,10 @@ async function fluxo() {
   if (ocupado) return; ocupado = true;
   const minha = corrida;
   try {
-    if (mostradas < st.temporadas.length && !(await revelar())) return;
+    if (mostradas < st.temporadas.length) {
+      if (!(await revelar())) return;
+      dica('temporada', 'Toque numa temporada', 'Cada linha abre os detalhes daquele ano.');
+    }
     if (minha !== corrida) return;
     pulando = false;
     if (st.momento) {
@@ -559,7 +573,8 @@ function mostrarDecisao() {
     // Só reserva a segunda linha quando algum cartão precisa dela, para todos ficarem alinhados sem sobrar espaço.
     const extras = [clubes.length > 3 ? 'muitas' : '', clubes.some(([o]) => o.rotulo.length > 17) ? 'rot2' : '', clubes.some(([o]) => o.titulo.length > (clubes.length > 3 ? 14 : 10)) ? 'tit2' : '',
       clubes.some(([o]) => M.infoClube(st, o.clube).ligaNome.length > 13) ? 'liga2' : '', clubes.some(([o]) => (o.perfil || M.perfilOferta(st, o.clube)).continental) ? 'tem-cont' : ''].join(' ');
-    corpo = `<div class="ofertas ${extras}">${clubes.map(([o, i]) => `<button class="oferta ${o.tipo === 'ficar' ? 'ficar' : ''}" data-acao="escolher" data-i="${i}"><span class="o-rot">${esc(o.rotulo)}</span><span class="o-tit">${esc(o.titulo)}</span>${escudo(o.clube, 48)}<span class="o-liga">${band(o.pais || M.infoClube(st, o.clube).pais, 16)}${esc(M.infoClube(st, o.clube).ligaNome)}</span>${barrasOferta(o)}</button>`).join('')}</div>
+    corpo = `<div class="ofertas ${extras}">${clubes.map(([o, i]) => `<button class="oferta ${o.tipo === 'ficar' ? 'ficar' : ''}" data-acao="marcar-oferta" data-i="${i}" aria-pressed="false" data-conf="${esc(o.tipo === 'ficar' ? 'Continuar no clube' : `Assinar com ${o.titulo}`)}"><span class="o-rot">${esc(o.rotulo)}</span><span class="o-tit">${esc(o.titulo)}</span>${escudo(o.clube, 48)}<span class="o-liga">${band(o.pais || M.infoClube(st, o.clube).pais, 16)}${esc(M.infoClube(st, o.clube).ligaNome)}</span>${barrasOferta(o)}</button>`).join('')}</div>
+      <button class="btn btn-ouro assinar" data-acao="confirmar-oferta" disabled>Toque num clube para escolher</button>
       `;
     if (apos >= 0) corpo = `<button class="aposentar-btn" data-acao="aposentar-pedir" data-i="${apos}">${icone('chuteira', 'ico-mini')}<span>Pendurar as chuteiras</span></button>` + corpo;
   }
@@ -881,11 +896,27 @@ function podioHTML(bola) {
 function rankHTML(lista) {
   return `<div class="lista">${lista.map((p, k) => `<div class="item ${p.eu ? 'eu' : ''} ${p.rival ? 'rival-i' : ''}"><span class="pos">${k + 1}</span>${escudo(p.clube, 28)}<span class="i-t"><b>${band(p.pais, 18)}<span>${esc(p.eu ? st.jogador.sobrenome : p.nome)}</span></b><small>${esc(M.CLUBES[p.clube]?.nome || '')}${p.rival ? ' · seu rival' : ''}</small></span><span class="valor num">${p.n}</span></div>`).join('')}</div>`;
 }
+// Por que jogou o que jogou: OVR no começo do ano contra o nível do elenco.
+function motivoPapel(t) {
+  const ovr = Math.round(t.ovrAntes);
+  const elenco = t.elenco ?? M.CLUBES[t.clube].forca;
+  const base = {
+    titular: `Seu OVR (${ovr}) estava no nível do elenco (${elenco}) ou acima: vaga garantida.`,
+    rotacao: `Seu OVR (${ovr}) estava um pouco abaixo do nível do elenco (${elenco}): você revezou com os titulares.`,
+    opcao: `Seu OVR (${ovr}) estava bem abaixo do nível do elenco (${elenco}): você entrou pouco.`,
+    reserva: `Seu OVR (${ovr}) estava muito abaixo do nível do elenco (${elenco}): quase não jogou. Um empréstimo ou um clube menor dá mais minutos.`,
+  }[t.papel];
+  const a = t.ajustePapel || {};
+  const extra = [a.jovem ? 'Por ser jovem, o técnico te deu chance extra.' : '', a.outros > 0 ? 'Seu estilo e os acontecimentos do ano ajudaram.' : a.outros < 0 ? 'Os acontecimentos do ano tiraram espaço.' : '',
+    a.base && t.papel === 'opcao' ? 'Antes dos 18, a base garante pelo menos alguns jogos.' : ''].filter(Boolean).join(' ');
+  return extra ? `${base} ${extra}` : base;
+}
 function verBloco(idxs, sel = idxs[idxs.length - 1]) {
   const t = st.temporadas[sel];
   const abas = idxs.length > 1 ? `<div class="seg temporadas-seg">${idxs.map((i) => `<button data-acao="ver-bloco" data-i="${idxs.join(',')}" data-s="${i}" aria-pressed="${i === sel}">${temporada(st.temporadas[i].ano)}</button>`).join('')}</div>` : '';
   abrirFolha(`${escudo(t.clube, 30)}<span>${esc(M.CLUBES[t.clube].nome)}</span>`, `${abas}
     <p class="sub" style="margin:-4px 0 12px;font-size:14px">${temporada(t.ano)}, ${t.idade} anos, ${M.PAPEIS[t.papel].nome.toLowerCase()}${t.emprestimo ? ', emprestado' : ''}</p>
+    <div class="motivo-papel p-${t.papel}"><b>${M.PAPEIS[t.papel].nome}</b><span>${esc(motivoPapel(t))}</span></div>
     ${temporadaHTML(t)}
     <h4>Bola de Ouro ${t.ano + 1}</h4>${podioHTML(t.bola)}
     <h4>Seleção do Ano</h4>${xiHTML(t.selecaoAno)}
@@ -1143,6 +1174,16 @@ const acoes = {
   traco: (d) => { cri.traco = d.t; vibrar(10); document.querySelectorAll('.traco').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === cri.traco)); $('#b-av').disabled = false; },
   comecar: () => comecar(),
   escolher: (d) => escolher(d.i),
+  'marcar-oferta': (d, b) => {
+    if (b.getAttribute('aria-pressed') === 'true') { escolher(d.i); return; }
+    b.closest('.ofertas').querySelectorAll('.oferta').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    const c = b.closest('.dock').querySelector('.assinar');
+    c.disabled = false; c.dataset.i = d.i; c.textContent = b.dataset.conf;
+    c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    vibrar(10);
+  },
+  'confirmar-oferta': (d) => { if (d.i != null) escolher(d.i); },
+  'ajuda-teto': () => aviso('Teto', 'Até onde o seu OVR pode chegar. Cai se ficar no banco.', 5200),
   'aposentar-pedir': (d, b) => { if (confirmado(b, 'Toque de novo para se aposentar')) escolher(d.i); },
   pular: () => { pulando = true; },
   'ver-bloco': (d) => verBloco(d.i.split(',').map(Number), d.s ? Number(d.s) : undefined),

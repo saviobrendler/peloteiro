@@ -1,5 +1,5 @@
 // Funciona sem internet depois da primeira visita. Escudos e bandeiras entram no cache quando aparecem.
-const VERSAO = 'estrelato-v14';
+const VERSAO = 'estrelato-v15';
 const ESSENCIAIS = ['./', 'index.html', 'estilo.css', 'ui.js', 'motor.js', 'dados.js', 'eventos.js', 'manifest.webmanifest',
   'escudos/indice.json', 'escudos/cores.json', 'trofeus/indice.json', 'fontes/archivo.woff2', 'icones/icone.svg', 'icones/icone-192.png'];
 
