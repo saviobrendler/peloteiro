@@ -907,8 +907,8 @@ function motivoPapel(t) {
     reserva: `Seu OVR (${ovr}) estava muito abaixo do nível do elenco (${elenco}): quase não jogou. Um empréstimo ou um clube menor dá mais minutos.`,
   }[t.papel];
   const a = t.ajustePapel || {};
-  const extra = [a.jovem ? 'Por ser jovem, o técnico te deu chance extra.' : '', a.outros > 0 ? 'Seu estilo e os acontecimentos do ano ajudaram.' : a.outros < 0 ? 'Os acontecimentos do ano tiraram espaço.' : '',
-    a.base && t.papel === 'opcao' ? 'Antes dos 18, a base garante pelo menos alguns jogos.' : ''].filter(Boolean).join(' ');
+  if (a.base) return `Seu OVR (${ovr}) já dava para brigar por vaga num elenco de nível ${elenco}, mas antes dos 18 anos o clube poupa o garoto: você ficou como opção no banco.`;
+  const extra = [a.jovem ? 'Por ser jovem, o técnico te deu uma chance a mais.' : '', a.outros > 0 ? 'Seu estilo e os acontecimentos do ano ajudaram.' : a.outros < 0 ? 'Os acontecimentos do ano tiraram espaço.' : ''].filter(Boolean).join(' ');
   return extra ? `${base} ${extra}` : base;
 }
 function verBloco(idxs, sel = idxs[idxs.length - 1]) {

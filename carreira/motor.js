@@ -288,16 +288,18 @@ function alcanceOfertas(st) {
 }
 // Clube dá mais chance para garoto: até os 18, +3 na disputa por posição; aos 19 e 20, +2.
 export const bonusJovem = (idade) => (idade <= 18 ? 3 : idade <= 20 ? 2 : 0);
+// Antes dos 18 anos o clube poupa o garoto: no máximo opção no banco, mesmo com nível para jogar.
+const limiteBase = (papel, idade) => (idade < 18 && ORDEM_PAPEL.indexOf(papel) > 1 ? 'opcao' : papel);
 function projecao(st, id) {
   const forca = CLUBES[id].forca;
-  return papelDe(st.jogador.ovr - forca + bonusJovem(st.jogador.idade));
+  return limiteBase(papelDe(st.jogador.ovr - forca + bonusJovem(st.jogador.idade)), st.jogador.idade);
 }
 const PRESTIGIO = { ENG1: 76, ESP1: 76, ITA1: 70, GER1: 70, FRA1: 62, POR1: 48, NED1: 46, BRA1: 46, ARG1: 40, TUR1: 38, BEL1: 34, MEX1: 30, SCO1: 30, KSA1: 22, MLS: 24 };
 // O que cada clube oferece: minutos em campo, chance de título e vitrine (Bola de Ouro e seleção).
 export function perfilOferta(st, id) {
   const c = CLUBES[id]; const info = infoClube(st, id);
   const delta = st.jogador.ovr - c.forca + bonusJovem(st.jogador.idade);
-  const papel = papelDe(delta);
+  const papel = limiteBase(papelDe(delta), st.jogador.idade);
   const minutos = Math.round(limitar((PAPEIS[papel].share[0] + PAPEIS[papel].share[1]) * 50 + limitar(delta, -3, 3) * 2, 3, 98));
   const ord = [...idsDaLiga(st, info.ligaId)].sort((a, b) => CLUBES[b].forca - CLUBES[a].forca);
   const rank = ord.indexOf(id);
@@ -618,8 +620,9 @@ function simularTemporada(st) {
   const j = st.jogador;
   const info = infoClube(st, st.clube);
   const ef = (tipo) => st.efeitos.filter((e) => e.tipo === tipo).reduce((a, e) => a + e.valor, 0);
-  let papel = papelDe(j.ovr - info.forca + ef('papel') + efTraco(j.traco, 'papel') + bonusJovem(j.idade));
-  if (j.idade < 18 && ORDEM_PAPEL.indexOf(papel) > 1) papel = 'opcao';
+  const deltaPapel = j.ovr - info.forca + ef('papel') + efTraco(j.traco, 'papel');
+  const papelLivre = papelDe(deltaPapel + bonusJovem(j.idade));
+  const papel = limiteBase(papelLivre, j.idade);
   const P = PAPEIS[papel];
   const infl = limitar((j.ovr - info.forca) * P.peso, -1, 4) + ef('titulo') + efTraco(j.traco, 'time');
   const forcas = {};
@@ -627,7 +630,7 @@ function simularTemporada(st) {
   const t = { ano: st.ano, idade: j.idade, clube: st.clube, ligaId: info.ligaId, liga: info.ligaNome, div: info.div, emprestimo: !!st.emprestimo,
     papel, ovrAntes: j.ovr, trofeus: [], premios: [], destaques: [], mundo: {},
     // Para explicar a minutagem na tela: nível do elenco e o que somou ou tirou na briga por posição.
-    elenco: Math.round(info.forca), ajustePapel: { jovem: bonusJovem(j.idade), outros: Math.round(ef('papel') + efTraco(j.traco, 'papel')), base: j.idade < 18 } };
+    elenco: Math.round(info.forca), ajustePapel: { jovem: papelLivre !== papelDe(deltaPapel) ? bonusJovem(j.idade) : 0, outros: Math.round(ef('papel') + efTraco(j.traco, 'papel')), base: papel !== papelLivre } };
 
   // Ligas: tabela final por força + acaso.
   const tabelas = {};
