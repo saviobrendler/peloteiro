@@ -292,14 +292,20 @@ export const bonusJovem = (idade) => (idade <= 18 ? 3 : idade <= 20 ? 2 : 0);
 const limiteBase = (papel, idade) => (idade < 18 && ORDEM_PAPEL.indexOf(papel) > 1 ? 'opcao' : papel);
 function projecao(st, id) {
   const forca = CLUBES[id].forca;
-  return limiteBase(papelDe(st.jogador.ovr - forca + bonusJovem(st.jogador.idade)), st.jogador.idade);
+  return comPromessa(st, id, limiteBase(papelDe(st.jogador.ovr - forca + bonusJovem(st.jogador.idade)), st.jogador.idade));
+}
+// O clube da base cumpre o que prometeu até os 18 anos, se o papel normal for pior.
+function comPromessa(st, id, papel) {
+  const p = st.promessa;
+  if (!p || p.clube !== id || st.jogador.idade >= p.ate) return papel;
+  return ORDEM_PAPEL.indexOf(p.papel) > ORDEM_PAPEL.indexOf(papel) ? p.papel : papel;
 }
 const PRESTIGIO = { ENG1: 76, ESP1: 76, ITA1: 70, GER1: 70, FRA1: 62, POR1: 48, NED1: 46, BRA1: 46, ARG1: 40, TUR1: 38, BEL1: 34, MEX1: 30, SCO1: 30, KSA1: 22, MLS: 24 };
 // O que cada clube oferece: minutos em campo, chance de título e vitrine (Bola de Ouro e seleção).
 export function perfilOferta(st, id) {
   const c = CLUBES[id]; const info = infoClube(st, id);
   const delta = st.jogador.ovr - c.forca + bonusJovem(st.jogador.idade);
-  const papel = limiteBase(papelDe(delta), st.jogador.idade);
+  const papel = comPromessa(st, id, limiteBase(papelDe(delta), st.jogador.idade));
   const minutos = Math.round(limitar((PAPEIS[papel].share[0] + PAPEIS[papel].share[1]) * 50 + limitar(delta, -3, 3) * 2, 3, 98));
   const ord = [...idsDaLiga(st, info.ligaId)].sort((a, b) => CLUBES[b].forca - CLUBES[a].forca);
   const rank = ord.indexOf(id);
@@ -377,25 +383,40 @@ function decisaoBase(st) {
   const ligaId = LIGA_DO_PAIS[pais];
   let ids;
   if (ligaId) {
-    const todos = [...LIGA[ligaId].ids];
-    ids = [];
-    const ordenados = todos.sort((a, b) => CLUBES[b].forca - CLUBES[a].forca);
-    if (st.jogador.traco === 'cria') ids.push(ordenados[0]);
-    while (ids.length < 3) {
-      const c = sortearPeso(r, ordenados.filter((x) => !ids.includes(x)), (x) => Math.pow(CLUBES[x].forca - 50, 2));
-      ids.push(c);
-    }
+    ids = tresNiveis(r, [...LIGA[ligaId].ids], st.jogador.traco === 'cria');
   } else {
     const conf = PAISES[pais] ? PAISES[pais][2] : 'UEFA';
     const lista = Object.values(CLUBES).filter((c) => (c.conf === conf || conf === 'CAF' && c.pais === 'FRA' || conf === 'AFC' && c.liga === 'JPN1') && c.forca >= 68 && c.forca <= 81);
     const base = lista.length ? lista : Object.values(CLUBES).filter((c) => ['POR1', 'NED1', 'BEL1'].includes(c.liga));
-    ids = embaralhar(r, base).slice(0, 3).map((c) => c.id);
+    ids = tresNiveis(r, base.map((c) => c.id), false);
   }
+  // Grande promete pouco jogo; médio, rotação; pequeno, vaga de titular. A ordem na tela é sorteada.
+  const promessa = { [ids[0]]: 'opcao', [ids[1]]: 'rotacao', [ids[2]]: 'titular' };
+  ids = embaralhar(r, ids);
   return {
     tipo: 'base', titulo: 'Oferta da base',
-    texto: ligaId ? 'Três clubes querem você nas categorias de base. Onde a história começa?' : 'Seu país não tem liga no jogo, mas olheiros estrangeiros apostam em você. Escolha a base.',
-    opcoes: ids.map((id) => ({ ...opcaoClube(st, id, 'base', 'Assinar com'), chips: [{ t: `Força ${CLUBES[id].forca}`, tom: 'neutro' }, ...(CLUBES[id].forca >= 76 ? [{ t: 'Gigante', tom: 'ouro' }] : CLUBES[id].forca <= 68 ? [{ t: 'Mais chances de jogar', tom: 'bom' }] : [])] })),
+    texto: ligaId ? 'Três clubes querem você. O grande forma melhor, o pequeno te dá jogo desde já. Onde a história começa?' : 'Seu país não tem liga no jogo, mas olheiros estrangeiros apostam em você. Escolha a base.',
+    opcoes: ids.map((id) => {
+      const o = opcaoClube(st, id, 'base', 'Assinar com');
+      const p = PAISES_PROMESSA[promessa[id]];
+      return { ...o, promessa: promessa[id], chips: [{ t: `Força ${CLUBES[id].forca}`, tom: 'neutro' }, { t: p.chip, tom: p.tom }],
+        perfil: { ...o.perfil, papel: promessa[id], minutos: p.minutos } };
+    }),
   };
+}
+const PAISES_PROMESSA = {
+  opcao: { chip: 'Base de gigante', tom: 'ouro', minutos: 30 },
+  rotacao: { chip: 'Rotação garantida', tom: 'medio', minutos: 60 },
+  titular: { chip: 'Titular desde já', tom: 'bom', minutos: 90 },
+};
+// Um clube de cada faixa de força: grande, médio e pequeno.
+function tresNiveis(r, ids, cria) {
+  const ord = [...new Set(ids)].sort((a, b) => CLUBES[b].forca - CLUBES[a].forca);
+  const n = ord.length; const terco = Math.max(1, Math.floor(n / 3));
+  const grande = cria ? ord[0] : escolha(r, ord.slice(0, terco));
+  const medio = escolha(r, ord.slice(terco, Math.max(terco + 1, n - terco)).filter((x) => x !== grande)) || ord.find((x) => x !== grande);
+  const pequeno = escolha(r, ord.slice(n - terco).filter((x) => x !== grande && x !== medio)) || ord.reverse().find((x) => x !== grande && x !== medio);
+  return [grande, medio, pequeno];
 }
 
 function gerarDecisao(st) {
@@ -534,7 +555,7 @@ export function escolher(st, indice) {
   st.resultadoEvento = null;
   const r = rngDe(st.seed, 'escolha', st.ano, indice, st.eventosUsados.length);
   switch (o.tipo) {
-    case 'base': st.clube = o.clube; st.clubeBase = o.clube; break;
+    case 'base': st.clube = o.clube; st.clubeBase = o.clube; if (o.promessa) st.promessa = { clube: o.clube, papel: o.promessa, ate: 18 }; break;
     case 'transferir': mudarClube(st, o.clube, false); break;
     case 'emprestimo': if (st.emprestimo) { st.clube = o.clube; st.emprestimo = { ate: st.ano + Math.max(2, st.k) }; } else mudarClube(st, o.clube, true); break;
     case 'voltar': { const dono = st.dono; st.emprestimo = null; st.dono = null; if (!st.clubesPassados.includes(st.clube)) st.clubesPassados.push(st.clube); st.clube = dono; break; }
@@ -622,7 +643,8 @@ function simularTemporada(st) {
   const ef = (tipo) => st.efeitos.filter((e) => e.tipo === tipo).reduce((a, e) => a + e.valor, 0);
   const deltaPapel = j.ovr - info.forca + ef('papel') + efTraco(j.traco, 'papel');
   const papelLivre = papelDe(deltaPapel + bonusJovem(j.idade));
-  const papel = limiteBase(papelLivre, j.idade);
+  const papelSemPromessa = limiteBase(papelLivre, j.idade);
+  const papel = comPromessa(st, st.clube, papelSemPromessa);
   const P = PAPEIS[papel];
   const infl = limitar((j.ovr - info.forca) * P.peso, -1, 4) + ef('titulo') + efTraco(j.traco, 'time');
   const forcas = {};
@@ -630,7 +652,7 @@ function simularTemporada(st) {
   const t = { ano: st.ano, idade: j.idade, clube: st.clube, ligaId: info.ligaId, liga: info.ligaNome, div: info.div, emprestimo: !!st.emprestimo,
     papel, ovrAntes: j.ovr, trofeus: [], premios: [], destaques: [], mundo: {},
     // Para explicar a minutagem na tela: nível do elenco e o que somou ou tirou na briga por posição.
-    elenco: Math.round(info.forca), ajustePapel: { jovem: papelLivre !== papelDe(deltaPapel) ? bonusJovem(j.idade) : 0, outros: Math.round(ef('papel') + efTraco(j.traco, 'papel')), base: papel !== papelLivre } };
+    elenco: Math.round(info.forca), ajustePapel: { jovem: papelLivre !== papelDe(deltaPapel) ? bonusJovem(j.idade) : 0, outros: Math.round(ef('papel') + efTraco(j.traco, 'papel')), base: papelSemPromessa !== papelLivre && papel === papelSemPromessa, promessa: papel !== papelSemPromessa } };
 
   // Ligas: tabela final por força + acaso.
   const tabelas = {};
@@ -998,7 +1020,12 @@ function fecharTemporada(st, t) {
     t.destaques.push({ tipo: 'lesao', texto: `${les[0]}: ${les[1]} de OVR` });
   }
   j.ovr = limitar(Math.round((j.ovr + g) * 10) / 10, 40, 99);
-  if (j.idade <= 23 && (j.idade >= 18 || t.papel === 'titular')) {
+  if (j.idade < 18 && st.promessa && st.clube === st.promessa.clube) {
+    // Na base, a estrutura do clube pesa no teto: o grande forma melhor, o pequeno dá jogo.
+    const dp = { opcao: 0.6, rotacao: 0.3, titular: 0 }[st.promessa.papel] ?? 0;
+    j.pot = limitar(j.pot + dp, 60, 99);
+    t.potDelta = dp;
+  } else if (j.idade <= 23 && (j.idade >= 18 || t.papel === 'titular')) {
     const dp = { titular: 0.7, rotacao: 0.1, opcao: 0, reserva: -0.4 }[t.papel];
     j.pot = limitar(j.pot + dp, 60, 99);
     t.potDelta = dp;
@@ -1131,3 +1158,21 @@ export function contarPremios(st) {
   const ordem = ['bola', 'craqueCopa', 'bola2', 'bola3', 'chuteira', 'luva', 'jovem', 'selecaoAno', 'craqueLiga', 'goleiroLiga', 'defensorLiga', 'meioLiga', 'artilheiro', 'garcom'];
   return [...m.values()].sort((a, b) => ordem.indexOf(a.id) - ordem.indexOf(b.id));
 }
+
+// Bola de Ouro masculina da France Football, de 1956 a 2026 (não houve em 2020). Atualizado em 07/12/2026: Kane ganhou a de 2026.
+export const BOLA_HISTORIA = {
+  atualizado: '07/12/2026',
+  ultimo: { nome: 'Harry Kane', ano: 2026 },
+  maiores: [
+    { nome: 'Lionel Messi', pais: 'ARG', n: 8 }, { nome: 'Cristiano Ronaldo', pais: 'POR', n: 5 },
+    { nome: 'Johan Cruyff', pais: 'NED', n: 3 }, { nome: 'Michel Platini', pais: 'FRA', n: 3 }, { nome: 'Marco van Basten', pais: 'NED', n: 3 },
+    { nome: 'Alfredo Di Stéfano', pais: 'ESP', n: 2 }, { nome: 'Franz Beckenbauer', pais: 'GER', n: 2 }, { nome: 'Kevin Keegan', pais: 'ENG', n: 2 },
+    { nome: 'Karl-Heinz Rummenigge', pais: 'GER', n: 2 }, { nome: 'Ronaldo Fenômeno', pais: 'BRA', n: 2 },
+  ],
+  // 38 jogadores com uma Bola de Ouro cada.
+  umaVez: ['Stanley Matthews', 'Raymond Kopa', 'Luis Suárez', 'Omar Sívori', 'Josef Masopust', 'Lev Yashin', 'Denis Law', 'Eusébio', 'Bobby Charlton',
+    'Flórián Albert', 'George Best', 'Gianni Rivera', 'Gerd Müller', 'Oleg Blokhin', 'Allan Simonsen', 'Paolo Rossi', 'Igor Belanov', 'Ruud Gullit',
+    'Lothar Matthäus', 'Jean-Pierre Papin', 'Roberto Baggio', 'Hristo Stoichkov', 'George Weah', 'Matthias Sammer', 'Zinédine Zidane', 'Rivaldo',
+    'Luís Figo', 'Michael Owen', 'Pavel Nedvěd', 'Andriy Shevchenko', 'Ronaldinho', 'Fabio Cannavaro', 'Kaká', 'Luka Modrić', 'Karim Benzema',
+    'Rodri', 'Ousmane Dembélé', 'Harry Kane'],
+};

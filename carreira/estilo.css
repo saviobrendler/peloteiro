@@ -639,3 +639,18 @@ html.leve .topo { background: rgba(11,12,16,.98); }
 .rival .r-seta { margin-left: 2px; font-size: 22px; line-height: 1; color: var(--sub); }
 button.carta-teto { width: 100%; min-height: 30px; text-align: left; grid-template-columns: auto 1fr auto auto; }
 .carta-teto .ajuda { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.14); font-style: normal; font-size: 10.5px; font-weight: 800; }
+
+/* ---------- Bola de Ouro na história (tela final) ---------- */
+.historia-bola { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.historia-bola p { margin: 0; font-size: 14.5px; line-height: 1.45; }
+.hb-selo { justify-self: start; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .02em; background: var(--p2); color: var(--sub); }
+.historia-bola.topo .hb-selo { background: linear-gradient(180deg, #ffd666, #f5b417); color: #2a1c00; }
+.historia-bola.maiores .hb-selo { background: rgba(255,201,64,.16); color: var(--estrela); }
+.historia-bola.meio .hb-selo { background: rgba(122,167,255,.16); color: #b9cfff; }
+.historia-bola.atras .hb-selo { background: rgba(255,107,91,.14); color: var(--coral); }
+.hb-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.hb-linha { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: var(--p2); font-size: 13.5px; }
+.hb-linha .hb-n { flex: none; width: 22px; text-align: center; font-weight: 850; color: var(--estrela); }
+.hb-linha .hb-t { min-width: 0; line-height: 1.3; }
+.hb-linha.eu { background: rgba(255,201,64,.14); box-shadow: inset 0 0 0 1.5px var(--estrela); font-weight: 750; }
+.hb-fonte { color: var(--fraco); font-size: 11.5px; }

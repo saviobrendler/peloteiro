@@ -907,6 +907,7 @@ function motivoPapel(t) {
     reserva: `Seu OVR (${ovr}) estava muito abaixo do nível do elenco (${elenco}): quase não jogou. Um empréstimo ou um clube menor dá mais minutos.`,
   }[t.papel];
   const a = t.ajustePapel || {};
+  if (a.promessa) return `Seu OVR (${ovr}) ainda estava abaixo do nível do elenco (${elenco}), mas o clube da base prometeu ${t.papel === 'titular' ? 'vaga de titular' : 'espaço na rotação'} até os 18 anos e cumpriu.`;
   if (a.base) return `Seu OVR (${ovr}) já dava para brigar por vaga num elenco de nível ${elenco}, mas antes dos 18 anos o clube poupa o garoto: você ficou como opção no banco.`;
   const extra = [a.jovem ? 'Por ser jovem, o técnico te deu uma chance a mais.' : '', a.outros > 0 ? 'Seu estilo e os acontecimentos do ano ajudaram.' : a.outros < 0 ? 'Os acontecimentos do ano tiraram espaço.' : ''].filter(Boolean).join(' ');
   return extra ? `${base} ${extra}` : base;
@@ -1007,6 +1008,7 @@ function telaFim() {
       <div class="fim-cab ${nivelNota(n.nota)}" ${o(1)}><div><small>${esc(motivo)}</small><h2 style="font-size:${tamNome}px">${esc(j.sobrenome)}</h2><span class="faixa">${esc(n.faixa)}</span>${M.TRACOS[j.traco] ? `<div class="carta-estilo fim-estilo">${icone(M.TRACOS[j.traco].icone, 'ico-mini')}${esc(M.TRACOS[j.traco].nome)}</div>` : ''}${st.ui?.recorde ? '<div class="recorde">Novo recorde pessoal</div>' : ''}</div>
         <div class="nota-anel"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="anel-nota" cx="60" cy="60" r="52" fill="none" stroke="#ffc940" stroke-width="9" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ}" style="transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)"/></svg><div class="v"><b class="num" id="nota-v">0</b><small>nota</small></div></div></div>
       <div class="resumo-num" ${o(2)}><div><small>Jogos</small><b class="num">${tot.jogos}</b></div>${colunas(j.pos).map((c) => `<div><small>${ROT_COL[c][1]}</small><b class="num">${tot[c] || 0}</b></div>`).join('')}<div><small>Auge</small><b class="num">${n.pico}</b></div></div>
+      <div class="secao" ${o(6)}><h4>Bola de Ouro na história</h4>${historiaBolaHTML(st.premios.filter((p) => p.id === 'bola').length)}</div>
       <div class="secao" ${o(6)}><h4>Você x seu rival</h4>${duelo()}</div>
       <button class="btn btn-primario" ${o(7)} data-acao="nova">Nova carreira</button>
       <div class="par-botoes" ${o(8)}><button class="btn btn-sec" data-acao="compartilhar">Compartilhar cartão</button><button class="btn btn-sec" data-acao="desafiar">Desafiar alguém</button></div>
@@ -1026,6 +1028,37 @@ function telaFim() {
   });
   if (n.nota >= 60) confete();
   vibrar([50, 40, 50, 40, 120]);
+}
+// Compara as suas Bolas de Ouro com os maiores vencedores reais.
+const POR_EXTENSO = ['Nenhuma', 'Uma', 'Duas', 'Três', 'Quatro', 'Cinco', 'Seis', 'Sete', 'Oito', 'Nove', 'Dez'];
+function listaNomes(ns) { return ns.length <= 1 ? ns.join('') : `${ns.slice(0, -1).join(', ')} e ${ns[ns.length - 1]}`; }
+function historiaBolaHTML(n) {
+  const H = M.BOLA_HISTORIA;
+  const todos = [...H.maiores, ...H.umaVez.map((nome) => ({ nome, n: 1 }))];
+  const acima = todos.filter((p) => p.n > n); const iguais = todos.filter((p) => p.n === n);
+  const abaixoMaior = Math.max(0, ...todos.filter((p) => p.n < n).map((p) => p.n));
+  const passou = todos.filter((p) => p.n === abaixoMaior && p.n < n && p.n >= 2);
+  const qtd = POR_EXTENSO[n] || String(n);
+  let nivel, frase;
+  if (n > 8) { nivel = 'topo'; frase = `${qtd} Bolas de Ouro: você passou Messi (8) e é o maior vencedor da história.`; }
+  else if (n === 8) { nivel = 'topo'; frase = 'Oito Bolas de Ouro: empatado com Messi no topo da história.'; }
+  else if (n === 0) { nivel = 'atras'; frase = `Nenhuma Bola de Ouro. ${todos.length} jogadores já ganharam, e a sua carreira ficou fora dessa lista.`; }
+  else {
+    nivel = n >= 3 ? 'maiores' : 'meio';
+    const empate = n === 1 ? `ao lado de ${iguais.length} nomes como Zidane, Ronaldinho e ${H.ultimo.nome}` : `empatado com ${listaNomes(iguais.map((p) => p.nome))}`;
+    const frente = passou.length ? ` Você passou ${listaNomes(passou.map((p) => p.nome))}.` : '';
+    const atras = acima.length <= 5 ? `Só ${listaNomes(acima.map((p) => p.nome))} ${acima.length === 1 ? 'tem' : 'têm'} mais.` : `Ainda atrás de ${acima.length} jogadores.`;
+    frase = `${qtd} ${n === 1 ? 'Bola' : 'Bolas'} de Ouro${iguais.length ? `: ${empate}` : ''}.${frente} ${atras}`;
+  }
+  const rotulo = { topo: 'Maior da história', maiores: 'Entre os maiores', meio: 'No meio da lista', atras: 'Ficou para trás' }[nivel];
+  // Ranking curto: os 5 maiores, os grupos de 2 e de 1, e você no seu lugar.
+  const linhas = [...H.maiores.filter((p) => p.n >= 3).map((p) => ({ t: p.nome, pais: p.pais, n: p.n })),
+    { t: `${H.maiores.filter((p) => p.n === 2).length} jogadores, como Ronaldo Fenômeno`, n: 2 }, { t: `${H.umaVez.length} jogadores, o último foi ${H.ultimo.nome} em ${H.ultimo.ano}`, n: 1 }];
+  const eu = { t: st.jogador.sobrenome, pais: st.paisSelecao, n, eu: true };
+  const pos = linhas.findIndex((l) => l.n < n);
+  if (n > 0) linhas.splice(pos < 0 ? linhas.length : pos, 0, eu);
+  const lista = linhas.map((l) => `<div class="hb-linha ${l.eu ? 'eu' : ''}"><span class="hb-n num">${l.n}</span>${l.pais ? band(l.pais, 18) : ''}<span class="hb-t">${esc(l.t)}</span></div>`).join('');
+  return `<div class="historia-bola ${nivel}"><span class="hb-selo">${rotulo}</span><p>${esc(frase)}</p><div class="hb-lista">${lista}</div><small class="hb-fonte">Bola de Ouro da France Football, 1956 a ${H.ultimo.ano}. Dados de ${H.atualizado}.</small></div>`;
 }
 function contar(el, alvo) {
   const ini = performance.now();

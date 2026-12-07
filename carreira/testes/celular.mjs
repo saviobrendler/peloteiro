@@ -104,5 +104,7 @@ for (let passo = 0; passo < 160; passo++) {
 await espera(2500);
 await foto('fim'); await verificar('fim');
 await page.evaluate(() => window.scrollTo(0, 900)); await espera(300); await foto('fim-vitrine');
+await page.evaluate(() => document.querySelector('.historia-bola')?.scrollIntoView({ block: 'center' })); await espera(300); await foto('fim-historia-bola');
+console.log('história:', await page.evaluate(() => document.querySelector('.historia-bola p')?.textContent));
 console.log(JSON.stringify({ decisoes, momentos, erros }, null, 1));
 await browser.close();
