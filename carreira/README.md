@@ -21,7 +21,9 @@ Simulador de carreira de futebol rápido, para celular. O jogador começa aos 16
 
 **O que o jogo tem de próprio:**
 - Um rival que corre a carreira ao lado do seu jogador.
-- Momentos decisivos: um pênalti na final, ou uma defesa, se você for goleiro.
+- Lances decisivos, pelo menos 3 por carreira (até os 20, 24 e 28 anos). Podem ser uma final, a última rodada (título, queda ou acesso) ou um confronto direto. Você mira o canto, escolhe o efeito na falta e para a força na faixa certa. Se for goleiro, defende o pênalti.
+- Contratos com condição. A cláusula de desempenho dá +2 na briga por posição, mas o clube te negocia se você não virar titular. O contrato longo também dá +2, mas prende você na janela seguinte.
+- Bola de Ouro alcançável: cerca de 35% das carreiras bem jogadas ganham pelo menos uma.
 - Cartas de estilo no começo da carreira.
 - Nota de lenda de 0 a 100.
 - A Carreira do Dia e um link de desafio, para comparar com amigos no mesmo mundo.

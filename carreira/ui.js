@@ -398,7 +398,7 @@ function linhaBloco(idade, idxs, nova) {
     <span class="ovr-pill num ${nivel(Math.round(t0.ovrAntes))}">${Math.round(t0.ovrAntes)}</span>${n(soma((t) => t.jogos))}${cols.map((c) => n(soma((t) => t[c] || 0))).join('')}</button>`;
 }
 function textoEspera() {
-  if (st.momento) return 'Final decisiva…';
+  if (st.momento) return st.momento.fase && st.momento.fase !== 'Final' ? 'Jogo decisivo…' : 'Final decisiva…';
   const d = st.decisao;
   if (!d) return 'Jogando…';
   if (d.tipo === 'evento') return d.titulo;
@@ -572,8 +572,9 @@ function mostrarDecisao() {
     const apos = d.opcoes.findIndex((o) => o.tipo === 'aposentar');
     // Só reserva a segunda linha quando algum cartão precisa dela, para todos ficarem alinhados sem sobrar espaço.
     const extras = [clubes.length > 3 ? 'muitas' : '', clubes.some(([o]) => o.rotulo.length > 17) ? 'rot2' : '', clubes.some(([o]) => o.titulo.length > (clubes.length > 3 ? 14 : 10)) ? 'tit2' : '',
-      clubes.some(([o]) => M.infoClube(st, o.clube).ligaNome.length > 13) ? 'liga2' : '', clubes.some(([o]) => (o.perfil || M.perfilOferta(st, o.clube)).continental) ? 'tem-cont' : ''].join(' ');
-    corpo = `<div class="ofertas ${extras}">${clubes.map(([o, i]) => `<button class="oferta ${o.tipo === 'ficar' ? 'ficar' : ''}" data-acao="marcar-oferta" data-i="${i}" aria-pressed="false" data-conf="${esc(o.tipo === 'ficar' ? 'Continuar no clube' : `Assinar com ${o.titulo}`)}"><span class="o-rot">${esc(o.rotulo)}</span><span class="o-tit">${esc(o.titulo)}</span>${escudo(o.clube, 48)}<span class="o-liga">${band(o.pais || M.infoClube(st, o.clube).pais, 16)}${esc(M.infoClube(st, o.clube).ligaNome)}</span>${barrasOferta(o)}</button>`).join('')}</div>
+      clubes.some(([o]) => M.infoClube(st, o.clube).ligaNome.length > 13) ? 'liga2' : '', clubes.some(([o]) => (o.perfil || M.perfilOferta(st, o.clube)).continental) ? 'tem-cont' : '', clubes.some(([o]) => o.contrato) ? 'tem-cond' : ''].join(' ');
+    corpo = `<div class="ofertas ${extras}">${clubes.map(([o, i]) => `<button class="oferta ${o.tipo === 'ficar' ? 'ficar' : ''}" data-acao="marcar-oferta" data-i="${i}" aria-pressed="false" data-conf="${esc(o.tipo === 'ficar' ? 'Continuar no clube' : `Assinar com ${o.titulo}`)}" data-cond="${o.contrato ? esc(`${M.CONTRATOS[o.contrato].titulo}: ${M.CONTRATOS[o.contrato].texto}`) : ''}"><span class="o-rot">${esc(o.rotulo)}</span><span class="o-tit">${esc(o.titulo)}</span>${escudo(o.clube, 48)}<span class="o-liga">${band(o.pais || M.infoClube(st, o.clube).pais, 16)}${esc(M.infoClube(st, o.clube).ligaNome)}</span>${barrasOferta(o)}<span class="o-cond ${o.contrato ? 'c-' + o.contrato : ''}">${o.contrato ? esc(M.CONTRATOS[o.contrato].chip) : '&nbsp;'}</span></button>`).join('')}</div>
+      <p class="cond-txt" hidden></p>
       <button class="btn btn-ouro assinar" data-acao="confirmar-oferta" disabled>Toque num clube para escolher</button>
       `;
     if (apos >= 0) corpo = `<button class="aposentar-btn" data-acao="aposentar-pedir" data-i="${apos}">${icone('chuteira', 'ico-mini')}<span>Pendurar as chuteiras</span></button>` + corpo;
@@ -626,19 +627,22 @@ function goleiroSVG(cor) {
     <rect x="-5" y="-106" width="10" height="9" rx="3" fill="#c98d63"/>
     <circle cx="0" cy="-116" r="11" fill="#d9a074"/><path d="M-11 -118 Q-10 -130 0 -129 Q11 -130 11 -117 Q6 -123 -1 -122 Q-7 -122 -11 -118 Z" fill="#2a1a10"/>`;
 }
-function barreiraSVG([c1, c2]) {
-  // Quatro jogadores adversários lado a lado, entre a bola e o gol.
-  const um = (x, i) => `<g transform="translate(${x} 402)">
-    <ellipse cx="0" cy="2" rx="15" ry="3.5" fill="#000" opacity=".35"/>
-    <path d="M-7 -30 L-2 -30 L-4 0 L-10 0 Z M2 -30 L7 -30 L10 0 L4 0 Z" fill="#1b1f27"/>
-    <path d="M-10 -32 h20 l1 6 h-22 Z" fill="${c2}"/>
-    <path d="M-12 -64 Q0 -68 12 -64 L13 -32 Q0 -29 -13 -32 Z" fill="${c1}"/>
-    <path d="M-12 -64 Q0 -68 12 -64 L13 -32 Q0 -29 -13 -32 Z" fill="url(#barr-s)"/>
-    <path d="M-10 -58 Q-4 -46 0 -40 Q4 -46 10 -58" stroke="${c1}" stroke-width="7" stroke-linecap="round" fill="none" opacity=".9"/>
-    <circle cx="0" cy="-73" r="7.5" fill="${['#d9a074', '#8d5a3b', '#f0c9a0', '#6b4128'][i]}"/>
-    <path d="M-7.5 -75 Q-7 -82 0 -81.5 Q7 -82 7.5 -74 Q4 -78 -1 -77.5 Q-5 -77.5 -7.5 -75 Z" fill="#20140c"/></g>`;
-  return `<defs><linearGradient id="barr-s" x1="0" x2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
-    <g id="barreira">${[163, 188, 213, 238].map(um).join('')}</g>`;
+// Barreira de quatro jogadores do adversário, com a camisa dele; lado 1 cobre a metade direita do gol.
+function barreiraSVG([c1, c2], lado) {
+  const num = textoSobre(c1);
+  const um = (x, i) => `<g transform="translate(${x} 592)">
+    <ellipse cx="0" cy="2" rx="17" ry="4" fill="#000" opacity=".4"/>
+    <path d="M-8 -34 L-2 -34 L-4 0 L-11 0 Z M2 -34 L8 -34 L11 0 L4 0 Z" fill="#1b1f27"/>
+    <path d="M-9 -12 h6 v4 h-6 Z M3 -12 h6 v4 h-6 Z" fill="${c1}" opacity=".9"/>
+    <path d="M-12 -38 h24 l1 8 h-26 Z" fill="${c2}"/>
+    <path d="M-14 -74 Q0 -79 14 -74 L15 -36 Q0 -33 -15 -36 Z" fill="${c1}"/>
+    <path d="M-14 -74 Q0 -79 14 -74 L15 -36 Q0 -33 -15 -36 Z" fill="url(#barr-s)"/>
+    <path d="M-13 -70 Q-15 -56 -9 -40 M13 -70 Q15 -56 9 -40" stroke="#000" stroke-opacity=".18" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <text x="0" y="-49" text-anchor="middle" font-family="Archivo, system-ui" font-size="14" font-weight="900" fill="${num}" opacity=".9">${[8, 22, 3, 17][i]}</text>
+    <circle cx="0" cy="-84" r="8.5" fill="${['#d9a074', '#8d5a3b', '#f0c9a0', '#6b4128'][i]}"/>
+    <path d="M-8.5 -86 Q-8 -94 0 -93.5 Q8 -94 8.5 -85 Q4 -90 -1 -89.5 Q-5 -89.5 -8.5 -86 Z" fill="#20140c"/></g>`;
+  const xs = lado > 0 ? [212, 238, 264, 290] : [110, 136, 162, 188];
+  return `<g id="barreira">${xs.map(um).join('')}</g>`;
 }
 function bolaSVG() {
   return `<circle r="20" fill="url(#bola-g)"/><path d="M0 -8 L7.6 -2.5 L4.7 6.5 L-4.7 6.5 L-7.6 -2.5 Z" fill="#20242c"/>
@@ -646,66 +650,89 @@ function bolaSVG() {
     <path d="M-15 -12 L-9 -17 M14 -13 L9 -17 M17 6 L19 0 M-17 6 L-19 0 M-4 19 L4 19" stroke="#20242c" stroke-width="3.5" stroke-linecap="round"/>
     <circle r="20" fill="url(#bola-luz)"/>`;
 }
-function cenaPenalti(m, coresA, coresB, corGk) {
-  const listrasGrama = [168, 181, 196, 214, 236, 262, 293, 330, 373, 422, 478, 540];
-  const grama = listrasGrama.slice(0, -1).map((y, i) => `<rect x="0" y="${y}" width="400" height="${listrasGrama[i + 1] - y}" fill="${i % 2 ? '#1d6b3c' : '#22783f'}"/>`).join('');
-  const flashes = Array.from({ length: 14 }, (_, i) => `<circle class="flash" cx="${(i * 53 + 17) % 400}" cy="${30 + ((i * 37) % 100)}" r="1.6" style="animation-delay:${(i * 0.37) % 3}s"/>`).join('');
-  const led = 'RUMO AO ESTRELATO · '.repeat(6);
-  return `<svg class="cena" viewBox="0 0 400 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
-    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070c"/><stop offset="1" stop-color="#0d1522"/></linearGradient>
-    <pattern id="torcida" width="9" height="8" patternUnits="userSpaceOnUse"><rect width="9" height="8" fill="#0a0d14"/><circle cx="2" cy="3" r="1.7" fill="${coresA[0]}"/><circle cx="6.5" cy="2.5" r="1.6" fill="${coresA[1]}" opacity=".8"/><circle cx="4.5" cy="6.5" r="1.7" fill="${coresB[0]}" opacity=".85"/><circle cx="8.5" cy="6.5" r="1.4" fill="#cfd6dc" opacity=".35"/></pattern>
-    <linearGradient id="sombraArq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070c" stop-opacity=".9"/><stop offset=".6" stop-color="#05070c" stop-opacity=".35"/><stop offset="1" stop-color="#05070c" stop-opacity=".55"/></linearGradient>
-    <radialGradient id="refletor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#cfe3ff" stop-opacity=".45"/><stop offset="1" stop-color="#cfe3ff" stop-opacity="0"/></radialGradient>
-    <linearGradient id="facho" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dbe9ff" stop-opacity=".22"/><stop offset="1" stop-color="#dbe9ff" stop-opacity="0"/></linearGradient>
+// Cantos do gol onde dá para mirar (coordenadas da cena).
+const ALVOS_PENALTI = [{ x: 106, y: 410, lado: -1, alto: true }, { x: 294, y: 410, lado: 1, alto: true }, { x: 106, y: 482, lado: -1, alto: false }, { x: 294, y: 482, lado: 1, alto: false }];
+const ALVOS_FALTA = [{ x: 108, y: 408, lado: -1, alto: true }, { x: 292, y: 408, lado: 1, alto: true }];
+// Posição da bola na cena: na falta ela fica atrás da barreira, um pouco mais longe.
+let BOLA0 = { x: 200, y: 624 };
+// O gol fica entre x 66 e 334, travessão em y 374 e linha do gol em y 513.
+function cenaMomento(m, coresA, coresB, corGk, ladoBarreira, alvos) {
+  const faixas = [348, 360, 374, 391, 412, 437, 467, 503, 545, 594, 652, 720, 800, 900, 1500];
+  const grama = faixas.slice(0, -1).map((y, i) => `<rect x="-700" y="${y}" width="1800" height="${faixas[i + 1] - y}" fill="${i % 2 ? '#1c6a3b' : '#237a41'}"/>`).join('');
+  const flashes = Array.from({ length: 22 }, (_, i) => `<circle class="flash" cx="${-180 + ((i * 71 + 17) % 760)}" cy="${120 + ((i * 37) % 190)}" r="1.7" style="animation-delay:${(i * 0.37) % 3}s"/>`).join('');
+  const led = 'RUMO AO ESTRELATO · '.repeat(14);
+  const alvosSVG = alvos.map((a, i) => `<g class="alvo" data-a="${i}" transform="translate(${a.x} ${a.y})"><g class="alvo-in">
+      <circle r="27" fill="#c6ff3d" opacity=".12"/><circle r="22" fill="none" stroke="#d7ff5c" stroke-width="2.5"/><circle r="15" fill="none" stroke="#ffe14d" stroke-width="1.5" opacity=".7"/>
+      <path d="M-7 0 H7 M0 -7 V7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g></g>`).join('');
+  const gkX = m.tipo === 'falta' ? 200 - ladoBarreira * 62 : 200;
+  return `<svg class="cena" viewBox="0 280 400 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03060f"/><stop offset=".6" stop-color="#0a1633"/><stop offset="1" stop-color="#10204a"/></linearGradient>
+    <pattern id="torcida" width="9" height="8" patternUnits="userSpaceOnUse"><rect width="9" height="8" fill="#0a0f1e"/><circle cx="2" cy="3" r="1.7" fill="${coresA[0]}"/><circle cx="6.5" cy="2.5" r="1.6" fill="${coresA[1]}" opacity=".8"/><circle cx="4.5" cy="6.5" r="1.7" fill="${coresB[0]}" opacity=".85"/><circle cx="8.5" cy="6.5" r="1.4" fill="#cfd6dc" opacity=".35"/></pattern>
+    <linearGradient id="sombraArq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03060f" stop-opacity=".85"/><stop offset=".6" stop-color="#03060f" stop-opacity=".3"/><stop offset="1" stop-color="#03060f" stop-opacity=".5"/></linearGradient>
+    <radialGradient id="refletor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".22" stop-color="#d6e6ff" stop-opacity=".5"/><stop offset="1" stop-color="#cfe3ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="facho" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dbe9ff" stop-opacity=".2"/><stop offset="1" stop-color="#dbe9ff" stop-opacity="0"/></linearGradient>
     <linearGradient id="ledG" x1="0" x2="1"><stop offset="0" stop-color="${coresA[0]}"/><stop offset=".5" stop-color="#0b0c10"/><stop offset="1" stop-color="${coresA[0]}"/></linearGradient>
-    <pattern id="redeP" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V7 M0 0 H7" stroke="#e8eef5" stroke-width=".7" opacity=".55"/></pattern>
+    <pattern id="redeP" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0 V8 M0 0 H8" stroke="#eef3f8" stroke-width=".8" opacity=".6"/></pattern>
     <linearGradient id="trave" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e4e9ef"/><stop offset="1" stop-color="#9aa4b1"/></linearGradient>
-    <radialGradient id="vinheta" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
+    <radialGradient id="vinheta" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+    <radialGradient id="luzCampo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7dff9a" stop-opacity=".16"/><stop offset="1" stop-color="#7dff9a" stop-opacity="0"/></radialGradient>
     <linearGradient id="gk-kit" x1="0" x2="1"><stop offset="0" stop-color="${corGk}"/><stop offset=".7" stop-color="${corGk}"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
     <radialGradient id="luz-luva" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
+    <linearGradient id="barr-s" x1="0" x2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
     <filter id="desfoque" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="0.9"/></filter>
     <radialGradient id="bola-g" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e9edf2"/><stop offset="1" stop-color="#9ca6b3"/></radialGradient>
     <radialGradient id="bola-luz" cx=".35" cy=".3" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
   </defs>
-  <rect width="400" height="720" fill="url(#ceu)"/>
-  <g transform="translate(0 180)">
-  <rect x="-10" y="-180" width="420" height="34" fill="#030406"/>
-  <path d="M-10 -146 H410" stroke="#2a3040" stroke-width="2"/>
-  <path d="M-10 -140 Q200 -160 410 -140 L410 30 Q200 8 -10 30 Z" fill="url(#torcida)"${LEVE ? '' : ' filter="url(#desfoque)"'} opacity=".75"/>
-  <path d="M-10 -140 Q200 -160 410 -140 L410 30 Q200 8 -10 30 Z" fill="url(#sombraArq)"/>
-  <path d="M-10 30 Q200 8 410 30" stroke="#000" stroke-opacity=".6" stroke-width="5" fill="none"/>
-  <path d="M-10 40 Q200 10 410 40 L410 150 L-10 150 Z" fill="url(#torcida)"${LEVE ? '' : ' filter="url(#desfoque)"'}/>
-  <path d="M-10 40 Q200 10 410 40 L410 150 L-10 150 Z" fill="url(#sombraArq)"/>
-  <path d="M-10 92 Q200 74 410 92" stroke="#000" stroke-opacity=".5" stroke-width="3" fill="none"/>
+  <rect x="-700" y="-1200" width="1800" height="1560" fill="url(#ceu)"/>
+  <rect x="-700" y="96" width="1800" height="26" fill="#02040a"/>
+  <path d="M-700 122 H1100" stroke="#24304a" stroke-width="2"/>
+  <path d="M-700 128 Q200 108 1100 128 L1100 236 Q200 214 -700 236 Z" fill="url(#torcida)"${LEVE ? '' : ' filter="url(#desfoque)"'} opacity=".8"/>
+  <path d="M-700 128 Q200 108 1100 128 L1100 236 Q200 214 -700 236 Z" fill="url(#sombraArq)"/>
+  <path d="M-700 236 Q200 214 1100 236" stroke="#000" stroke-opacity=".6" stroke-width="5" fill="none"/>
+  <path d="M-700 244 Q200 218 1100 244 L1100 330 L-700 330 Z" fill="url(#torcida)"${LEVE ? '' : ' filter="url(#desfoque)"'}/>
+  <path d="M-700 244 Q200 218 1100 244 L1100 330 L-700 330 Z" fill="url(#sombraArq)"/>
   <g class="flashes">${flashes}</g>
-  <polygon points="30,-10 90,-10 220,170 120,170" fill="url(#facho)"/><polygon points="310,-10 370,-10 280,170 180,170" fill="url(#facho)"/>
-  <circle cx="60" cy="0" r="46" fill="url(#refletor)"/><circle cx="340" cy="0" r="46" fill="url(#refletor)"/>
-  <rect x="0" y="150" width="400" height="18" fill="url(#ledG)"/>
-  <text x="${-((Date.now() / 40) % 160)}" y="163" font-family="Archivo, system-ui" font-size="10" font-weight="800" fill="#fff" opacity=".85" letter-spacing="1.5" class="led">${led}</text>
+  <polygon points="-40,150 20,150 230,350 120,350" fill="url(#facho)"/><polygon points="380,150 440,150 280,350 170,350" fill="url(#facho)"/>
+  <circle cx="-10" cy="160" r="54" fill="url(#refletor)"/><circle cx="410" cy="160" r="54" fill="url(#refletor)"/>
+  <rect x="-700" y="330" width="1800" height="18" fill="url(#ledG)"/>
+  <text x="0" y="343" font-family="Archivo, system-ui" font-size="10" font-weight="800" fill="#fff" opacity=".85" letter-spacing="1.5" class="led">${led}</text>
   ${grama}
-  <path d="M0 330 H400" stroke="#fff" stroke-opacity=".75" stroke-width="2.5"/>
-  <path d="M-30 372 H430" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
-  <path d="M-80 500 H480" stroke="#fff" stroke-opacity=".55" stroke-width="4"/>
-  <ellipse cx="200" cy="474" rx="7" ry="3" fill="#fff" opacity=".7"/>
+  <ellipse cx="200" cy="560" rx="330" ry="150" fill="url(#luzCampo)"/>
+  <path d="M-700 513 H1100" stroke="#fff" stroke-opacity=".75" stroke-width="2.5"/>
+  <path d="M18 513 L-6 556 H406 L382 513" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none"/>
+  <path d="M-170 513 L-300 690 H700 L570 513" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none"/>
+  ${m.tipo === 'falta' ? '' : `<ellipse cx="200" cy="${BOLA0.y + 4}" rx="7" ry="3" fill="#fff" opacity=".7"/>`}
   <g id="rede">
-    <polygon points="70,196 330,196 306,184 94,184" fill="url(#redeP)"/>
-    <polygon points="94,184 306,184 306,316 94,316" fill="url(#redeP)"/>
-    <polygon points="70,196 94,184 94,316 70,330" fill="url(#redeP)"/><polygon points="330,196 306,184 306,316 330,330" fill="url(#redeP)"/>
-    <path d="M94 184 H306 V316 H94 Z" fill="none" stroke="#dfe6ee" stroke-opacity=".5" stroke-width="1.5"/>
-    <path d="M70 330 L94 316 M330 330 L306 316" stroke="#dfe6ee" stroke-opacity=".5" stroke-width="1.5"/>
+    <polygon points="70,376 330,376 306,364 94,364" fill="url(#redeP)"/>
+    <polygon points="94,364 306,364 306,496 94,496" fill="url(#redeP)"/>
+    <polygon points="70,376 94,364 94,496 70,510" fill="url(#redeP)"/><polygon points="330,376 306,364 306,496 330,510" fill="url(#redeP)"/>
+    <path d="M94 364 H306 V496 H94 Z" fill="none" stroke="#dfe6ee" stroke-opacity=".5" stroke-width="1.5"/>
+    <path d="M70 510 L94 496 M330 510 L306 496" stroke="#dfe6ee" stroke-opacity=".5" stroke-width="1.5"/>
   </g>
-  <g id="gk" transform="translate(200 330)"><ellipse id="gk-sombra" cx="0" cy="2" rx="34" ry="5" fill="#000" opacity=".35"/><g id="gk-corpo"><g class="respira">${goleiroSVG(corGk)}</g></g></g>
-  <path d="M66 333 V194 H334 V333" fill="none" stroke="url(#trave)" stroke-width="8" stroke-linejoin="round"/>
-  <path d="M66 333 V194 H334 V333" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2" transform="translate(2 2)"/>
-  ${m.tipo === 'falta' ? barreiraSVG(coresB) : ''}
-  <g id="mira-g" transform="translate(200 238)"><circle r="19" fill="none" stroke="#ffc940" stroke-opacity=".22" stroke-width="8"/><circle id="mira" r="13" fill="none" stroke="#ffc940" stroke-width="3"/><circle id="mira-p" r="3.5" fill="#ffc940"/></g>
-  <circle id="onda" cx="200" cy="238" r="2" fill="none" stroke="#fff" stroke-width="2" opacity="0"/>
-  <ellipse id="sombra-bola" cx="200" cy="490" rx="22" ry="6" fill="#000" opacity=".4"/>
-  <g id="bola" transform="translate(200 470)">${bolaSVG()}</g>
-  </g>
-  <rect width="400" height="720" fill="url(#vinheta)" pointer-events="none"/>
+  <g id="gk" transform="translate(${gkX} 510)"><ellipse id="gk-sombra" cx="0" cy="2" rx="34" ry="5" fill="#000" opacity=".35"/><g id="gk-corpo"><g class="respira">${goleiroSVG(corGk)}</g></g></g>
+  <path d="M66 513 V374 H334 V513" fill="none" stroke="url(#trave)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M66 513 V374 H334 V513" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2" transform="translate(2 2)"/>
+  <g class="alvos">${alvosSVG}</g>
+  ${m.tipo === 'falta' ? barreiraSVG(coresB, ladoBarreira) : ''}
+  <path id="traj" d="" fill="none" stroke="#ffe14d" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="9 8" opacity="0"/>
+  <circle id="onda" cx="200" cy="420" r="2" fill="none" stroke="#fff" stroke-width="2" opacity="0"/>
+  <ellipse id="anel" cx="${BOLA0.x}" cy="${BOLA0.y + 18}" rx="40" ry="11" fill="none" stroke="#c6ff3d" stroke-width="3" opacity=".9"/>
+  <ellipse id="sombra-bola" cx="${BOLA0.x}" cy="${BOLA0.y + 18}" rx="22" ry="6" fill="#000" opacity=".4"/>
+  <g id="bola" transform="translate(${BOLA0.x} ${BOLA0.y})">${bolaSVG()}</g>
+  <rect x="-700" y="-1200" width="1800" height="2700" fill="url(#vinheta)" pointer-events="none"/>
   </svg>`;
 }
+const LOURO = '<svg class="louro" viewBox="0 0 24 44" aria-hidden="true"><path d="M17 42 C7 34 5 20 12 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="9.5" cy="34" rx="2.4" ry="5" transform="rotate(-50 9.5 34)"/><ellipse cx="7" cy="26" rx="2.3" ry="5" transform="rotate(-25 7 26)"/><ellipse cx="7.5" cy="18" rx="2.2" ry="4.6" transform="rotate(-5 7.5 18)"/><ellipse cx="10" cy="10.5" rx="2" ry="4.2" transform="rotate(15 10 10.5)"/><ellipse cx="14" cy="31" rx="2.1" ry="4.4" transform="rotate(35 14 31)"/><ellipse cx="13" cy="22.5" rx="2" ry="4.2" transform="rotate(40 13 22.5)"/><ellipse cx="13.5" cy="14.5" rx="1.9" ry="4" transform="rotate(45 13.5 14.5)"/></g></svg>';
+const ICM = {
+  taca: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z M7 5H4a3 3 0 0 0 3 5 M17 5h3a3 3 0 0 1-3 5 M12 13v4 M8 21h8 M9 17h6v4H9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  relogio: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l2.5 2 M10 2h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  mao: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11 M12 10V8.5a1.5 1.5 0 0 1 3 0V11 M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L3.6 15.4a1.6 1.6 0 0 1 2.4-2.1L9 16V11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 6.5a5 5 0 0 1 7-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".6"/></svg>',
+  raio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z" fill="currentColor"/></svg>',
+  alvo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 12l7-7 M16 4h3v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  pino: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#0b0c10"/></svg>',
+  curva: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17a8 8 0 0 1 13-9 M18 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 15a8 8 0 0 1-9 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".55"/></svg>',
+  bola: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z" fill="currentColor"/><path d="M12 7.5V3 M16 10.4l4.3-1.4 M14.5 15l2.7 3.6 M9.5 15l-2.7 3.6 M8 10.4 3.7 9" stroke="currentColor" stroke-width="1.6"/></svg>',
+};
 function animar(dur, passo) {
   return new Promise((ok) => {
     const ini = performance.now();
@@ -714,123 +741,262 @@ function animar(dur, passo) {
   });
 }
 const suave = (t) => 1 - Math.pow(1 - t, 3);
+const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
+// Sorteio fixo por lance: o mesmo lance mostra sempre o mesmo placar, relógio e barreira.
+function sorteioLance(m) {
+  let h = [...`${m.comp}|${m.adversario}|${st.ano}|${m.tipo}`].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 2166136261);
+  return () => ((h = (Math.imul(h, 1103515245) + 12345) >>> 0) / 4294967296);
+}
+function escudoLance(id, sel) {
+  return sel ? `<span class="pl-band">${band(id, 34)}</span>` : escudo(id, 36);
+}
 function jogarMomento(m, aoDecidir) {
   return new Promise((resolve) => {
-    const defesa = m.tipo === 'defesa';
-    const meuClube = st.clube;
-    const coresA = coresDe(meuClube);
-    const coresB = m.k === 'sel' ? ['#ffffff', '#9aa4b1'] : coresDe(m.advId);
-    const corGk = defesa ? neonDe(meuClube) : neonDe(m.adversario);
+    const defesa = m.tipo === 'defesa', falta = m.tipo === 'falta';
+    BOLA0 = { x: 200, y: falta ? 648 : 624 };
+    const sel = !!m.sel || m.k === 'sel';
+    const meuId = m.meuId || st.clube;
+    const meuNome = m.meuNome || (sel ? M.nomePais(meuId) : M.CLUBES[meuId]?.nome || '');
+    const fase = m.fase || 'Final';
+    const desfecho = m.desfecho || ['Campeão!', 'Vice'];
+    const coresA = coresDe(st.clube);
+    const coresB = sel ? ['#ffffff', '#9aa4b1'] : coresDe(m.advId);
+    const corGk = defesa ? neonDe(meuId) : neonDe(m.adversario);
+    const rs = sorteioLance(m);
+    const ladoBarreira = rs() < 0.5 ? 1 : -1;
+    const distancia = 18 + Math.floor(rs() * 20) / 2;
+    // Pênalti de final pode vir na disputa; o seu chute (ou a sua defesa) é o que falta.
+    const disputa = !falta && fase === 'Final' && (defesa || rs() < 0.5);
+    const gols = disputa ? 1 : [0, 1, 1, 2][Math.floor(rs() * 4)];
+    const seg = 88 * 60 + Math.floor(rs() * 330);
+    const relogio = `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`;
+    const pens = defesa ? { adv: [1, 0, 1, 1, null], meu: [1, 1, 0, 1, 1] } : { adv: [1, 1, 0, 1, 1], meu: [1, 1, 1, 1, null] };
+    const alvos = defesa ? [] : falta ? ALVOS_FALTA : ALVOS_PENALTI;
+    const titulo = defesa ? 'Defesa <em>decisiva</em>' : falta ? 'Falta <em>decisiva</em>' : 'Pênalti <em>decisivo</em>';
+    const aposta = m.aposta || (defesa ? 'O título depende da sua defesa.' : 'O título depende do seu chute.');
+    const pontos = (lista) => lista.map((v) => `<i class="${v === 1 ? 'ok' : v === 0 ? 'nao' : 'vez'}">${v === 1 ? '✓' : v === 0 ? '✕' : ''}</i>`).join('');
+    const placar = `<div class="placar ${disputa ? 'com-pens' : ''}">
+        <div class="pl-time adv">${escudoLance(m.advId, sel)}<span>${esc(m.adversario)}</span></div>
+        <div class="pl-centro"><b class="num">${gols} – ${gols}</b></div>
+        <div class="pl-time meu"><span>${esc(meuNome)}</span>${escudoLance(meuId, sel)}</div>
+        <div class="pl-info">${disputa ? 'Disputa de pênaltis' : `${ICM.relogio}<span class="num">${relogio}</span>`}</div>
+        ${disputa ? `<div class="pl-pens"><span>${pontos(pens.adv)}</span><span>${pontos(pens.meu)}</span></div>` : ''}
+      </div>`;
     const el = document.createElement('div');
-    el.className = 'momento';
+    el.className = `momento m-${m.tipo}`;
     document.getElementById('aviso').classList.remove('on');
-    el.innerHTML = `<div class="cena-wrap">${cenaPenalti(m, coresA, coresB, corGk)}
-        <div class="momento-topo"><div class="comp-m">Final · ${esc(m.comp)}</div><h2>${defesa ? 'Defenda o pênalti' : m.tipo === 'falta' ? 'Falta decisiva' : 'Pênalti decisivo'}</h2><div class="vs">Contra ${esc(m.adversario)}. O título depende de você.</div></div>
-        <div class="res" id="res"></div><div class="flash-tela" id="flash"></div></div>
+    el.innerHTML = `${cenaMomento(m, coresA, coresB, corGk, ladoBarreira, alvos)}
+      <div class="momento-topo">
+        <div class="m-comp">${ICM.taca}<span><i></i><b>${esc(m.comp)}</b><i></i></span></div>
+        <div class="m-fase">${esc(fase)}</div>
+        <h2>${LOURO}<span>${titulo}</span>${LOURO}</h2>
+        <div class="vs">Contra ${esc(m.adversario)}. ${esc(aposta)}</div>
+        ${placar}
+      </div>
+      <div class="res" id="res"></div><div class="res-sub" id="res-sub"></div><div class="flash-tela" id="flash"></div>
       <div class="momento-base">
-        <div class="dica" id="dica">${defesa ? 'Prepare-se…' : m.tipo === 'falta' ? 'Mire alto para passar a barreira e longe do goleiro' : 'Toque na hora certa para chutar no canto'}</div>
-        ${defesa ? '<div class="cronometro"><i id="crono" style="transform:scaleX(1)"></i></div><div class="lados" id="lados" style="visibility:hidden"><button data-l="0">Esquerda</button><button data-l="1">Meio</button><button data-l="2">Direita</button></div>' : '<button class="btn btn-ouro toque" id="chutar">Chutar</button>'}
+  ${falta ? `<div class="m-chips"><div class="m-chip dist">${ICM.pino}<span><small>Distância do gol</small><b class="num">${String(distancia.toFixed(1)).replace('.', ',')} m</b></span></div>
+        <div class="m-chip curva"><small>${ICM.curva}Efeito (curva)</small><div class="ctl"><button data-c="-1" aria-label="Curva para a esquerda">‹</button><span class="bol" id="curva-bol">${ICM.bola}<i></i></span><button data-c="1" aria-label="Curva para a direita">›</button></div><b id="curva-rot">Sem efeito</b></div></div>` : ''}
+        <div class="balao" id="dica">${defesa ? `${ICM.mao}<span>Prepare-se…</span>` : falta ? `${ICM.mao}<span>Toque num <em>canto</em> e deslize na tela para <em>curvar o chute</em>.</span>` : `${ICM.mao}<span>Toque em um <em>canto</em> para mirar, ajuste a <em>força</em> e chute!</span>`}</div>
+        ${defesa ? '<div class="cronometro"><i id="crono" style="transform:scaleX(1)"></i></div><div class="lados" id="lados" style="visibility:hidden"><button data-l="0">Esquerda</button><button data-l="1">Meio</button><button data-l="2">Direita</button></div>'
+          : `<div class="forca"><span class="raio">${ICM.raio}</span><div class="fb"><small>Força do chute</small><div class="barra"><i class="zona" id="zona"></i><i class="marca" id="marca"></i></div></div></div>
+        <div class="m-lema">${ICM.alvo}<span>${falta ? 'Mais efeito, maior chance de gol!' : 'Mais precisão, maior chance de gol!'}</span></div>
+        <button class="btn btn-ouro toque chutar" id="chutar">${ICM.bola}<span>${falta ? 'Bater falta' : 'Chutar'}</span></button>`}
       </div>`;
     document.body.appendChild(el);
     vibrar([40, 60, 40]);
     const q = (s) => el.querySelector(s);
-    const gk = q('#gk-corpo'), bola = q('#bola'), sombra = q('#sombra-bola'), dica = q('#dica'), wrap = q('.cena-wrap');
+    const svg = q('.cena');
+    const gk = q('#gk-corpo'), gkG = q('#gk'), bola = q('#bola'), sombra = q('#sombra-bola'), anel = q('#anel'), dica = q('#dica'), traj = q('#traj');
+    const gkX0 = Number(gkG.getAttribute('transform').match(/translate\(([-\d.]+)/)[1]);
+    const dizer = (html) => { dica.innerHTML = html ? `${ICM.mao}<span>${html}</span>` : ''; dica.classList.toggle('vazio', !html); };
+    // Enquadra a cena: o gol logo abaixo do placar e a bola logo acima dos controles.
+    const enquadrar = () => {
+      const caixa = el.getBoundingClientRect(); const W = caixa.width, H = caixa.height;
+      const yTopo = q('.placar').getBoundingClientRect().bottom - caixa.top + 2;
+      const chips = q('.m-chips');
+      const rc = chips && chips.getBoundingClientRect();
+      const yBola = rc && rc.height ? rc.top + rc.height / 2 - caixa.top : q('.momento-base').getBoundingClientRect().top - caixa.top - 32;
+      // A faixa de LED (y 330) encosta embaixo do placar; a bola fica logo acima dos controles.
+      const s = Math.min(Math.max(0.3, (yBola - yTopo) / (BOLA0.y - 330)), W / 300, 2.2);
+      const vbW = W / s, vbH = H / s;
+      svg.setAttribute('viewBox', `${(200 - vbW / 2).toFixed(1)} ${(330 - yTopo / s).toFixed(1)} ${vbW.toFixed(1)} ${vbH.toFixed(1)}`);
+    };
+    enquadrar();
+    const ro = new ResizeObserver(enquadrar); ro.observe(el);
     const led = q('.led'); let ledVivo = true;
-    const rolar = () => { if (!ledVivo) return; led.setAttribute('x', -((performance.now() / 40) % 160)); requestAnimationFrame(rolar); };
+    const rolar = () => { if (!ledVivo) return; led.setAttribute('x', -700 - ((performance.now() / 40) % 160)); requestAnimationFrame(rolar); };
     requestAnimationFrame(rolar);
     const fim = (ok, texto) => {
-      vibrar(ok ? [60, 50, 120] : 200); dica.textContent = '';
+      vibrar(ok ? [60, 50, 120] : 200); dizer('');
       const res = q('#res'); res.textContent = texto; res.className = `res on ${ok ? 'ok' : 'nao'}`;
-      q('#chutar')?.remove(); q('.lados')?.remove(); q('.cronometro')?.remove();
+      const sub = q('#res-sub'); sub.textContent = ok ? desfecho[0] : desfecho[1]; sub.className = `res-sub on ${ok ? 'ok' : 'nao'}`;
+      const an = document.getElementById('anuncio'); if (an) an.textContent = `${texto} ${sub.textContent}`;
+      q('#chutar')?.remove(); q('.lados')?.remove(); q('.cronometro')?.remove(); q('.forca')?.remove(); q('.m-lema')?.remove(); q('.m-chips')?.remove();
       if (aoDecidir) aoDecidir(ok);
       const b = document.createElement('button'); b.className = 'btn btn-primario toque'; b.textContent = 'Continuar'; b.disabled = true;
       q('.momento-base').appendChild(b);
-      setTimeout(() => { b.disabled = false; }, 600);
-      b.onclick = () => { ledVivo = false; el.remove(); resolve(ok); };
+      setTimeout(() => { b.disabled = false; b.focus({ preventScroll: true }); }, 600);
+      b.onclick = () => { ledVivo = false; ro.disconnect(); el.remove(); resolve(ok); };
     };
-    // Goleiro mergulha para o lado (x na escala do gol, 0 a 1).
-    const mergulho = (k, alto = true) => {
-      const dx = (k - 0.5) * 230; const ang = k < 0.45 ? -80 : k > 0.55 ? 80 : 0; const dy = alto ? -30 : -8;
+    // Goleiro mergulha até o ponto (x, y) da cena.
+    const mergulho = (tx, ty, rapido = 1) => {
+      const dx = limitar((tx - gkX0) * 0.72, -110, 110); const ang = dx < -30 ? -78 : dx > 30 ? 78 : 0; const dy = ty < 440 ? -34 : -8;
       if (ang) { q('.bracos-pe').style.display = 'none'; q('.bracos-voo').style.display = ''; }
       const sombraGk = q('#gk-sombra');
-      return animar(360, (t) => {
+      return animar(360 / rapido, (t) => {
         const e = suave(t);
         gk.setAttribute('transform', `translate(${dx * e} ${dy * Math.sin(Math.PI * Math.min(1, e * 1.2))}) rotate(${ang * e} 0 -58)`);
         sombraGk.setAttribute('cx', dx * e); sombraGk.setAttribute('rx', 34 + 26 * e * (ang ? 1 : 0));
       });
     };
-    // Bola do pé até o alvo, em curva, encolhendo com a distância.
-    const chute = (tx, ty, dur = 420) => animar(dur, (t) => {
-      const e = suave(t); const curva = Math.sin(Math.PI * t) * 34;
-      const x = 200 + (tx - 200) * e, y = 470 + (ty - 470) * e - curva, s = 1 - 0.55 * e;
-      bola.setAttribute('transform', `translate(${x} ${y}) scale(${s}) rotate(${e * 540})`);
-      sombra.setAttribute('cx', x); sombra.setAttribute('cy', 490 + (332 - 490) * e); sombra.setAttribute('rx', 22 - 12 * e); sombra.setAttribute('opacity', 0.4 - 0.15 * e);
-    });
+    // Curva da bola: do pé até o alvo, com o efeito puxando o meio do caminho para o lado.
+    const caminho = (tx, ty, curva = 0) => ({ cx: (BOLA0.x + tx) / 2 - curva * 62, cy: Math.min(BOLA0.y, ty) + (BOLA0.y - ty) * 0.35 - (falta ? 70 : 20) });
+    const ponto = (c, tx, ty, u) => ({ x: (1 - u) * (1 - u) * BOLA0.x + 2 * (1 - u) * u * c.cx + u * u * tx, y: (1 - u) * (1 - u) * BOLA0.y + 2 * (1 - u) * u * c.cy + u * u * ty });
+    const chute = (tx, ty, curva = 0, dur = 460, ate = 1) => {
+      const c = caminho(tx, ty, curva);
+      anel.setAttribute('opacity', 0); traj.setAttribute('opacity', 0);
+      return animar(dur * ate, (t) => {
+        const u = suave(t) * ate; const p = ponto(c, tx, ty, u); const s = 1 - 0.55 * u;
+        bola.setAttribute('transform', `translate(${p.x} ${p.y}) scale(${s}) rotate(${u * 600})`);
+        sombra.setAttribute('cx', BOLA0.x + (tx - BOLA0.x) * u); sombra.setAttribute('cy', BOLA0.y + 18 + (510 - BOLA0.y - 18) * u); sombra.setAttribute('rx', 22 - 12 * u); sombra.setAttribute('opacity', 0.4 - 0.2 * u);
+      });
+    };
     const golFeito = (tx, ty) => {
-      wrap.classList.add('tremer'); q('#flash').classList.add('on');
+      el.classList.add('tremer'); q('#flash').classList.add('on');
       const onda = q('#onda'); onda.setAttribute('cx', tx); onda.setAttribute('cy', ty);
-      animar(500, (t) => { onda.setAttribute('r', 4 + 40 * t); onda.setAttribute('opacity', 0.8 * (1 - t)); });
+      animar(500, (t) => { onda.setAttribute('r', 4 + 44 * t); onda.setAttribute('opacity', 0.8 * (1 - t)); });
       const rede = q('#rede');
       animar(450, (t) => { const s = 1 + Math.sin(Math.PI * t) * 0.05; rede.setAttribute('transform', `translate(${tx} ${ty}) scale(${s}) translate(${-tx} ${-ty})`); });
     };
-    const rebote = (tx, ty, lado) => animar(500, (t) => {
-      const x = tx + lado * 120 * t, y = ty + 120 * t * t - 40 * t;
+    const rebote = (x0, y0, lado, alto = false) => animar(520, (t) => {
+      const x = x0 + lado * 130 * t, y = y0 + (alto ? -90 * t : 140 * t * t - 40 * t);
       bola.setAttribute('transform', `translate(${x} ${y}) scale(.45) rotate(${t * 720})`);
+      if (alto) bola.setAttribute('opacity', 1 - t);
     });
-    if (!defesa) {
-      const miraG = q('#mira-g');
-      const periodo = (1.45 + Math.max(0, m.ovr - 60) * 0.025) * (m.facil ? 1.4 : 1);
-      const falta = m.tipo === 'falta';
-      const t0 = performance.now(); let x = 0.5; let y = 238; let vivo = true;
-      const anima = (agora) => {
-        if (!vivo) return;
-        const seg = (agora - t0) / 1000;
-        x = 0.5 + 0.47 * Math.sin((2 * Math.PI * seg) / periodo);
-        if (falta) y = 252 + 46 * Math.sin((2 * Math.PI * seg) / (periodo * 1.7) + 1);
-        miraG.setAttribute('transform', `translate(${70 + x * 260} ${y})`);
-        requestAnimationFrame(anima);
-      };
-      requestAnimationFrame(anima);
-      const chutar = async () => {
-        if (!vivo || performance.now() - t0 < 400) return; vivo = false;
-        miraG.style.opacity = 0; q('#chutar').disabled = true; dica.textContent = '';
-        const k = 0.12 + Math.random() * 0.76;
-        const tx = 70 + x * 260, ty = y;
-        const naBarreira = falta && ty > 262 && tx > 148 && tx < 252;
-        if (naBarreira) { await chute(tx, 372, 300); await rebote(tx, 372, tx < 200 ? -1 : 1); fim(false, 'Na barreira!'); return; }
-        const naTrave = x < 0.05 || x > 0.95; const defendeu = !naTrave && Math.abs(x - k) < (falta && ty < 232 ? 0.12 : 0.17);
-        mergulho(k);
-        await chute(defendeu ? 70 + k * 260 : naTrave ? (x < 0.5 ? 68 : 332) : tx, ty);
-        if (naTrave) { await rebote(x < 0.5 ? 68 : 332, ty, x < 0.5 ? -1 : 1); fim(false, 'Na trave!'); }
-        else if (defendeu) { await rebote(70 + k * 260, ty, x < k ? -1 : 1); fim(false, 'Defendeu!'); }
-        else { golFeito(tx, ty); fim(true, 'Gooool!'); }
-      };
-      q('#chutar').onclick = chutar;
-      el.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) chutar(); });
-    } else {
-      q('#mira-g').style.display = 'none';
+    if (defesa) {
+      q('.alvos').style.display = 'none';
       const lado = Math.floor(Math.random() * 3);
       const acerto = Math.min(0.85, 0.45 + Math.max(0, m.ovr - 70) * 0.015 + (m.facil ? 0.12 : 0));
       const mostrado = Math.random() < acerto ? lado : [0, 1, 2].filter((v) => v !== lado)[Math.floor(Math.random() * 2)];
       const janela = m.facil ? 2000 : 1400;
       let escolhido = null;
       setTimeout(() => {
-        dica.textContent = `O batedor olha para ${['a esquerda', 'o meio', 'a direita'][mostrado]}…`;
+        dizer(`O batedor olha para <em>${['a esquerda', 'o meio', 'a direita'][mostrado]}</em>…`);
         q('#lados').style.visibility = 'visible';
         const crono = q('#crono'); crono.style.transition = `transform ${janela}ms linear`; requestAnimationFrame(() => { crono.style.transform = 'scaleX(0)'; });
         const decide = async (l) => {
           if (escolhido !== null) return; escolhido = l;
-          const alvo = [0.18, 0.5, 0.82][lado];
-          mergulho([0.2, 0.5, 0.8][l], l !== 1);
-          await chute(70 + alvo * 260, l === lado ? 250 : 236, 380);
-          if (l === lado) { await rebote(70 + alvo * 260, 250, alvo < 0.5 ? -1 : 1); fim(true, 'Defendeu!'); }
-          else if (Math.random() < 0.08) { await rebote(70 + alvo * 260, 236, alvo < 0.5 ? -1 : 1); fim(true, 'Pra fora!'); }
-          else { golFeito(70 + alvo * 260, 236); fim(false, 'Gol deles…'); }
+          const ax = [106, 200, 294][lado];
+          mergulho([110, 200, 290][l], l === 1 ? 480 : 430);
+          await chute(ax, l === lado ? 440 : 420, 0, 380);
+          if (l === lado) { await rebote(ax, 440, ax < 200 ? -1 : 1); fim(true, 'Defendeu!'); }
+          else if (Math.random() < 0.08) { await rebote(ax, 420, ax < 200 ? -1 : 1, true); fim(true, 'Pra fora!'); }
+          else { golFeito(ax, 420); fim(false, 'Gol deles…'); }
         };
         el.querySelectorAll('#lados button').forEach((b) => { b.onclick = () => decide(Number(b.dataset.l)); });
         setTimeout(() => decide(1), janela);
       }, 1100);
+      return;
     }
+    // Cobrança: escolher o canto, (na falta) o efeito, e parar a força na faixa certa.
+    const zona = falta ? (() => { const c = 0.5 + (distancia - 18) / 9.5 * 0.25; const w = m.facil ? 0.15 : 0.11; return [c - w, c + w]; })() : [m.facil ? 0.5 : 0.55, m.facil ? 0.88 : 0.85];
+    q('#zona').style.cssText = `left:${zona[0] * 100}%;width:${(zona[1] - zona[0]) * 100}%`;
+    const marca = q('#marca');
+    const periodo = (1.5 + Math.max(0, m.ovr - 60) * 0.03) * (m.facil ? 1.35 : 1);
+    let alvo = null; let curva = 0; let vivo = true; let forca = 0;
+    const t0 = performance.now();
+    const pulso = (agora) => {
+      if (!vivo) return;
+      const f = (((agora - t0) / 1000) / periodo) % 1;
+      forca = f < 0.5 ? f * 2 : 2 - f * 2;
+      marca.style.left = `${forca * 100}%`;
+      requestAnimationFrame(pulso);
+    };
+    requestAnimationFrame(pulso);
+    const desenharTraj = () => {
+      if (!alvo) return;
+      const c = caminho(alvo.x, alvo.y, curva);
+      traj.setAttribute('d', `M${BOLA0.x} ${BOLA0.y - 14} Q${c.cx} ${c.cy} ${alvo.x} ${alvo.y}`);
+      traj.setAttribute('opacity', 0.95);
+    };
+    const escolherAlvo = (i) => {
+      alvo = alvos[i];
+      el.querySelectorAll('.alvo').forEach((a) => a.classList.toggle('on', Number(a.dataset.a) === i));
+      el.querySelectorAll('.alvo').forEach((a) => a.classList.toggle('off', Number(a.dataset.a) !== i));
+      desenharTraj(); vibrar(10);
+      dizer(falta ? 'Ajuste o <em>efeito</em> e pare a <em>força</em> na faixa marcada.' : 'Agora pare a <em>força</em> na faixa marcada e chute!');
+    };
+    const ROT_CURVA = { '-2': 'Forte para a esquerda', '-1': 'Leve para a esquerda', 0: 'Sem efeito', 1: 'Leve para a direita', 2: 'Forte para a direita' };
+    const mudarCurva = (d) => {
+      const nova = limitar(curva + d, -2, 2); if (nova === curva) return;
+      curva = nova; q('#curva-rot').textContent = ROT_CURVA[curva]; q('#curva-bol').style.setProperty('--giro', `${curva * 40}deg`);
+      desenharTraj(); vibrar(8);
+    };
+    if (falta) el.querySelectorAll('.ctl button').forEach((b) => { b.onclick = () => mudarCurva(Number(b.dataset.c)); });
+    // Toque perto de um canto escolhe o alvo; na falta, deslizar de lado muda o efeito.
+    const pontoCena = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+    let arrasto = null;
+    svg.addEventListener('pointerdown', (e) => { arrasto = { x: e.clientX, passos: 0 }; });
+    svg.addEventListener('pointermove', (e) => {
+      if (!arrasto || !falta || !vivo) return;
+      const passos = Math.trunc((e.clientX - arrasto.x) / 34);
+      if (passos !== arrasto.passos) { mudarCurva(passos - arrasto.passos); arrasto.passos = passos; }
+    });
+    svg.addEventListener('pointerup', (e) => {
+      const moveu = arrasto && Math.abs(e.clientX - arrasto.x) > 12; arrasto = null;
+      if (moveu || !vivo) return;
+      const p = pontoCena(e);
+      let melhor = -1, dist = 1e9;
+      alvos.forEach((a, i) => { const d = Math.hypot(a.x - p.x, a.y - p.y); if (d < dist) { dist = d; melhor = i; } });
+      if (melhor >= 0 && dist < 120) escolherAlvo(melhor);
+    });
+    const sorte = Math.random;
+    const chutar = async () => {
+      if (!vivo || performance.now() - t0 < 300) return;
+      if (!alvo) { dizer('Toque num <em>canto do gol</em> primeiro.'); el.querySelector('.alvos').classList.add('chama'); setTimeout(() => el.querySelector('.alvos')?.classList.remove('chama'), 900); vibrar(30); return; }
+      vivo = false;
+      const p = forca; q('#chutar').disabled = true; dizer('');
+      el.querySelectorAll('.alvo').forEach((a) => a.classList.add('off'));
+      const naFaixa = p >= zona[0] && p <= zona[1];
+      const bonus = limitar((m.ovr - 80) * 0.01, -0.1, 0.1);
+      let r;
+      if (!falta) {
+        const gkLado = sorte() < 0.45 ? -1 : sorte() < 0.82 ? 1 : 0;
+        if (alvo.alto && p > zona[1] + 0.06) r = 'cima';
+        else if (!alvo.alto && p > zona[1] + 0.1) r = sorte() < 0.5 ? 'trave' : 'fora';
+        else if (p < 0.3) r = gkLado === alvo.lado || gkLado === 0 || sorte() < 0.6 ? 'defendeu' : 'gol';
+        else if (gkLado === alvo.lado) r = sorte() < (alvo.alto ? 0.5 : 0.75) * (naFaixa ? 1 : 1.3) - bonus ? 'defendeu' : 'gol';
+        else r = 'gol';
+        const mergulhaX = gkLado === 0 ? 200 : gkLado < 0 ? 106 : 294;
+        mergulho(r === 'defendeu' ? alvo.x : mergulhaX, alvo.y);
+      } else {
+        const atras = alvo.lado === ladoBarreira;
+        const efeito = curva * alvo.lado;
+        if (p > zona[1] + 0.04) r = 'cima';
+        else if (atras && (efeito <= 0 || p < zona[0])) r = 'barreira';
+        else if (atras) r = efeito === 2 && p > zona[1] - 0.03 && sorte() < 0.25 ? 'fora' : sorte() < (efeito === 2 ? 0.85 : 0.7) + bonus ? 'gol' : 'defendeu';
+        else if (p < zona[0]) r = 'defendeu';
+        else r = sorte() < 0.3 + 0.12 * Math.abs(curva) + bonus ? 'gol' : 'defendeu';
+        if (r === 'gol' || r === 'defendeu') setTimeout(() => mergulho(r === 'defendeu' ? alvo.x : gkX0 + (alvo.x - gkX0) * 0.45, alvo.y, 0.8), 180);
+      }
+      const ladoFora = alvo.lado;
+      if (r === 'barreira') {
+        const xb = ladoBarreira > 0 ? 240 : 160;
+        await chute(xb, 540, 0, 420, 0.62); await rebote(xb, 548, -ladoBarreira); fim(false, 'Na barreira!');
+      } else if (r === 'cima') {
+        await chute(alvo.x, 352, curva, 460); await rebote(alvo.x, 352, ladoFora * 0.3, true); fim(false, 'Por cima!');
+      } else if (r === 'fora') {
+        const fx = ladoFora < 0 ? 44 : 356; await chute(fx, alvo.y, curva, 460); await rebote(fx, alvo.y, ladoFora * 0.5, true); fim(false, 'Pra fora!');
+      } else if (r === 'trave') {
+        const tx = ladoFora < 0 ? 66 : 334; await chute(tx, alvo.y, curva, 440); await rebote(tx, alvo.y, ladoFora); fim(false, 'Na trave!');
+      } else if (r === 'defendeu') {
+        await chute(alvo.x, alvo.y, curva, 460); await rebote(alvo.x, alvo.y, alvo.lado * 0.5); fim(false, 'Defendeu!');
+      } else {
+        await chute(alvo.x, alvo.y, curva, 460); golFeito(alvo.x, alvo.y); fim(true, 'Gooool!');
+      }
+    };
+    q('#chutar').onclick = chutar;
   });
 }
 
@@ -870,7 +1036,7 @@ function temporadaHTML(t) {
     t.sel.torneio ? linhaComp(t.sel.torneio.nome, t.sel.torneio.fase, t.sel.torneio.campeao, t.sel.torneio.tipo, true) : '',
   ].join('');
   const pil = [...t.premios.map((p) => `<span class="pilula">${imgPremio(p)}${esc(p.nome.replace(/ \d{4}$/, ''))}${p.det ? ` · ${esc(p.det)}` : ''}</span>`)].join('');
-  const dest = [...(t.momentoResultado ? [{ bom: t.momentoResultado.venceu, texto: t.momentoResultado.venceu ? 'Você decidiu a final no lance decisivo.' : 'O lance decisivo da final não entrou.' }] : []),
+  const dest = [...(t.momentoResultado ? [{ bom: t.momentoResultado.venceu, texto: (() => { const r = t.momentoResultado; const jogo = !r.fase || r.fase === 'Final' ? 'a final' : 'o jogo'; return r.venceu ? `Você decidiu ${jogo} no lance decisivo.` : `O lance decisivo d${jogo} não saiu como você queria.`; })() }] : []),
     ...t.destaques.map((x) => ({ bom: x.tipo === 'acesso' || x.tipo === 'estreia', ruim: x.tipo === 'lesao' || x.tipo === 'rebaixado', texto: x.texto }))]
     .map((x) => `<div class="destaque ${x.bom ? 'bom' : x.ruim ? 'ruim' : ''}">${esc(x.texto)}</div>`).join('');
   return `<div class="bloco">
@@ -1210,6 +1376,8 @@ const acoes = {
   'marcar-oferta': (d, b) => {
     if (b.getAttribute('aria-pressed') === 'true') { escolher(d.i); return; }
     b.closest('.ofertas').querySelectorAll('.oferta').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    const cond = b.closest('.dock').querySelector('.cond-txt');
+    if (cond) { cond.textContent = b.dataset.cond || ''; cond.hidden = !b.dataset.cond; }
     const c = b.closest('.dock').querySelector('.assinar');
     c.disabled = false; c.dataset.i = d.i; c.textContent = b.dataset.conf;
     c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

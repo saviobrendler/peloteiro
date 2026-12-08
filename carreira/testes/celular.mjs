@@ -71,9 +71,10 @@ for (let passo = 0; passo < 160; passo++) {
     await espera(900);
     await foto(`momento-${momentos}`);
     const chutar = await page.$('#chutar');
-    if (chutar) { await espera(300 + Math.random() * 700); await chutar.click(); } else { await espera(1300); const l = await page.$('#lados button'); if (l) await l.click(); }
+    if (chutar) { await tocar(`.alvo[data-a="${Math.floor(Math.random() * 2)}"]`); await espera(300 + Math.random() * 700); await chutar.click(); await espera(1200); } else { await espera(1300); const l = await page.$('#lados button'); if (l) await l.click(); }
     await espera(900); await foto(`momento-${momentos}-resultado`);
-    await tocar('.momento .btn.toque');
+    await page.waitForSelector('.momento .btn.btn-primario:not([disabled])', { timeout: 6000 });
+    await tocar('.momento .btn.btn-primario');
     continue;
   }
   if (estado.pular && !fotoTemp && decisoes >= 2) { await espera(900); await foto('revelando'); fotoTemp = true;

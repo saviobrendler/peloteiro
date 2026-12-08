@@ -1,4 +1,4 @@
-// Mostra o pênalti (chutar e defender) e várias camisas, para conferência visual.
+// Mostra o lance decisivo (pênalti, falta e defesa) em celular pequeno, celular comum e PC, para conferência visual.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 const require = createRequire('D:/Downloads/prospect/rio-corrida/package.json');
@@ -7,31 +7,39 @@ const [URL_JOGO = 'http://127.0.0.1:5352/carreira/', PASTA = './visual', APARELH
 mkdirSync(PASTA, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 const page = await browser.newPage();
-if (APARELHO === 'pc') await page.setViewport({ width: 1440, height: 900 }); else await page.emulate(puppeteer.KnownDevices['iPhone 13']);
+if (APARELHO === 'pc') await page.setViewport({ width: 1440, height: 900 });
+else await page.emulate(puppeteer.KnownDevices[APARELHO === 'pequeno' ? 'iPhone SE' : 'iPhone 13']);
 const erros = []; page.on('pageerror', (e) => erros.push(e.message)); page.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 await page.goto(URL_JOGO + '#teste', { waitUntil: 'networkidle0' });
 await page.evaluate(async () => { const M = await import('./motor.js'); const st = M.novaCarreira({ sobrenome: 'Sampaio', numero: 10, pe: 'D', pais: 'BRA', pos: 'CA', modo: 'normal', seed: 'vis', traco: 'aco' }); st.clube = 'flamengo-bra'; window.__teste.usarCarreira(st); });
-await page.evaluate(() => { window.__teste.momento({ k: 'cont', comp: 'Libertadores', adversario: 'River Plate', advId: 'river-plate-arg', tipo: 'penalti', facil: false, ovr: 84, natural: true }); });
-await espera(900); await page.screenshot({ path: `${PASTA}/penalti-1-mira.png` });
-await page.evaluate(() => document.querySelector('#chutar').click());
-await espera(260); await page.screenshot({ path: `${PASTA}/penalti-2-voo.png` });
-await espera(900); await page.screenshot({ path: `${PASTA}/penalti-3-resultado.png` });
-await page.evaluate(() => document.querySelector('.momento .btn.btn-primario').click());
-await page.evaluate(() => { window.__teste.momento({ k: 'cont', comp: 'Champions League', adversario: 'Real Madrid', advId: 'real-madrid-esp', tipo: 'falta', facil: false, ovr: 84, natural: true }); });
+const tocar = async (sel) => { const b = await page.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await page.mouse.click(b[0], b[1]); };
+const continuar = async () => { await page.waitForSelector('.momento .btn.btn-primario:not([disabled])', { timeout: 5000 }); await page.click('.momento .btn.btn-primario'); await espera(200); };
+// Pênalti numa final continental, contra o Al-Hilal.
+await page.evaluate(() => { window.__teste.momento({ k: 'cont', comp: 'Champions League da Ásia', adversario: 'Al-Hilal', advId: 'al-hilal-ksa', meuId: 'flamengo-bra', meuNome: 'Flamengo', fase: 'Final', tipo: 'penalti', facil: false, ovr: 84, desfecho: ['Campeão!', 'Vice'] }); });
+await espera(900); await page.screenshot({ path: `${PASTA}/penalti-1.png` });
+await tocar('.alvo[data-a="1"]'); await espera(300); await page.screenshot({ path: `${PASTA}/penalti-2-mira.png` });
+await page.click('#chutar'); await espera(300); await page.screenshot({ path: `${PASTA}/penalti-3-voo.png` });
+await espera(1100); await page.screenshot({ path: `${PASTA}/penalti-4-resultado.png` });
+console.log('pênalti:', await page.$eval('#res', (e) => e.textContent), '/', await page.$eval('#res-sub', (e) => e.textContent));
+await continuar();
+// Falta na última rodada da liga.
+await page.evaluate(() => { window.__teste.momento({ k: 'liga', modo: 'titulo', comp: 'Brasileirão', adversario: 'Palmeiras', advId: 'palmeiras-bra', meuId: 'flamengo-bra', meuNome: 'Flamengo', fase: 'Última rodada', aposta: 'Quem vencer leva o título.', tipo: 'falta', facil: false, ovr: 84, desfecho: ['Campeão!', 'Vice'] }); });
 await espera(900); await page.screenshot({ path: `${PASTA}/falta-1.png` });
-await page.evaluate(() => document.querySelector('#chutar').click());
-await espera(1300); await page.screenshot({ path: `${PASTA}/falta-2.png` });
-await page.evaluate(() => document.querySelector('.momento .btn.btn-primario').click());
-await page.evaluate(() => { window.__teste.momento({ k: 'sel', comp: 'Copa do Mundo 2034', adversario: 'Argentina', advId: 'ARG', tipo: 'defesa', facil: false, ovr: 84, natural: true }); });
-await espera(1250); await page.screenshot({ path: `${PASTA}/defesa-1.png` }); console.log('lados visível:', await page.evaluate(() => getComputedStyle(document.querySelector('#lados')).visibility));
-await page.evaluate(() => document.querySelector('#lados button').click()); await espera(200); console.log('transform goleiro:', await page.evaluate(() => document.querySelector('#gk-corpo').getAttribute('transform')));
-await espera(1200); await page.screenshot({ path: `${PASTA}/defesa-2.png` });
-await page.evaluate(() => document.querySelector('.momento .btn.btn-primario')?.click());
-const ids = ['flamengo-bra', 'atletico-mg-bra', 'palmeiras-bra', 'barcelona-esp', 'real-madrid-esp', 'vasco-bra', 'sao-paulo-bra', 'paris-saint-germain-fra', 'boca-juniors-arg', 'manchester-city-eng', 'juventus-ita', 'celtic-sco'];
-await page.evaluate((ids) => {
-  document.body.innerHTML = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px;background:#14161c">${ids.map((id) => `<div style="background:#0b0c10;border-radius:14px;padding:8px">${window.__teste.camisa(id, 10, 'Sampaio')}<p style="color:#aaa;font:12px sans-serif;text-align:center">${id}</p></div>`).join('')}</div>`;
-}, ids);
-await espera(400); await page.screenshot({ path: `${PASTA}/camisas.png`, fullPage: true });
-console.log('erros:', erros);
+const lado = await page.evaluate(() => (document.querySelector('#barreira g').getAttribute('transform').includes('212') ? 1 : 0));
+await tocar(`.alvo[data-a="${lado}"]`);
+await tocar('.ctl button[data-c="' + (lado ? 1 : -1) + '"]'); await tocar('.ctl button[data-c="' + (lado ? 1 : -1) + '"]');
+await espera(300); await page.screenshot({ path: `${PASTA}/falta-2-mira.png` });
+await page.click('#chutar'); await espera(1500); await page.screenshot({ path: `${PASTA}/falta-3-resultado.png` });
+console.log('falta:', await page.$eval('#res', (e) => e.textContent), '/', await page.$eval('#res-sub', (e) => e.textContent));
+await continuar();
+// Goleiro defendendo pela seleção.
+await page.evaluate(() => { window.__teste.momento({ k: 'sel', sel: true, comp: 'Copa do Mundo 2034', adversario: 'Argentina', advId: 'ARG', meuId: 'BRA', meuNome: 'Brasil', fase: 'Final', tipo: 'defesa', facil: false, ovr: 84 }); });
+await espera(1300); await page.screenshot({ path: `${PASTA}/defesa-1.png` });
+await page.evaluate(() => document.querySelector('#lados button').click());
+await espera(1400); await page.screenshot({ path: `${PASTA}/defesa-2.png` });
+await continuar();
+// Nada pode passar da tela.
+console.log('largura da página:', await page.evaluate(() => document.documentElement.scrollWidth), '/', await page.evaluate(() => innerWidth));
+console.log(erros.length ? 'ERROS: ' + erros.join(' | ') : 'sem erros');
 await browser.close();
