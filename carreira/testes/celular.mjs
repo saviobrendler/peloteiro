@@ -71,9 +71,14 @@ for (let passo = 0; passo < 160; passo++) {
     await espera(900);
     await foto(`momento-${momentos}`);
     const chutar = await page.$('#chutar');
-    if (chutar) { await tocar(`.alvo[data-a="${Math.floor(Math.random() * 2)}"]`); await espera(300 + Math.random() * 700); await chutar.click(); await espera(1200); } else { await espera(1300); const l = await page.$('#lados button'); if (l) await l.click(); }
+    if (chutar) {
+      // Escolhe um alvo (canto ou companheiro), se houver; o carrinho não tem alvo.
+      const alvos = await page.$$eval('.alvo', (l) => l.map((e) => e.dataset.a));
+      if (alvos.length) await tocar(`.alvo[data-a="${alvos[Math.floor(Math.random() * alvos.length)]}"]${(await page.$('.alvo.comp')) ? ' ellipse' : ''}`);
+      await espera(1100 + Math.random() * 900); if (await page.$('#chutar:not([disabled])')) await chutar.click(); await espera(2600);
+    } else { await espera(1250); await page.evaluate(() => { const l = document.querySelector('#lados'); if (l && l.style.visibility !== 'hidden') l.querySelectorAll('button')[Math.floor(Math.random() * 3)].click(); }); await espera(1800); }
     await espera(900); await foto(`momento-${momentos}-resultado`);
-    await page.waitForSelector('.momento .btn.btn-primario:not([disabled])', { timeout: 6000 });
+    await page.waitForSelector('.momento .btn.btn-primario:not([disabled])', { timeout: 9000 });
     await tocar('.momento .btn.btn-primario');
     continue;
   }

@@ -689,14 +689,6 @@ button.carta-teto { width: 100%; min-height: 30px; text-align: left; grid-templa
 .m-chip.dist { grid-template-columns: auto 1fr; align-items: center; column-gap: 7px; }
 .m-chip.dist svg { width: 22px; height: 22px; color: #fff; }
 .m-chip.dist b { display: block; font-size: 22px; font-style: italic; font-weight: 900; line-height: 1.05; color: #ffd84a; white-space: nowrap; }
-.m-chip.curva small svg { width: 15px; height: 15px; color: var(--estrela); }
-.m-chip.curva b { font-size: 11px; font-weight: 800; color: var(--estrela); text-align: center; white-space: nowrap; }
-.ctl { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 2px; border-radius: 999px; background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
-.ctl button { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 700; line-height: 1; color: #fff; }
-.ctl button:active { background: rgba(255,255,255,.16); }
-.ctl .bol { position: relative; width: 30px; height: 30px; color: #fff; }
-.ctl .bol svg { width: 100%; height: 100%; transform: rotate(var(--giro, 0deg)); transition: transform .2s; }
-.ctl .bol i { position: absolute; inset: -4px; border-radius: 50%; border: 2.5px solid transparent; border-top-color: var(--estrela); transform: rotate(var(--giro, 0deg)); transition: transform .2s; }
 .cena .alvo { cursor: pointer; filter: drop-shadow(0 0 6px rgba(198,255,61,.85)); transition: opacity .2s; }
 .cena .alvo-in { transform-box: fill-box; transform-origin: center; animation: alvo-pulsa 1.4s ease-in-out infinite; }
 .cena .alvo.on .alvo-in { animation: none; transform: scale(1.2); }
@@ -740,8 +732,7 @@ button.carta-teto { width: 100%; min-height: 30px; text-align: left; grid-templa
   .pl-band { width: 28px; height: 28px; } .pl-band .band { width: 28px !important; height: 19px !important; }
   .pl-centro b { font-size: 22px; padding: 0 2px; }
   .m-chip { padding: 6px 8px; } .m-chip.dist b { font-size: 19px; }
-  .ctl button { width: 30px; height: 30px; }
-}
+  }
 @media (min-width: 900px) and (min-height: 700px) {
   .m-comp b { font-size: 13px; } .m-fase { font-size: 13px; padding: 4px 20px; }
   .momento-topo .vs { font-size: 15px; }
@@ -754,3 +745,32 @@ button.carta-teto { width: 100%; min-height: 30px; text-align: left; grid-templa
 .oferta .o-cond.c-longo { color: #8fd3ff; box-shadow: inset 0 0 0 1px rgba(120,190,255,.5); }
 .cond-txt { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--p2); font-size: 13px; line-height: 1.35; color: var(--texto, #e8edf5); text-align: left; }
 .m-chips { left: 50%; right: auto; width: min(100%, 560px) !important; transform: translateX(-50%); }
+
+/* lance: pressão, clima da torcida, companheiros, escolha rápida */
+.forca small { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pr { font-size: 10px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.pr-1 { color: #b6f5c8; background: rgba(34,197,94,.18); }
+.pr-2 { color: #ffe68a; background: rgba(250,204,21,.18); }
+.pr-3 { color: #ffc08a; background: rgba(249,115,22,.22); }
+.pr-4 { color: #fff; background: #dc2626; animation: pr-pulsa 1s ease-in-out infinite; }
+@keyframes pr-pulsa { 50% { box-shadow: 0 0 0 4px rgba(220,38,38,.25); } }
+.pr-def { display: flex; justify-content: center; margin-bottom: -4px; }
+.barra.treme { animation: barra-treme .11s linear infinite; }
+@keyframes barra-treme { 25% { transform: translate(var(--tr), 0); } 50% { transform: translate(0, calc(var(--tr) * -.5)); } 75% { transform: translate(calc(var(--tr) * -1), 0); } }
+.m-clima { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 2px auto 0; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #ffe68a; background: rgba(10,16,26,.82); box-shadow: inset 0 0 0 1px rgba(255,216,74,.35); }
+.m-clima svg { width: 13px; height: 13px; flex: none; color: var(--estrela); }
+.m-clima.vaia { color: #ffb4b4; box-shadow: inset 0 0 0 1px rgba(255,107,107,.45); }
+.m-clima.vaia svg { color: #ff6b6b; }
+.cena .alvo.comp { filter: drop-shadow(0 0 5px rgba(198,255,61,.5)); }
+.cena .alvo.comp.on { filter: drop-shadow(0 0 9px rgba(198,255,61,.95)); }
+.cena .alvo.comp.off { opacity: .45; }
+.chip-rapida { display: inline-block; margin: 0 0 0 8px; vertical-align: 1px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--estrela); background: rgba(255,201,64,.12); }
+.oferta .o-cond.c-despedida { color: #0b0c10; background: #c6ff3d; }
+@media (max-height: 700px) { .m-clima { font-size: 11px; padding: 3px 8px; } }
+@media (prefers-reduced-motion: reduce) { .barra.treme, .pr-4 { animation: none !important; } }
+.momento-topo h2.longo { font-size: clamp(24px, 7.4vw, 38px); }
+@media (max-width: 379px) { .momento-topo h2.longo { font-size: 24px; } }
+@media (max-width: 379px) { .forca .pr-p { display: none; } .forca small > span:first-child { white-space: nowrap; } }
+.momento .res-caixa { position: absolute; left: 0; right: 0; top: 33%; z-index: 3; display: grid; justify-items: center; gap: 8px; padding: 0 14px; pointer-events: none; }
+.momento .res-caixa .res, .momento .res-caixa .res-sub { position: static; line-height: 1; }
+.momento .res.longo { font-size: clamp(34px, 10.5vw, 60px); line-height: 1.02; text-wrap: balance; }

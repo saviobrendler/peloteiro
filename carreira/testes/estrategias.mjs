@@ -21,7 +21,7 @@ for (const [nome, nota] of Object.entries(estilos)) {
       if (st.momento) { st = resolverMomento(st, rnd() < 0.6); continue; }
       const d = st.decisao;
       let idx = 0;
-      if (d.tipo !== 'evento') {
+      if (d.tipo !== 'evento' && d.tipo !== 'rapida') {
         const v = d.opcoes.map((o) => (o.tipo === 'aposentar' ? (st.jogador.ovr < 66 ? 1e9 : -1e9) : !nota ? rnd() : o.perfil ? nota(o) : 0));
         idx = v.indexOf(Math.max(...v));
       } else idx = Math.floor(rnd() * d.opcoes.length);

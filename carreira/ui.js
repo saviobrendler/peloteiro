@@ -397,11 +397,12 @@ function linhaBloco(idade, idxs, nova) {
     <span class="q-clube"><span class="q-esc">${escudo(t0.clube, 22)}${marcas}</span><span class="q-nome"><b>${esc(M.CLUBES[t0.clube].nome)}</b><small class="papel-chip p-${papel}">${M.PAPEIS[papel].curto}</small></span><span class="tr">${tr}</span></span>
     <span class="ovr-pill num ${nivel(Math.round(t0.ovrAntes))}">${Math.round(t0.ovrAntes)}</span>${n(soma((t) => t.jogos))}${cols.map((c) => n(soma((t) => t[c] || 0))).join('')}</button>`;
 }
+const AVISOS = { estreia: 'Convocado!', acesso: 'Acesso!', lesao: 'Lesão', rebaixado: 'Rebaixamento', capitao: 'Capitão!', rival: 'Rival no vestiário', despedida: 'De volta para casa' };
 function textoEspera() {
   if (st.momento) return st.momento.fase && st.momento.fase !== 'Final' ? 'Jogo decisivo…' : 'Final decisiva…';
   const d = st.decisao;
   if (!d) return 'Jogando…';
-  if (d.tipo === 'evento') return d.titulo;
+  if (d.tipo === 'evento' || d.tipo === 'rapida') return d.titulo;
   if (d.tipo === 'base' || d.tipo === 'mercado' || d.tipo === 'fimContrato') return 'Escolhendo clube…';
   return 'Decisão de carreira…';
 }
@@ -509,7 +510,7 @@ async function revelar() {
     rolarParaAtual();
     const t = st.temporadas[i];
     anunciar(t);
-    for (const d of t.destaques) if (d.tipo === 'lesao' || d.tipo === 'rebaixado' || d.tipo === 'estreia' || d.tipo === 'acesso') aviso(d.tipo === 'estreia' ? 'Convocado!' : d.tipo === 'acesso' ? 'Acesso!' : d.tipo === 'lesao' ? 'Lesão' : 'Rebaixamento', d.texto, 2600);
+    for (const d of t.destaques) if (AVISOS[d.tipo]) aviso(AVISOS[d.tipo], d.texto, 2600);
     await espera(prefs.veloc === 'rapido' ? 380 : 750);
     if (minha !== corrida) return false;
     await festa(t);
@@ -563,9 +564,9 @@ function barraChance(txt) {
 function mostrarDecisao() {
   const d = st.decisao; if (!d) return;
   tirarDocas();
-  const ico = icone(d.tipo === 'evento' || d.tipo === 'estilo' ? d.icone : d.tipo);
+  const ico = icone(['evento', 'estilo', 'rapida'].includes(d.tipo) ? d.icone : d.tipo);
   let corpo = '';
-  if (d.tipo === 'evento' || d.tipo === 'estilo') {
+  if (['evento', 'estilo', 'rapida'].includes(d.tipo)) {
     corpo = `<div class="escolhas">${d.opcoes.map((o, i) => `<button class="escolha" data-acao="escolher" data-i="${i}"><b>${esc(o.titulo)}</b>${barraChance(o.sub)}<small>${esc(o.sub)}</small></button>`).join('')}</div>`;
   } else {
     const clubes = d.opcoes.map((o, i) => [o, i]).filter(([o]) => o.tipo !== 'aposentar');
@@ -579,7 +580,7 @@ function mostrarDecisao() {
       `;
     if (apos >= 0) corpo = `<button class="aposentar-btn" data-acao="aposentar-pedir" data-i="${apos}">${icone('chuteira', 'ico-mini')}<span>Pendurar as chuteiras</span></button>` + corpo;
   }
-  const html = `<div class="dock" role="dialog" aria-label="${esc(d.titulo)}"><div><h3>${ico}<span>${esc(d.titulo)}</span></h3><div class="dock-meta num">${st.jogador.idade} anos · OVR ${Math.round(st.jogador.ovr)}</div><p>${esc(d.texto)}</p>${corpo}${!['evento', 'estilo'].includes(d.tipo) && st.ui?.vistoBarras !== true && d.opcoes.filter((o) => o.tipo !== 'aposentar').length <= 3 ? '<p class="legenda-barras">Minutos fazem você evoluir e chegar ao teto. Títulos enchem a vitrine. Vitrine pesa na Bola de Ouro e na convocação.</p>' : ''}</div></div>`;
+  const html = `<div class="dock" role="dialog" aria-label="${esc(d.titulo)}"><div><h3>${ico}<span>${esc(d.titulo)}</span></h3><div class="dock-meta num">${st.jogador.idade} anos · OVR ${Math.round(st.jogador.ovr)}${d.tipo === 'rapida' ? '<span class="chip-rapida">Escolha rápida</span>' : ''}</div><p>${esc(d.texto)}</p>${corpo}${!['evento', 'estilo', 'rapida'].includes(d.tipo) && st.ui?.vistoBarras !== true && d.opcoes.filter((o) => o.tipo !== 'aposentar').length <= 3 ? '<p class="legenda-barras">Minutos fazem você evoluir e chegar ao teto. Títulos enchem a vitrine. Vitrine pesa na Bola de Ouro e na convocação.</p>' : ''}</div></div>`;
   const slot = $('#slot-decisao');
   if (PC.matches && slot) {
     slot.innerHTML = html; slot.firstElementChild.classList.add('embutido');
@@ -598,7 +599,7 @@ let roDock = null;
 function tirarDocas() { roDock?.disconnect(); roDock = null; document.querySelectorAll('.dock').forEach((d) => d.remove()); }
 async function escolher(i) {
   if (ocupado || !st.decisao) return;
-  if (!['evento', 'estilo'].includes(st.decisao.tipo)) st.ui = { ...(st.ui || {}), vistoBarras: (st.ui?.vistoBarras || 0) + 1 >= 2 ? true : (st.ui?.vistoBarras || 0) + 1 };
+  if (!['evento', 'estilo', 'rapida'].includes(st.decisao.tipo)) st.ui = { ...(st.ui || {}), vistoBarras: (st.ui?.vistoBarras || 0) + 1 >= 2 ? true : (st.ui?.vistoBarras || 0) + 1 };
   vibrar(18);
   tirarDocas();
   document.documentElement.style.setProperty('--dock', '0px');
@@ -627,22 +628,46 @@ function goleiroSVG(cor) {
     <rect x="-5" y="-106" width="10" height="9" rx="3" fill="#c98d63"/>
     <circle cx="0" cy="-116" r="11" fill="#d9a074"/><path d="M-11 -118 Q-10 -130 0 -129 Q11 -130 11 -117 Q6 -123 -1 -122 Q-7 -122 -11 -118 Z" fill="#2a1a10"/>`;
 }
-// Barreira de quatro jogadores do adversário, com a camisa dele; lado 1 cobre a metade direita do gol.
-function barreiraSVG([c1, c2], lado) {
-  const num = textoSobre(c1);
-  const um = (x, i) => `<g transform="translate(${x} 592)">
-    <ellipse cx="0" cy="2" rx="17" ry="4" fill="#000" opacity=".4"/>
+// Jogador de linha visto de longe, pés na origem.
+const PELES = ['#d9a074', '#8d5a3b', '#f0c9a0', '#6b4128'];
+function bonecoSVG([c1, c2], num, pele) {
+  return `<ellipse cx="0" cy="2" rx="17" ry="4" fill="#000" opacity=".4"/>
     <path d="M-8 -34 L-2 -34 L-4 0 L-11 0 Z M2 -34 L8 -34 L11 0 L4 0 Z" fill="#1b1f27"/>
     <path d="M-9 -12 h6 v4 h-6 Z M3 -12 h6 v4 h-6 Z" fill="${c1}" opacity=".9"/>
     <path d="M-12 -38 h24 l1 8 h-26 Z" fill="${c2}"/>
     <path d="M-14 -74 Q0 -79 14 -74 L15 -36 Q0 -33 -15 -36 Z" fill="${c1}"/>
     <path d="M-14 -74 Q0 -79 14 -74 L15 -36 Q0 -33 -15 -36 Z" fill="url(#barr-s)"/>
     <path d="M-13 -70 Q-15 -56 -9 -40 M13 -70 Q15 -56 9 -40" stroke="#000" stroke-opacity=".18" stroke-width="5" stroke-linecap="round" fill="none"/>
-    <text x="0" y="-49" text-anchor="middle" font-family="Archivo, system-ui" font-size="14" font-weight="900" fill="${num}" opacity=".9">${[8, 22, 3, 17][i]}</text>
-    <circle cx="0" cy="-84" r="8.5" fill="${['#d9a074', '#8d5a3b', '#f0c9a0', '#6b4128'][i]}"/>
-    <path d="M-8.5 -86 Q-8 -94 0 -93.5 Q8 -94 8.5 -85 Q4 -90 -1 -89.5 Q-5 -89.5 -8.5 -86 Z" fill="#20140c"/></g>`;
+    <text x="0" y="-49" text-anchor="middle" font-family="Archivo, system-ui" font-size="14" font-weight="900" fill="${textoSobre(c1)}" opacity=".9">${num}</text>
+    <circle cx="0" cy="-84" r="8.5" fill="${pele}"/>
+    <path d="M-8.5 -86 Q-8 -94 0 -93.5 Q8 -94 8.5 -85 Q4 -90 -1 -89.5 Q-5 -89.5 -8.5 -86 Z" fill="#20140c"/>`;
+}
+// Barreira de quatro jogadores do adversário, com a camisa dele; lado 1 cobre a metade direita do gol.
+function barreiraSVG(cores, lado) {
   const xs = lado > 0 ? [212, 238, 264, 290] : [110, 136, 162, 188];
-  return `<g id="barreira">${xs.map(um).join('')}</g>`;
+  return `<g id="barreira">${xs.map((x, i) => `<g transform="translate(${x} 592)">${bonecoSVG(cores, [8, 22, 3, 17][i], PELES[i])}</g>`).join('')}</g>`;
+}
+// Passe: três companheiros na área, cada um numa situação; o marcado tem um zagueiro colado.
+const POS_COMP = [{ x: 98, y: 560 }, { x: 200, y: 592 }, { x: 302, y: 562 }];
+const SIT_COMP = { livre: { rot: 'Livre', chance: 0.74, centro: 0.62, zona: 0.08, cor: '#c6ff3d' }, meia: { rot: 'Na meia-lua', chance: 0.5, centro: 0.45, zona: 0.15, cor: '#ffe14d' }, marcado: { rot: 'Marcado', chance: 0.3, centro: 0.55, zona: 0.12, cor: '#ff6b6b' } };
+function companheirosSVG(meu, adv, sits) {
+  const comps = POS_COMP.map((p, i) => {
+    const s = SIT_COMP[sits[i]];
+    const marcador = sits[i] === 'marcado' ? `<g transform="translate(${p.x + 24} ${p.y - 6}) scale(.8)">${bonecoSVG(adv, 4, PELES[3])}</g>` : '';
+    return `${marcador}<g class="alvo comp" data-a="${i}" transform="translate(${p.x} ${p.y}) scale(.82)">
+      <ellipse cx="0" cy="2" rx="27" ry="8" fill="none" stroke="${s.cor}" stroke-width="3"/>
+      ${bonecoSVG(meu, [9, 10, 11][i], PELES[(i + 1) % 4])}
+      <g transform="translate(0 25)"><rect x="-48" y="-13" width="96" height="25" rx="12.5" fill="rgba(6,14,10,.92)" stroke="${s.cor}" stroke-width="2"/><text y="5" text-anchor="middle" font-family="Archivo, system-ui" font-size="14" font-weight="800" fill="#fff">${s.rot}</text></g></g>`;
+  });
+  return `<g transform="translate(250 548) scale(.74)">${bonecoSVG(adv, 5, PELES[2])}</g><g transform="translate(150 546) scale(.74)">${bonecoSVG(adv, 6, PELES[0])}</g>${comps.join('')}`;
+}
+// Cabeceio: você na área, com um zagueiro deles colado.
+function cabeceioSVG(meu, adv) {
+  return `<g transform="translate(244 606) scale(.8)">${bonecoSVG(adv, 3, PELES[3])}</g><g id="cabeceador" transform="translate(206 610) scale(.8)">${bonecoSVG(meu, 9, PELES[1])}</g>`;
+}
+// Carrinho: o atacante deles vem com a bola; seu zagueiro espera do lado.
+function duelSVG(meu, adv) {
+  return `<g id="atacante" transform="translate(200 676)">${bonecoSVG(adv, 9, PELES[1])}</g><g id="zagueiro" transform="translate(40 660)">${bonecoSVG(meu, 4, PELES[0])}</g>`;
 }
 function bolaSVG() {
   return `<circle r="20" fill="url(#bola-g)"/><path d="M0 -8 L7.6 -2.5 L4.7 6.5 L-4.7 6.5 L-7.6 -2.5 Z" fill="#20242c"/>
@@ -651,20 +676,34 @@ function bolaSVG() {
     <circle r="20" fill="url(#bola-luz)"/>`;
 }
 // Cantos do gol onde dá para mirar (coordenadas da cena).
-const ALVOS_PENALTI = [{ x: 106, y: 410, lado: -1, alto: true }, { x: 294, y: 410, lado: 1, alto: true }, { x: 106, y: 482, lado: -1, alto: false }, { x: 294, y: 482, lado: 1, alto: false }];
-const ALVOS_FALTA = [{ x: 108, y: 408, lado: -1, alto: true }, { x: 292, y: 408, lado: 1, alto: true }];
-// Posição da bola na cena: na falta ela fica atrás da barreira, um pouco mais longe.
+const CANTOS = [{ x: 106, y: 410, lado: -1, alto: true }, { x: 294, y: 410, lado: 1, alto: true }, { x: 106, y: 482, lado: -1, alto: false }, { x: 294, y: 482, lado: 1, alto: false }];
+const ALVOS_CARA = [{ x: 112, y: 484, lado: -1, alto: false }, { x: 200, y: 384, lado: 0, alto: true, cavadinha: true }, { x: 288, y: 484, lado: 1, alto: false }];
+// Onde a bola começa: na falta e no passe mais longe; no cara a cara, mais perto.
+const ORIGEM = { penalti: 624, defesa: 624, falta: 648, cara: 584, cabeca: 612, passe: 662, carrinho: 640 };
 let BOLA0 = { x: 200, y: 624 };
+const TIT_LANCE = { penalti: 'Pênalti <em>decisivo</em>', falta: 'Falta <em>decisiva</em>', cara: 'Cara a <em>cara</em>', cabeca: 'Cabeceio <em>decisivo</em>', passe: 'Passe <em>decisivo</em>', carrinho: 'Desarme <em>decisivo</em>', defesa: 'Defesa <em>decisiva</em>' };
+const APOSTA_LANCE = { penalti: 'O título depende do seu chute.', falta: 'O título depende do seu chute.', cara: 'O título depende do seu chute.', cabeca: 'O título depende do seu cabeceio.', passe: 'O título depende do seu passe.', carrinho: 'O título depende do seu desarme.', defesa: 'O título depende da sua defesa.' };
+const DICA_LANCE = {
+  penalti: 'Toque em um <em>canto</em> para mirar, ajuste a <em>força</em> e chute!',
+  falta: 'A barreira fecha um lado. Toque num <em>canto</em> e pare a <em>força</em> na faixa.',
+  cara: 'Você saiu na cara do gol! Escolha <em>onde bater</em> e acerte a <em>força</em>.',
+  cabeca: 'Escanteio! Escolha o <em>canto</em> e cabeceie no <em>tempo certo</em>.',
+  passe: 'Escolha o <em>companheiro</em> e acerte a <em>força do passe</em>.',
+  carrinho: 'O atacante vem em velocidade. Espere o <em>momento certo</em> do bote.',
+};
+const BARRA_LANCE = { cabeca: 'Tempo do salto', carrinho: 'Tempo do bote', passe: 'Força do passe' };
+const LEMA_LANCE = { penalti: 'Mais precisão, maior chance de gol!', falta: 'Canto certo e força na medida!', cara: 'Goleiro saiu? Tente a cavadinha!', cabeca: 'Subir no tempo certo vale o título!', passe: 'Quem está livre pede um passe mais preciso!', carrinho: 'Cedo, ele passa. Tarde, é pênalti!' };
+const BOTAO_LANCE = { penalti: 'Chutar', falta: 'Bater falta', cara: 'Finalizar', cabeca: 'Cabecear', passe: 'Passar', carrinho: 'Dar o carrinho' };
 // O gol fica entre x 66 e 334, travessão em y 374 e linha do gol em y 513.
-function cenaMomento(m, coresA, coresB, corGk, ladoBarreira, alvos) {
+function cenaMomento(m, coresA, coresB, corGk, ladoBarreira, alvos, extras = '', tipo = m.tipo) {
   const faixas = [348, 360, 374, 391, 412, 437, 467, 503, 545, 594, 652, 720, 800, 900, 1500];
   const grama = faixas.slice(0, -1).map((y, i) => `<rect x="-700" y="${y}" width="1800" height="${faixas[i + 1] - y}" fill="${i % 2 ? '#1c6a3b' : '#237a41'}"/>`).join('');
   const flashes = Array.from({ length: 22 }, (_, i) => `<circle class="flash" cx="${-180 + ((i * 71 + 17) % 760)}" cy="${120 + ((i * 37) % 190)}" r="1.7" style="animation-delay:${(i * 0.37) % 3}s"/>`).join('');
   const led = 'RUMO AO ESTRELATO · '.repeat(14);
-  const alvosSVG = alvos.map((a, i) => `<g class="alvo" data-a="${i}" transform="translate(${a.x} ${a.y})"><g class="alvo-in">
+  const alvosSVG = alvos.filter((a) => a.comp === undefined).map((a, i) => `<g class="alvo" data-a="${i}" transform="translate(${a.x} ${a.y})"><g class="alvo-in">
       <circle r="27" fill="#c6ff3d" opacity=".12"/><circle r="22" fill="none" stroke="#d7ff5c" stroke-width="2.5"/><circle r="15" fill="none" stroke="#ffe14d" stroke-width="1.5" opacity=".7"/>
       <path d="M-7 0 H7 M0 -7 V7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g></g>`).join('');
-  const gkX = m.tipo === 'falta' ? 200 - ladoBarreira * 62 : 200;
+  const gkX = tipo === 'falta' ? 200 - ladoBarreira * 62 : 200;
   return `<svg class="cena" viewBox="0 280 400 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
     <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03060f"/><stop offset=".6" stop-color="#0a1633"/><stop offset="1" stop-color="#10204a"/></linearGradient>
     <pattern id="torcida" width="9" height="8" patternUnits="userSpaceOnUse"><rect width="9" height="8" fill="#0a0f1e"/><circle cx="2" cy="3" r="1.7" fill="${coresA[0]}"/><circle cx="6.5" cy="2.5" r="1.6" fill="${coresA[1]}" opacity=".8"/><circle cx="4.5" cy="6.5" r="1.7" fill="${coresB[0]}" opacity=".85"/><circle cx="8.5" cy="6.5" r="1.4" fill="#cfd6dc" opacity=".35"/></pattern>
@@ -701,7 +740,7 @@ function cenaMomento(m, coresA, coresB, corGk, ladoBarreira, alvos) {
   <path d="M-700 513 H1100" stroke="#fff" stroke-opacity=".75" stroke-width="2.5"/>
   <path d="M18 513 L-6 556 H406 L382 513" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none"/>
   <path d="M-170 513 L-300 690 H700 L570 513" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none"/>
-  ${m.tipo === 'falta' ? '' : `<ellipse cx="200" cy="${BOLA0.y + 4}" rx="7" ry="3" fill="#fff" opacity=".7"/>`}
+  ${tipo === 'penalti' || tipo === 'defesa' ? `<ellipse cx="200" cy="${BOLA0.y + 4}" rx="7" ry="3" fill="#fff" opacity=".7"/>` : ''}
   <g id="rede">
     <polygon points="70,376 330,376 306,364 94,364" fill="url(#redeP)"/>
     <polygon points="94,364 306,364 306,496 94,496" fill="url(#redeP)"/>
@@ -713,7 +752,7 @@ function cenaMomento(m, coresA, coresB, corGk, ladoBarreira, alvos) {
   <path d="M66 513 V374 H334 V513" fill="none" stroke="url(#trave)" stroke-width="8" stroke-linejoin="round"/>
   <path d="M66 513 V374 H334 V513" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2" transform="translate(2 2)"/>
   <g class="alvos">${alvosSVG}</g>
-  ${m.tipo === 'falta' ? barreiraSVG(coresB, ladoBarreira) : ''}
+  ${extras}
   <path id="traj" d="" fill="none" stroke="#ffe14d" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="9 8" opacity="0"/>
   <circle id="onda" cx="200" cy="420" r="2" fill="none" stroke="#fff" stroke-width="2" opacity="0"/>
   <ellipse id="anel" cx="${BOLA0.x}" cy="${BOLA0.y + 18}" rx="40" ry="11" fill="none" stroke="#c6ff3d" stroke-width="3" opacity=".9"/>
@@ -730,7 +769,6 @@ const ICM = {
   raio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z" fill="currentColor"/></svg>',
   alvo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 12l7-7 M16 4h3v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   pino: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#0b0c10"/></svg>',
-  curva: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17a8 8 0 0 1 13-9 M18 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 15a8 8 0 0 1-9 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".55"/></svg>',
   bola: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z" fill="currentColor"/><path d="M12 7.5V3 M16 10.4l4.3-1.4 M14.5 15l2.7 3.6 M9.5 15l-2.7 3.6 M8 10.4 3.7 9" stroke="currentColor" stroke-width="1.6"/></svg>',
 };
 function animar(dur, passo) {
@@ -752,28 +790,36 @@ function escudoLance(id, sel) {
 }
 function jogarMomento(m, aoDecidir) {
   return new Promise((resolve) => {
-    const defesa = m.tipo === 'defesa', falta = m.tipo === 'falta';
-    BOLA0 = { x: 200, y: falta ? 648 : 624 };
+    const tipo = TIT_LANCE[m.tipo] ? m.tipo : 'penalti';
+    const defesa = tipo === 'defesa', falta = tipo === 'falta', passe = tipo === 'passe', carrinho = tipo === 'carrinho', cabeca = tipo === 'cabeca', cara = tipo === 'cara';
+    // Cabeceio e carrinho são de tempo: a marca corre uma vez só. Os outros são de força: a marca vai e volta.
+    const varredura = cabeca || carrinho;
+    BOLA0 = { x: 200, y: ORIGEM[tipo] };
     const sel = !!m.sel || m.k === 'sel';
     const meuId = m.meuId || st.clube;
     const meuNome = m.meuNome || (sel ? M.nomePais(meuId) : M.CLUBES[meuId]?.nome || '');
     const fase = m.fase || 'Final';
     const desfecho = m.desfecho || ['Campeão!', 'Vice'];
-    const coresA = coresDe(st.clube);
+    const pressao = limitar(m.pressao ?? 0.5, 0, 1);
+    const coresA = sel ? ['#ffd84a', '#14161c'] : coresDe(meuId);
     const coresB = sel ? ['#ffffff', '#9aa4b1'] : coresDe(m.advId);
-    const corGk = defesa ? neonDe(meuId) : neonDe(m.adversario);
+    const corGk = defesa || carrinho ? neonDe(meuId) : neonDe(m.adversario);
     const rs = sorteioLance(m);
     const ladoBarreira = rs() < 0.5 ? 1 : -1;
     const distancia = 18 + Math.floor(rs() * 20) / 2;
+    const sits = ['livre', 'meia', 'marcado'].map((s) => [s, rs()]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
     // Pênalti de final pode vir na disputa; o seu chute (ou a sua defesa) é o que falta.
-    const disputa = !falta && fase === 'Final' && (defesa || rs() < 0.5);
+    const disputa = (tipo === 'penalti' || defesa) && fase === 'Final' && (defesa || rs() < 0.5);
     const gols = disputa ? 1 : [0, 1, 1, 2][Math.floor(rs() * 4)];
     const seg = 88 * 60 + Math.floor(rs() * 330);
     const relogio = `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`;
     const pens = defesa ? { adv: [1, 0, 1, 1, null], meu: [1, 1, 0, 1, 1] } : { adv: [1, 1, 0, 1, 1], meu: [1, 1, 1, 1, null] };
-    const alvos = defesa ? [] : falta ? ALVOS_FALTA : ALVOS_PENALTI;
-    const titulo = defesa ? 'Defesa <em>decisiva</em>' : falta ? 'Falta <em>decisiva</em>' : 'Pênalti <em>decisivo</em>';
-    const aposta = m.aposta || (defesa ? 'O título depende da sua defesa.' : 'O título depende do seu chute.');
+    const alvos = defesa || carrinho ? [] : cara ? ALVOS_CARA : passe ? POS_COMP.map((p, i) => ({ x: p.x, y: p.y - 52, lado: 0, comp: i })) : CANTOS;
+    const aposta = m.aposta || APOSTA_LANCE[tipo];
+    const rival = m.rival ? `Seu rival ${m.rival.nome} está do outro lado.` : '';
+    const torcida = m.torcida === 'vaia' ? 'A torcida do seu ex-clube vaia cada toque seu.' : m.torcida === 'aplauso' ? 'A torcida do seu ex-clube te aplaude de pé.' : '';
+    const nivelP = pressao < 0.35 ? 1 : pressao < 0.6 ? 2 : pressao < 0.82 ? 3 : 4;
+    const rotP = `<span class="pr-p">Pressão </span>${['baixa', 'média', 'alta', 'máxima'][nivelP - 1]}`;
     const pontos = (lista) => lista.map((v) => `<i class="${v === 1 ? 'ok' : v === 0 ? 'nao' : 'vez'}">${v === 1 ? '✓' : v === 0 ? '✕' : ''}</i>`).join('');
     const placar = `<div class="placar ${disputa ? 'com-pens' : ''}">
         <div class="pl-time adv">${escudoLance(m.advId, sel)}<span>${esc(m.adversario)}</span></div>
@@ -782,26 +828,28 @@ function jogarMomento(m, aoDecidir) {
         <div class="pl-info">${disputa ? 'Disputa de pênaltis' : `${ICM.relogio}<span class="num">${relogio}</span>`}</div>
         ${disputa ? `<div class="pl-pens"><span>${pontos(pens.adv)}</span><span>${pontos(pens.meu)}</span></div>` : ''}
       </div>`;
+    const extras = falta ? barreiraSVG(coresB, ladoBarreira) : passe ? companheirosSVG(coresA, coresB, sits) : carrinho ? duelSVG(coresA, coresB) : cabeca ? cabeceioSVG(coresA, coresB) : '';
     const el = document.createElement('div');
-    el.className = `momento m-${m.tipo}`;
+    el.className = `momento m-${tipo}`;
+    el.style.setProperty('--tr', `${(pressao * 2.4).toFixed(2)}px`);
     document.getElementById('aviso').classList.remove('on');
-    el.innerHTML = `${cenaMomento(m, coresA, coresB, corGk, ladoBarreira, alvos)}
+    el.innerHTML = `${cenaMomento(m, coresA, coresB, corGk, ladoBarreira, alvos, extras, tipo)}
       <div class="momento-topo">
         <div class="m-comp">${ICM.taca}<span><i></i><b>${esc(m.comp)}</b><i></i></span></div>
         <div class="m-fase">${esc(fase)}</div>
-        <h2>${LOURO}<span>${titulo}</span>${LOURO}</h2>
+        <h2 class="${tipo === 'cabeca' || tipo === 'carrinho' ? 'longo' : ''}">${LOURO}<span>${TIT_LANCE[tipo]}</span>${LOURO}</h2>
         <div class="vs">Contra ${esc(m.adversario)}. ${esc(aposta)}</div>
+        ${rival || torcida ? `<div class="m-clima ${m.torcida === 'vaia' ? 'vaia' : ''}">${ICM.raio}<span>${esc([rival, torcida].filter(Boolean).join(' '))}</span></div>` : ''}
         ${placar}
       </div>
-      <div class="res" id="res"></div><div class="res-sub" id="res-sub"></div><div class="flash-tela" id="flash"></div>
+      <div class="res-caixa"><div class="res" id="res"></div><div class="res-sub" id="res-sub"></div></div><div class="flash-tela" id="flash"></div>
       <div class="momento-base">
-  ${falta ? `<div class="m-chips"><div class="m-chip dist">${ICM.pino}<span><small>Distância do gol</small><b class="num">${String(distancia.toFixed(1)).replace('.', ',')} m</b></span></div>
-        <div class="m-chip curva"><small>${ICM.curva}Efeito (curva)</small><div class="ctl"><button data-c="-1" aria-label="Curva para a esquerda">‹</button><span class="bol" id="curva-bol">${ICM.bola}<i></i></span><button data-c="1" aria-label="Curva para a direita">›</button></div><b id="curva-rot">Sem efeito</b></div></div>` : ''}
-        <div class="balao" id="dica">${defesa ? `${ICM.mao}<span>Prepare-se…</span>` : falta ? `${ICM.mao}<span>Toque num <em>canto</em> e deslize na tela para <em>curvar o chute</em>.</span>` : `${ICM.mao}<span>Toque em um <em>canto</em> para mirar, ajuste a <em>força</em> e chute!</span>`}</div>
-        ${defesa ? '<div class="cronometro"><i id="crono" style="transform:scaleX(1)"></i></div><div class="lados" id="lados" style="visibility:hidden"><button data-l="0">Esquerda</button><button data-l="1">Meio</button><button data-l="2">Direita</button></div>'
-          : `<div class="forca"><span class="raio">${ICM.raio}</span><div class="fb"><small>Força do chute</small><div class="barra"><i class="zona" id="zona"></i><i class="marca" id="marca"></i></div></div></div>
-        <div class="m-lema">${ICM.alvo}<span>${falta ? 'Mais efeito, maior chance de gol!' : 'Mais precisão, maior chance de gol!'}</span></div>
-        <button class="btn btn-ouro toque chutar" id="chutar">${ICM.bola}<span>${falta ? 'Bater falta' : 'Chutar'}</span></button>`}
+        ${falta ? `<div class="m-chips"><div class="m-chip dist">${ICM.pino}<span><small>Distância do gol</small><b class="num">${String(distancia.toFixed(1)).replace('.', ',')} m</b></span></div></div>` : ''}
+        <div class="balao" id="dica">${ICM.mao}<span>${defesa ? 'Prepare-se…' : DICA_LANCE[tipo]}</span></div>
+        ${defesa ? `<div class="pr-def"><span class="pr pr-${nivelP}">${rotP}</span></div><div class="cronometro"><i id="crono" style="transform:scaleX(1)"></i></div><div class="lados" id="lados" style="visibility:hidden"><button data-l="0">Esquerda</button><button data-l="1">Meio</button><button data-l="2">Direita</button></div>`
+          : `<div class="forca"><span class="raio">${ICM.raio}</span><div class="fb"><small><span>${BARRA_LANCE[tipo] || 'Força do chute'}</span><span class="pr pr-${nivelP}">${rotP}</span></small><div class="barra ${pressao > 0.3 ? 'treme' : ''}"><i class="zona" id="zona"></i><i class="marca" id="marca"></i></div></div></div>
+        <div class="m-lema">${ICM.alvo}<span>${LEMA_LANCE[tipo]}</span></div>
+        <button class="btn btn-ouro toque chutar" id="chutar">${ICM.bola}<span>${BOTAO_LANCE[tipo]}</span></button>`}
       </div>`;
     document.body.appendChild(el);
     vibrar([40, 60, 40]);
@@ -817,7 +865,6 @@ function jogarMomento(m, aoDecidir) {
       const chips = q('.m-chips');
       const rc = chips && chips.getBoundingClientRect();
       const yBola = rc && rc.height ? rc.top + rc.height / 2 - caixa.top : q('.momento-base').getBoundingClientRect().top - caixa.top - 32;
-      // A faixa de LED (y 330) encosta embaixo do placar; a bola fica logo acima dos controles.
       const s = Math.min(Math.max(0.3, (yBola - yTopo) / (BOLA0.y - 330)), W / 300, 2.2);
       const vbW = W / s, vbH = H / s;
       svg.setAttribute('viewBox', `${(200 - vbW / 2).toFixed(1)} ${(330 - yTopo / s).toFixed(1)} ${vbW.toFixed(1)} ${vbH.toFixed(1)}`);
@@ -829,17 +876,17 @@ function jogarMomento(m, aoDecidir) {
     requestAnimationFrame(rolar);
     const fim = (ok, texto) => {
       vibrar(ok ? [60, 50, 120] : 200); dizer('');
-      const res = q('#res'); res.textContent = texto; res.className = `res on ${ok ? 'ok' : 'nao'}`;
+      const res = q('#res'); res.textContent = texto; res.className = `res on ${ok ? 'ok' : 'nao'} ${texto.length > 13 ? 'longo' : ''}`;
       const sub = q('#res-sub'); sub.textContent = ok ? desfecho[0] : desfecho[1]; sub.className = `res-sub on ${ok ? 'ok' : 'nao'}`;
       const an = document.getElementById('anuncio'); if (an) an.textContent = `${texto} ${sub.textContent}`;
-      q('#chutar')?.remove(); q('.lados')?.remove(); q('.cronometro')?.remove(); q('.forca')?.remove(); q('.m-lema')?.remove(); q('.m-chips')?.remove();
+      q('#chutar')?.remove(); q('.lados')?.remove(); q('.cronometro')?.remove(); q('.pr-def')?.remove(); q('.forca')?.remove(); q('.m-lema')?.remove(); q('.m-chips')?.remove();
       if (aoDecidir) aoDecidir(ok);
       const b = document.createElement('button'); b.className = 'btn btn-primario toque'; b.textContent = 'Continuar'; b.disabled = true;
       q('.momento-base').appendChild(b);
       setTimeout(() => { b.disabled = false; b.focus({ preventScroll: true }); }, 600);
       b.onclick = () => { ledVivo = false; ro.disconnect(); el.remove(); resolve(ok); };
     };
-    // Goleiro mergulha até o ponto (x, y) da cena.
+    // Goleiro mergulha até o ponto (x, y) da cena; sem ponto, só dá um passo no meio.
     const mergulho = (tx, ty, rapido = 1) => {
       const dx = limitar((tx - gkX0) * 0.72, -110, 110); const ang = dx < -30 ? -78 : dx > 30 ? 78 : 0; const dy = ty < 440 ? -34 : -8;
       if (ang) { q('.bracos-pe').style.display = 'none'; q('.bracos-voo').style.display = ''; }
@@ -850,16 +897,19 @@ function jogarMomento(m, aoDecidir) {
         sombraGk.setAttribute('cx', dx * e); sombraGk.setAttribute('rx', 34 + 26 * e * (ang ? 1 : 0));
       });
     };
-    // Curva da bola: do pé até o alvo, com o efeito puxando o meio do caminho para o lado.
-    const caminho = (tx, ty, curva = 0) => ({ cx: (BOLA0.x + tx) / 2 - curva * 62, cy: Math.min(BOLA0.y, ty) + (BOLA0.y - ty) * 0.35 - (falta ? 70 : 20) });
-    const ponto = (c, tx, ty, u) => ({ x: (1 - u) * (1 - u) * BOLA0.x + 2 * (1 - u) * u * c.cx + u * u * tx, y: (1 - u) * (1 - u) * BOLA0.y + 2 * (1 - u) * u * c.cy + u * u * ty });
-    const chute = (tx, ty, curva = 0, dur = 460, ate = 1) => {
-      const c = caminho(tx, ty, curva);
+    // Tamanho da bola conforme a distância até a câmera.
+    const escalaY = (y) => limitar(0.45 + (y - 470) / (624 - 470) * 0.55, 0.42, 1);
+    const porBola = (x, y, s, giro = 0) => bola.setAttribute('transform', `translate(${x} ${y}) scale(${s}) rotate(${giro})`);
+    const caminho = (de, tx, ty, arco) => ({ cx: (de.x + tx) / 2, cy: Math.min(de.y, ty) + (de.y - ty) * 0.35 - arco });
+    const ponto = (de, c, tx, ty, u) => ({ x: (1 - u) * (1 - u) * de.x + 2 * (1 - u) * u * c.cx + u * u * tx, y: (1 - u) * (1 - u) * de.y + 2 * (1 - u) * u * c.cy + u * u * ty });
+    const ARCO = { falta: 70, cabeca: 8, passe: 18 };
+    const chute = (tx, ty, { dur = 460, ate = 1, de = BOLA0, arco = ARCO[tipo] ?? 20 } = {}) => {
+      const c = caminho(de, tx, ty, arco); const s0 = escalaY(de.y);
       anel.setAttribute('opacity', 0); traj.setAttribute('opacity', 0);
       return animar(dur * ate, (t) => {
-        const u = suave(t) * ate; const p = ponto(c, tx, ty, u); const s = 1 - 0.55 * u;
-        bola.setAttribute('transform', `translate(${p.x} ${p.y}) scale(${s}) rotate(${u * 600})`);
-        sombra.setAttribute('cx', BOLA0.x + (tx - BOLA0.x) * u); sombra.setAttribute('cy', BOLA0.y + 18 + (510 - BOLA0.y - 18) * u); sombra.setAttribute('rx', 22 - 12 * u); sombra.setAttribute('opacity', 0.4 - 0.2 * u);
+        const u = suave(t) * ate; const p = ponto(de, c, tx, ty, u);
+        porBola(p.x, p.y, s0 + (0.45 - s0) * u, u * 600);
+        sombra.setAttribute('cx', de.x + (tx - de.x) * u); sombra.setAttribute('cy', de.y + 18 + (510 - de.y - 18) * u); sombra.setAttribute('rx', 22 * s0 - (22 * s0 - 10) * u); sombra.setAttribute('opacity', 0.4 - 0.2 * u);
       });
     };
     const golFeito = (tx, ty) => {
@@ -871,15 +921,57 @@ function jogarMomento(m, aoDecidir) {
     };
     const rebote = (x0, y0, lado, alto = false) => animar(520, (t) => {
       const x = x0 + lado * 130 * t, y = y0 + (alto ? -90 * t : 140 * t * t - 40 * t);
-      bola.setAttribute('transform', `translate(${x} ${y}) scale(.45) rotate(${t * 720})`);
+      porBola(x, y, 0.45, t * 720);
       if (alto) bola.setAttribute('opacity', 1 - t);
     });
+    // Como termina a finalização. O goleiro só evita o gol se segurar ou espalmar;
+    // a bola pode bater na trave e entrar, ou raspar nele e entrar.
+    const GOLS = ['gol', 'gol-trave', 'gol-raspao'];
+    const PEGOU = ['segurou', 'espalmou', 'gol-raspao'];
+    const finalizacao = async (r, alvo, { de = BOLA0, arco, gkPara = null, chuteDur = 460 } = {}) => {
+      const tx = alvo.x, ty = alvo.y; const lado = alvo.lado || (tx < 200 ? -1 : 1);
+      const poste = lado < 0 ? 66 : 334; const op = { de, arco, dur: chuteDur };
+      if (PEGOU.includes(r)) mergulho(tx, ty, 1.05);
+      else if (gkPara) mergulho(gkPara.x, gkPara.y);
+      else mergulho(gkX0, 500, 0.6);
+      switch (r) {
+        case 'gol': await chute(tx, ty, op); golFeito(tx, ty); return 'Gooool!';
+        case 'gol-trave':
+          await chute(poste, ty, op);
+          await animar(240, (t) => porBola(poste - lado * 40 * t, ty + 22 * t, 0.45, 600 + t * 300));
+          golFeito(poste - lado * 40, ty + 22); return 'Na trave… e entrou!';
+        case 'gol-raspao':
+          await chute(tx, ty, op);
+          await animar(220, (t) => porBola(tx - lado * 22 * t, ty + 26 * t, 0.45, 600 + t * 200));
+          golFeito(tx - lado * 22, ty + 26); return 'Raspou no goleiro e entrou!';
+        case 'segurou':
+          await chute(tx, ty, op);
+          await animar(240, (t) => porBola(tx + (gkX0 - tx) * 0.12 * t, ty + 10 * t, 0.45 - 0.05 * t, 600));
+          return 'Segurou firme!';
+        case 'espalmou': await chute(tx, ty, op); await rebote(tx, ty, lado * 0.6, true); return 'Espalmou!';
+        case 'trave': await chute(poste, ty, op); await rebote(poste, ty, lado); return 'Na trave!';
+        case 'fora': { const fx = lado < 0 ? 40 : 360; await chute(fx, ty, op); await rebote(fx, ty, lado * 0.5, true); return 'Pra fora!'; }
+        case 'cima': await chute(tx, 350, op); await rebote(tx, 350, lado * 0.3, true); return 'Por cima!';
+        default: return '';
+      }
+    };
+    const sorte = Math.random;
+    const bonus = limitar((m.ovr - 80) * 0.01, -0.1, 0.1);
+    // Goleiro alcançou? Se sim: segura, espalma ou a bola raspa nele e entra.
+    const goleiroPega = (alcance, fraco) => {
+      if (sorte() >= alcance) return null;
+      if (sorte() < (fraco ? 0.06 : 0.15)) return 'gol-raspao';
+      return sorte() < (fraco ? 0.75 : 0.4) ? 'segurou' : 'espalmou';
+    };
+    const golLimpo = (lado) => (lado && sorte() < 0.1 ? 'gol-trave' : 'gol');
+    const ladoGk = (l) => (l === 0 ? null : { x: l < 0 ? 106 : 294, y: 450 });
+
     if (defesa) {
       q('.alvos').style.display = 'none';
       const lado = Math.floor(Math.random() * 3);
       const acerto = Math.min(0.85, 0.45 + Math.max(0, m.ovr - 70) * 0.015 + (m.facil ? 0.12 : 0));
       const mostrado = Math.random() < acerto ? lado : [0, 1, 2].filter((v) => v !== lado)[Math.floor(Math.random() * 2)];
-      const janela = m.facil ? 2000 : 1400;
+      const janela = Math.max(1100, (m.facil ? 2000 : 1500) * (1 - 0.25 * pressao));
       let escolhido = null;
       setTimeout(() => {
         dizer(`O batedor olha para <em>${['a esquerda', 'o meio', 'a direita'][mostrado]}</em>…`);
@@ -887,114 +979,192 @@ function jogarMomento(m, aoDecidir) {
         const crono = q('#crono'); crono.style.transition = `transform ${janela}ms linear`; requestAnimationFrame(() => { crono.style.transform = 'scaleX(0)'; });
         const decide = async (l) => {
           if (escolhido !== null) return; escolhido = l;
-          const ax = [106, 200, 294][lado];
-          mergulho([110, 200, 290][l], l === 1 ? 480 : 430);
-          await chute(ax, l === lado ? 440 : 420, 0, 380);
-          if (l === lado) { await rebote(ax, 440, ax < 200 ? -1 : 1); fim(true, 'Defendeu!'); }
-          else if (Math.random() < 0.08) { await rebote(ax, 420, ax < 200 ? -1 : 1, true); fim(true, 'Pra fora!'); }
-          else { golFeito(ax, 420); fim(false, 'Gol deles…'); }
+          q('#lados').style.visibility = 'hidden';
+          const alvo = { x: [106, 200, 294][lado], y: lado === 1 ? 470 : 432, lado: [-1, 0, 1][lado] };
+          let r;
+          if (l === lado) r = sorte() < 0.12 ? 'gol-raspao' : sorte() < 0.5 ? 'segurou' : 'espalmou';
+          else r = sorte() < 0.08 ? 'trave' : golLimpo(alvo.lado);
+          const texto = await finalizacao(r, alvo, { gkPara: { x: [110, 200, 290][l], y: l === 1 ? 480 : 430 } });
+          const ok = !GOLS.includes(r);
+          fim(ok, ok ? (r === 'trave' ? 'Na trave! Salvo!' : texto) : r === 'gol-raspao' ? 'Tocou, mas entrou…' : 'Gol deles…');
         };
         el.querySelectorAll('#lados button').forEach((b) => { b.onclick = () => decide(Number(b.dataset.l)); });
         setTimeout(() => decide(1), janela);
       }, 1100);
       return;
     }
-    // Cobrança: escolher o canto, (na falta) o efeito, e parar a força na faixa certa.
-    const zona = falta ? (() => { const c = 0.5 + (distancia - 18) / 9.5 * 0.25; const w = m.facil ? 0.15 : 0.11; return [c - w, c + w]; })() : [m.facil ? 0.5 : 0.55, m.facil ? 0.88 : 0.85];
-    q('#zona').style.cssText = `left:${zona[0] * 100}%;width:${(zona[1] - zona[0]) * 100}%`;
+
+    // Barra: faixa certa para cada lance, menor e mais nervosa quando a pressão sobe.
+    const faixa = (c, w) => { const ww = w * (m.facil ? 1.3 : 1) * (1 - 0.3 * pressao); return [c - ww, c + ww]; };
+    const ZONAS = { penalti: faixa(0.7, 0.16), falta: faixa(0.5 + (distancia - 18) / 9.5 * 0.25, 0.11), cara: faixa(0.5, 0.15), cabeca: faixa(0.72, 0.09), carrinho: faixa(0.66, 0.09), passe: faixa(0.5, 0.15) };
+    let zona = ZONAS[tipo];
+    const mostrarZona = () => { q('#zona').style.cssText = `left:${zona[0] * 100}%;width:${(zona[1] - zona[0]) * 100}%`; };
+    mostrarZona();
     const marca = q('#marca');
-    const periodo = (1.5 + Math.max(0, m.ovr - 60) * 0.03) * (m.facil ? 1.35 : 1);
-    let alvo = null; let curva = 0; let vivo = true; let forca = 0;
+    const periodo = (1.5 + Math.max(0, m.ovr - 60) * 0.03) * (m.facil ? 1.35 : 1) / (1 + 0.45 * pressao);
+    const duracao = (2.4 + Math.max(0, m.ovr - 60) * 0.025) * (m.facil ? 1.2 : 1) / (1 + 0.35 * pressao);
+    const tremor = (t) => 0.045 * pressao * (Math.sin(t * 17) + 0.6 * Math.sin(t * 41));
+    let alvo = null; let vivo = true; let forca = 0; let inicio = varredura ? null : performance.now(); let acabou = false;
     const t0 = performance.now();
+    const passo = {};
     const pulso = (agora) => {
       if (!vivo) return;
-      const f = (((agora - t0) / 1000) / periodo) % 1;
-      forca = f < 0.5 ? f * 2 : 2 - f * 2;
-      marca.style.left = `${forca * 100}%`;
+      const seg2 = (agora - t0) / 1000;
+      if (!varredura) {
+        const f = (seg2 / periodo) % 1;
+        forca = limitar((f < 0.5 ? f * 2 : 2 - f * 2) + tremor(seg2), 0, 1);
+      } else if (inicio !== null) {
+        const u = (agora - inicio) / 1000 / duracao;
+        forca = limitar(u + tremor(seg2) * 0.6, 0, 1.1);
+        passo.varre?.(u);
+        if (u >= 1.08 && !acabou) { acabou = true; resolver(1.1); }
+      }
+      marca.style.left = `${limitar(forca, 0, 1) * 100}%`;
       requestAnimationFrame(pulso);
     };
     requestAnimationFrame(pulso);
     const desenharTraj = () => {
       if (!alvo) return;
-      const c = caminho(alvo.x, alvo.y, curva);
-      traj.setAttribute('d', `M${BOLA0.x} ${BOLA0.y - 14} Q${c.cx} ${c.cy} ${alvo.x} ${alvo.y}`);
+      const de = cabeca ? CABECA : BOLA0;
+      const c = caminho(de, alvo.x, passe ? alvo.y + 52 : alvo.y, passe ? 30 : ARCO[tipo] ?? 20);
+      traj.setAttribute('d', `M${de.x} ${de.y - 14} Q${c.cx} ${c.cy} ${alvo.x} ${passe ? alvo.y + 46 : alvo.y}`);
       traj.setAttribute('opacity', 0.95);
     };
+    // Cabeceio: o escanteio só sai depois de escolher o canto; a bola cruza a área enquanto a marca corre.
+    const CABECA = { x: 206, y: 538 };
+    if (cabeca) {
+      porBola(-190, 500, 0.4); sombra.setAttribute('opacity', 0); anel.setAttribute('opacity', 0);
+      passo.varre = (u) => {
+        const k = Math.min(u / 0.72, 1.4);
+        const x = -190 + (CABECA.x + 190) * k, y = 500 + (CABECA.y - 500) * k - Math.sin(Math.min(k, 1) * Math.PI) * 70;
+        porBola(x, y, 0.4 + 0.24 * Math.min(k, 1), u * 500);
+      };
+    }
+    // Carrinho: o atacante vem com a bola; seu zagueiro espera do lado.
+    const atac = q('#atacante'), zag = q('#zagueiro');
+    const posAtac = (u) => ({ x: 200 + Math.sin(u * 5) * 8, y: 676 - 96 * Math.min(u, 1.1) });
+    if (carrinho) {
+      sombra.setAttribute('opacity', 0); anel.setAttribute('opacity', 0);
+      const pA = posAtac(0); atac.setAttribute('transform', `translate(${pA.x} ${pA.y})`); porBola(pA.x + 14, pA.y - 2, 0.62);
+      passo.varre = (u) => { const p = posAtac(u); atac.setAttribute('transform', `translate(${p.x} ${p.y})`); porBola(p.x + 14, p.y - 2, 0.62, u * 900); };
+      setTimeout(() => { if (vivo) { inicio = performance.now(); dizer('Agora! Dê o <em>bote</em> quando a marca entrar na faixa.'); } }, 1000);
+    }
     const escolherAlvo = (i) => {
       alvo = alvos[i];
       el.querySelectorAll('.alvo').forEach((a) => a.classList.toggle('on', Number(a.dataset.a) === i));
       el.querySelectorAll('.alvo').forEach((a) => a.classList.toggle('off', Number(a.dataset.a) !== i));
+      if (passe) { const s = SIT_COMP[sits[i]]; zona = faixa(s.centro, s.zona); mostrarZona(); }
       desenharTraj(); vibrar(10);
-      dizer(falta ? 'Ajuste o <em>efeito</em> e pare a <em>força</em> na faixa marcada.' : 'Agora pare a <em>força</em> na faixa marcada e chute!');
+      if (cabeca && inicio === null) { inicio = performance.now(); dizer('Lá vem o cruzamento! <em>Cabeceie</em> quando a marca entrar na faixa.'); }
+      else if (!cabeca) dizer(passe ? `Passe para o camisa ${[9, 10, 11][i]}: pare a <em>força</em> na faixa marcada.` : 'Agora pare a <em>força</em> na faixa marcada e chute!');
     };
-    const ROT_CURVA = { '-2': 'Forte para a esquerda', '-1': 'Leve para a esquerda', 0: 'Sem efeito', 1: 'Leve para a direita', 2: 'Forte para a direita' };
-    const mudarCurva = (d) => {
-      const nova = limitar(curva + d, -2, 2); if (nova === curva) return;
-      curva = nova; q('#curva-rot').textContent = ROT_CURVA[curva]; q('#curva-bol').style.setProperty('--giro', `${curva * 40}deg`);
-      desenharTraj(); vibrar(8);
-    };
-    if (falta) el.querySelectorAll('.ctl button').forEach((b) => { b.onclick = () => mudarCurva(Number(b.dataset.c)); });
-    // Toque perto de um canto escolhe o alvo; na falta, deslizar de lado muda o efeito.
     const pontoCena = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
-    let arrasto = null;
-    svg.addEventListener('pointerdown', (e) => { arrasto = { x: e.clientX, passos: 0 }; });
-    svg.addEventListener('pointermove', (e) => {
-      if (!arrasto || !falta || !vivo) return;
-      const passos = Math.trunc((e.clientX - arrasto.x) / 34);
-      if (passos !== arrasto.passos) { mudarCurva(passos - arrasto.passos); arrasto.passos = passos; }
-    });
     svg.addEventListener('pointerup', (e) => {
-      const moveu = arrasto && Math.abs(e.clientX - arrasto.x) > 12; arrasto = null;
-      if (moveu || !vivo) return;
+      if (!vivo || !alvos.length) return;
       const p = pontoCena(e);
       let melhor = -1, dist = 1e9;
       alvos.forEach((a, i) => { const d = Math.hypot(a.x - p.x, a.y - p.y); if (d < dist) { dist = d; melhor = i; } });
       if (melhor >= 0 && dist < 120) escolherAlvo(melhor);
     });
-    const sorte = Math.random;
-    const chutar = async () => {
-      if (!vivo || performance.now() - t0 < 300) return;
-      if (!alvo) { dizer('Toque num <em>canto do gol</em> primeiro.'); el.querySelector('.alvos').classList.add('chama'); setTimeout(() => el.querySelector('.alvos')?.classList.remove('chama'), 900); vibrar(30); return; }
-      vivo = false;
-      const p = forca; q('#chutar').disabled = true; dizer('');
-      el.querySelectorAll('.alvo').forEach((a) => a.classList.add('off'));
-      const naFaixa = p >= zona[0] && p <= zona[1];
-      const bonus = limitar((m.ovr - 80) * 0.01, -0.1, 0.1);
-      let r;
-      if (!falta) {
+    // Resultado de cada tipo de lance a partir da força (ou do tempo) p.
+    const resolver = async (p) => {
+      vivo = false; q('#chutar').disabled = true; dizer('');
+      el.querySelectorAll('.alvo').forEach((a) => { if (!(passe && a.classList.contains('on'))) a.classList.add('off'); });
+      traj.setAttribute('opacity', 0);
+      const dentro = p >= zona[0] && p <= zona[1];
+      const acima = p - zona[1], abaixo = zona[0] - p;
+      const erro = dentro ? 0 : Math.max(acima, abaixo);
+      let r, ok, texto;
+      if (tipo === 'penalti') {
         const gkLado = sorte() < 0.45 ? -1 : sorte() < 0.82 ? 1 : 0;
-        if (alvo.alto && p > zona[1] + 0.06) r = 'cima';
-        else if (!alvo.alto && p > zona[1] + 0.1) r = sorte() < 0.5 ? 'trave' : 'fora';
-        else if (p < 0.3) r = gkLado === alvo.lado || gkLado === 0 || sorte() < 0.6 ? 'defendeu' : 'gol';
-        else if (gkLado === alvo.lado) r = sorte() < (alvo.alto ? 0.5 : 0.75) * (naFaixa ? 1 : 1.3) - bonus ? 'defendeu' : 'gol';
-        else r = 'gol';
-        const mergulhaX = gkLado === 0 ? 200 : gkLado < 0 ? 106 : 294;
-        mergulho(r === 'defendeu' ? alvo.x : mergulhaX, alvo.y);
-      } else {
+        if (alvo.alto && acima > 0.06) r = 'cima';
+        else if (!alvo.alto && acima > 0.1) r = sorte() < 0.5 ? 'trave' : 'fora';
+        else if (acima > 0.02 && sorte() < 0.4) r = sorte() < 0.45 ? 'gol-trave' : 'trave';
+        else r = goleiroPega(gkLado === alvo.lado ? (alvo.alto ? 0.5 : 0.75) * (dentro ? 1 : 1.25) - bonus : abaixo > 0.12 ? 0.45 : 0.03, abaixo > 0.12) || golLimpo(alvo.lado);
+        texto = await finalizacao(r, alvo, { gkPara: ladoGk(gkLado) });
+      } else if (falta) {
         const atras = alvo.lado === ladoBarreira;
-        const efeito = curva * alvo.lado;
-        if (p > zona[1] + 0.04) r = 'cima';
-        else if (atras && (efeito <= 0 || p < zona[0])) r = 'barreira';
-        else if (atras) r = efeito === 2 && p > zona[1] - 0.03 && sorte() < 0.25 ? 'fora' : sorte() < (efeito === 2 ? 0.85 : 0.7) + bonus ? 'gol' : 'defendeu';
-        else if (p < zona[0]) r = 'defendeu';
-        else r = sorte() < 0.3 + 0.12 * Math.abs(curva) + bonus ? 'gol' : 'defendeu';
-        if (r === 'gol' || r === 'defendeu') setTimeout(() => mergulho(r === 'defendeu' ? alvo.x : gkX0 + (alvo.x - gkX0) * 0.45, alvo.y, 0.8), 180);
+        if (acima > 0.05) r = 'cima';
+        else if (atras && (abaixo > 0 || (!alvo.alto && sorte() < 0.8))) r = 'barreira';
+        else if (acima > 0.01 && sorte() < 0.4) r = sorte() < 0.45 ? 'gol-trave' : 'trave';
+        else r = goleiroPega(atras ? (alvo.alto ? 0.3 : 0.4) - bonus : (alvo.alto ? 0.5 : 0.68) * (dentro ? 1 : 1.25) - bonus, abaixo > 0.1) || golLimpo(alvo.lado);
+        if (r === 'barreira') {
+          const xb = ladoBarreira > 0 ? 240 : 160;
+          await chute(xb, 540, { dur: 420, ate: 0.62 }); await rebote(xb, 548, -ladoBarreira); texto = 'Na barreira!';
+        } else texto = await finalizacao(r, alvo, { gkPara: { x: alvo.x * 0.45 + gkX0 * 0.55, y: alvo.y + 20 } });
+      } else if (cara) {
+        const gkLado = sorte() < 0.7 ? (sorte() < 0.5 ? -1 : 1) : 0;
+        // O goleiro sai do gol e fecha o ângulo.
+        animar(260, (t) => gkG.setAttribute('transform', `translate(${gkX0} ${510 + 26 * t}) scale(${1 + 0.12 * t})`));
+        if (alvo.cavadinha) r = acima > 0.04 ? 'cima' : abaixo > 0.05 || gkLado === 0 ? 'segurou' : 'gol';
+        else if (acima > 0.1) r = sorte() < 0.5 ? 'trave' : 'fora';
+        else r = goleiroPega(gkLado === alvo.lado ? 0.6 * (dentro ? 1 : 1.25) - bonus : gkLado === 0 ? 0.35 : 0.05, abaixo > 0.12) || golLimpo(alvo.lado);
+        texto = await finalizacao(r, alvo, { arco: alvo.cavadinha ? 120 : 14, chuteDur: alvo.cavadinha ? 640 : 420, gkPara: ladoGk(gkLado) });
+      } else if (cabeca) {
+        const gkLado = sorte() < 0.5 ? -1 : 1;
+        const cab = q('#cabeceador');
+        animar(220, (t) => cab.setAttribute('transform', `translate(206 ${610 - 16 * Math.sin(Math.PI * t)}) scale(.8)`));
+        if (erro > 0.14) {
+          r = 'furou';
+          await animar(380, (t) => porBola(CABECA.x + 150 * t, CABECA.y + 30 * t, 0.64, 500 + t * 300)); texto = 'Não alcançou a bola…';
+        } else {
+          if (erro > 0) r = sorte() < 0.45 ? (alvo.alto ? 'cima' : 'fora') : goleiroPega(0.6, true) || golLimpo(alvo.lado);
+          else r = goleiroPega(gkLado === alvo.lado ? (alvo.alto ? 0.45 : 0.65) - bonus : 0.06, false) || golLimpo(alvo.lado);
+          texto = await finalizacao(r, alvo, { de: CABECA, arco: 8, chuteDur: 400, gkPara: ladoGk(gkLado) });
+        }
+      } else if (passe) {
+        const i = alvo.comp; const s = SIT_COMP[sits[i]]; const c = POS_COMP[i];
+        const pe = { x: c.x + 8, y: c.y - 4 };
+        if (erro > 0.1) {
+          r = 'cortou';
+          await chute((BOLA0.x + pe.x) / 2, (BOLA0.y + pe.y) / 2 - 10, { arco: 30, dur: 320 }); await rebote((BOLA0.x + pe.x) / 2, (BOLA0.y + pe.y) / 2, pe.x < 200 ? -1 : 1);
+          texto = p > zona[1] ? 'Passe forte demais…' : 'A zaga cortou…';
+        } else {
+          await chute(pe.x, pe.y, { arco: 30, dur: 420 });
+          const destino = CANTOS[Math.floor(sorte() * 4)];
+          const ch = s.chance * (erro > 0 ? 0.6 : 1) + bonus;
+          r = sorte() < ch ? (sorte() < 0.12 ? 'gol-trave' : sorte() < 0.15 ? 'gol-raspao' : 'gol') : ['segurou', 'espalmou', 'espalmou', 'fora', 'trave'][Math.floor(sorte() * 5)];
+          texto = await finalizacao(r, destino, { de: pe, arco: 16, chuteDur: 420, gkPara: ladoGk(destino.lado > 0 ? -1 : 1) });
+          if (GOLS.includes(r)) texto = `Assistência! ${texto}`;
+        }
+      } else if (carrinho) {
+        const pA = posAtac(Math.min(p, 1.05));
+        const desliza = (x, y) => animar(300, (t) => zag.setAttribute('transform', `translate(${40 + (x - 40) * t} ${660 + (y - 660) * t}) rotate(${-72 * Math.min(1, t * 1.6)})`));
+        if (dentro) {
+          await desliza(pA.x - 10, pA.y + 4); await rebote(pA.x + 14, pA.y - 2, -1); r = 'desarme'; ok = true; texto = 'Desarmou!';
+        } else if (abaixo > 0 || p > 1.05) {
+          // Cedo (ou não foi): o atacante passa e finaliza contra o seu goleiro.
+          if (abaixo > 0) await desliza(pA.x - 70, pA.y + 20);
+          await animar(240, (t) => { atac.setAttribute('transform', `translate(${pA.x + 50 * t} ${pA.y - 20 * t})`); porBola(pA.x + 14 + 50 * t, pA.y - 22 * t, 0.62); });
+          const destino = CANTOS[Math.floor(sorte() * 4)];
+          r = goleiroPega(0.3 + bonus, false) || golLimpo(destino.lado);
+          const t2 = await finalizacao(r, destino, { de: { x: pA.x + 64, y: pA.y - 20 }, arco: 14, chuteDur: 380, gkPara: ladoGk(sorte() < 0.5 ? -1 : 1) });
+          ok = !GOLS.includes(r); texto = ok ? `Ele passou, mas o goleiro ${t2 === 'Segurou firme!' ? 'segurou' : t2 === 'Espalmou!' ? 'espalmou' : 'se salvou'}!` : 'Ele passou e marcou…';
+        } else {
+          // Tarde: pênalti contra.
+          await desliza(pA.x + 4, pA.y + 6);
+          dizer('Pênalti para eles…'); vibrar(120); await espera(700); dizer('');
+          atac.style.display = 'none'; zag.style.display = 'none';
+          porBola(BOLA0.x, 624, 1); BOLA0 = { x: 200, y: 624 };
+          const destino = CANTOS[Math.floor(sorte() * 4)];
+          r = goleiroPega(0.24 + bonus, false) || golLimpo(destino.lado);
+          await finalizacao(r, destino, { de: { x: 200, y: 624 }, gkPara: ladoGk(sorte() < 0.5 ? -1 : 1) });
+          ok = !GOLS.includes(r); texto = ok ? 'Pênalti, mas o goleiro pegou!' : 'Pênalti convertido…';
+        }
       }
-      const ladoFora = alvo.lado;
-      if (r === 'barreira') {
-        const xb = ladoBarreira > 0 ? 240 : 160;
-        await chute(xb, 540, 0, 420, 0.62); await rebote(xb, 548, -ladoBarreira); fim(false, 'Na barreira!');
-      } else if (r === 'cima') {
-        await chute(alvo.x, 352, curva, 460); await rebote(alvo.x, 352, ladoFora * 0.3, true); fim(false, 'Por cima!');
-      } else if (r === 'fora') {
-        const fx = ladoFora < 0 ? 44 : 356; await chute(fx, alvo.y, curva, 460); await rebote(fx, alvo.y, ladoFora * 0.5, true); fim(false, 'Pra fora!');
-      } else if (r === 'trave') {
-        const tx = ladoFora < 0 ? 66 : 334; await chute(tx, alvo.y, curva, 440); await rebote(tx, alvo.y, ladoFora); fim(false, 'Na trave!');
-      } else if (r === 'defendeu') {
-        await chute(alvo.x, alvo.y, curva, 460); await rebote(alvo.x, alvo.y, alvo.lado * 0.5); fim(false, 'Defendeu!');
-      } else {
-        await chute(alvo.x, alvo.y, curva, 460); golFeito(alvo.x, alvo.y); fim(true, 'Gooool!');
+      if (ok === undefined) ok = GOLS.includes(r);
+      fim(ok, texto);
+    };
+    const chutar = () => {
+      if (!vivo || performance.now() - t0 < 300) return;
+      if (carrinho && inicio === null) return;
+      if (alvos.length && !alvo) {
+        dizer(passe ? 'Toque num <em>companheiro</em> primeiro.' : 'Toque num <em>canto do gol</em> primeiro.');
+        el.querySelector('.alvos').classList.add('chama'); setTimeout(() => el.querySelector('.alvos')?.classList.remove('chama'), 900); vibrar(30); return;
       }
+      if (cabeca && inicio === null) return;
+      acabou = true;
+      resolver(forca);
     };
     q('#chutar').onclick = chutar;
   });
@@ -1036,8 +1206,8 @@ function temporadaHTML(t) {
     t.sel.torneio ? linhaComp(t.sel.torneio.nome, t.sel.torneio.fase, t.sel.torneio.campeao, t.sel.torneio.tipo, true) : '',
   ].join('');
   const pil = [...t.premios.map((p) => `<span class="pilula">${imgPremio(p)}${esc(p.nome.replace(/ \d{4}$/, ''))}${p.det ? ` · ${esc(p.det)}` : ''}</span>`)].join('');
-  const dest = [...(t.momentoResultado ? [{ bom: t.momentoResultado.venceu, texto: (() => { const r = t.momentoResultado; const jogo = !r.fase || r.fase === 'Final' ? 'a final' : 'o jogo'; return r.venceu ? `Você decidiu ${jogo} no lance decisivo.` : `O lance decisivo d${jogo} não saiu como você queria.`; })() }] : []),
-    ...t.destaques.map((x) => ({ bom: x.tipo === 'acesso' || x.tipo === 'estreia', ruim: x.tipo === 'lesao' || x.tipo === 'rebaixado', texto: x.texto }))]
+  const dest = [...(t.momentoResultado ? [{ bom: t.momentoResultado.venceu, texto: (() => { const r = t.momentoResultado; const jogo = !r.fase || r.fase === 'Final' ? 'a final' : 'o jogo'; if (r.rival) return r.venceu ? `Você venceu o duelo com ${r.rival.nome} no lance decisivo.` : `${r.rival.nome} levou a melhor no lance decisivo.`; return r.venceu ? `Você decidiu ${jogo} no lance decisivo.` : `O lance decisivo d${jogo} não saiu como você queria.`; })() }] : []),
+    ...t.destaques.map((x) => ({ bom: ['acesso', 'estreia', 'capitao', 'despedida'].includes(x.tipo), ruim: x.tipo === 'lesao' || x.tipo === 'rebaixado', texto: x.texto }))]
     .map((x) => `<div class="destaque ${x.bom ? 'bom' : x.ruim ? 'ruim' : ''}">${esc(x.texto)}</div>`).join('');
   return `<div class="bloco">
     <div class="mini-stats"><div><small>Jogos</small><b class="num">${t.jogos}</b></div>${colunas(st.jogador.pos).map((c) => `<div><small>${ROT_COL[c][1]}</small><b class="num">${t[c] || 0}</b></div>`).join('')}<div><small>OVR</small><b class="num ${d > 0 ? 'mais' : d < 0 ? 'menos' : ''}">${t.ovrDepois}</b></div></div>
@@ -1108,6 +1278,8 @@ function duelo() {
   const eu = [v.premios.filter((p) => p.id === 'bola').length, v.trofeus.length, tot[c] || 0, Math.round(f.ovr)];
   const ele = [r.bolas, r.titulos, r[c] || 0, Math.round(r.ovr)];
   const rot = ['Bolas de Ouro', 'Títulos', ROT_COL[c][1], 'OVR atual'];
+  // Duelos em campo: lances decisivos contra o time dele.
+  if (st.duelos && mostradas >= st.temporadas.length) { eu.push(st.duelos.v); ele.push(st.duelos.d); rot.push('Duelos em campo'); }
   return `<div class="duelo"><div class="quem">${band(st.paisSelecao, 20)}<span>${esc(st.jogador.sobrenome)}</span></div><div class="rot">x</div><div class="quem">${band(r.pais, 20)}<span>${esc(abreviar(r.nome))}</span></div>
     ${rot.map((x, k) => `<div class="lado ${eu[k] > ele[k] ? 'ganha' : ''}"><b class="num">${eu[k]}</b></div><div class="rot">${x}</div><div class="lado ${ele[k] > eu[k] ? 'ganha' : ''}"><b class="num">${ele[k]}</b></div>`).join('')}</div>`;
 }

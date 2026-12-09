@@ -21,7 +21,12 @@ Simulador de carreira de futebol rápido, para celular. O jogador começa aos 16
 
 **O que o jogo tem de próprio:**
 - Um rival que corre a carreira ao lado do seu jogador.
-- Lances decisivos, pelo menos 3 por carreira (até os 20, 24 e 28 anos). Podem ser uma final, a última rodada (título, queda ou acesso) ou um confronto direto. Você mira o canto, escolhe o efeito na falta e para a força na faixa certa. Se for goleiro, defende o pênalti.
+- Lances decisivos, pelo menos 3 por carreira (até os 20, 24 e 28 anos). Podem ser uma final, a última rodada (título, queda ou acesso), um confronto direto ou o clássico contra o time do rival.
+- Cada posição tem o seu lance: atacante bate pênalti, falta, sai cara a cara ou cabeceia; meia escolhe o companheiro e acerta a força do passe; zagueiro dá o carrinho no tempo certo (cedo ele passa, tarde é pênalti); goleiro defende. O estilo escolhido muda quais lances aparecem.
+- O goleiro só evita o gol se segurar ou espalmar. A bola pode bater na trave e entrar, ou raspar nele e entrar.
+- Pressão: uma final de Copa do Mundo é mais difícil que um confronto direto. A faixa certa encolhe e a barra treme. Sangue frio alivia, a vaia do ex-clube piora.
+- Escolhas rápidas no meio do ciclo (jogar no sacrifício, treino extra, entrevista, rival provocando), com efeito na temporada.
+- Memória: 6 temporadas seguidas no clube viram braçadeira de capitão; quem sai cedo é vaiado no reencontro; aos 33 o clube da base faz uma proposta de despedida; o rival pode assinar com o seu clube.
 - Contratos com condição. A cláusula de desempenho dá +2 na briga por posição, mas o clube te negocia se você não virar titular. O contrato longo também dá +2, mas prende você na janela seguinte.
 - Bola de Ouro alcançável: cerca de 35% das carreiras bem jogadas ganham pelo menos uma.
 - Cartas de estilo no começo da carreira.
