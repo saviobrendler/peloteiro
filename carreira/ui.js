@@ -275,12 +275,12 @@ let cri = null;
 function novaCriacao(extra = {}) {
   tirarDocas(); document.documentElement.style.setProperty('--dock', '0px'); document.getElementById('aviso').classList.remove('on');
   const u = prefs.ultimo || {};
-  cri = { passo: 0, sobrenome: u.sobrenome || '', numero: u.numero || 10, pe: u.pe || 'D', pais: u.pais || null, pos: u.pos || null, traco: null, busca: '', modo: prefs.modo, ...extra };
+  cri = { passo: 0, sobrenome: u.sobrenome || '', numero: u.numero || 10, pe: u.pe || 'D', pais: u.pais || null, pos: u.pos || null, traco: null, origem: null, busca: '', modo: prefs.modo, ...extra };
   if (!cri.seed) cri.seed = 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
   telaCriacao();
 }
 function camisaCriacao(c) { return camisaDesenho('#f4f5f7', '#ffc940', 'liso', c.numero, c.sobrenome || 'SOBRENOME'); }
-const PASSOS = ['Quem é você?', 'Nacionalidade', 'Posição', 'Seu estilo'];
+const PASSOS = ['Quem é você?', 'Nacionalidade', 'Posição', 'Seu estilo', 'Sua origem'];
 function telaCriacao() {
   const c = cri;
   let corpo = ''; let pode = false; let rotulo = 'Continuar';
@@ -313,16 +313,21 @@ function telaCriacao() {
         <span class="lin" style="left:24%;right:24%;bottom:-2px;height:15%;border-radius:4px 4px 0 0"></span>
         ${Object.entries(POSICOES).map(([k, p]) => `<button class="pos-btn" style="left:${p.x}%;top:${p.y}%" data-acao="pos" data-p="${k}" aria-pressed="${c.pos === k}" aria-label="${p.nome}">${k}</button>`).join('')}</div>
       <p class="pos-legenda">${c.pos ? POSICOES[c.pos].nome : 'Toque numa posição'}</p>`;
+  } else if (c.passo === 4) {
+    pode = !!c.origem; rotulo = 'Começar carreira';
+    corpo = `<p class="sub">A sua história antes dos 16. Ela decide onde você começa e o que a imprensa espera de você.</p>
+      <div class="tracos">${Object.entries(M.ORIGENS).map(([k, o]) => `<button class="traco origem" data-acao="origem" data-o="${k}" aria-pressed="${c.origem === k}">${icone(o.icone, 'ic')}<span><b>${esc(o.nome)}</b><small>${esc(o.texto)}</small>
+        <span class="o-lista">${o.pros.map((x) => `<i class="o-mais">${esc(x)}</i>`).join('')}${o.contras.map((x) => `<i class="o-menos">${esc(x)}</i>`).join('')}</span>
+        <span class="o-exp e-${o.expectativa}">Expectativa ${esc(M.EXPECTATIVA[o.expectativa].toLowerCase())}</span></span></button>`).join('')}</div>`;
   } else {
-    pode = !!c.traco; rotulo = 'Começar carreira';
     if (c.traco && !M.tracosOferecidos(c.seed, c.pos).includes(c.traco)) c.traco = null;
     pode = !!c.traco;
     const ops = M.tracosOferecidos(c.seed, c.pos);
     corpo = `<p class="sub">Três estilos de ${esc(POSICOES[c.pos].nome.toLowerCase())}. Escolha um: ele vale para a carreira inteira.</p>
       <div class="tracos">${ops.map((k) => { const t = M.TRACOS[k]; return `<button class="traco" data-acao="traco" data-t="${k}" aria-pressed="${c.traco === k}">${icone(t.icone, 'ic')}<span><b>${t.nome}</b><small>${t.texto}</small></span></button>`; }).join('')}</div>`;
   }
-  app.innerHTML = `${topo(false)}<section class="criacao"><div class="progresso"><i style="width:${((c.passo + 1) / 4) * 100}%"></i></div><h2>${PASSOS[c.passo]}</h2>${corpo}</section>
-    <div class="barra-acao"><div><button class="btn btn-contorno" data-acao="${c.passo ? 'recuar' : 'voltar-capa'}">Voltar</button><button class="btn btn-primario" id="b-av" data-acao="${c.passo === 3 ? 'comecar' : 'avancar'}" ${pode ? '' : 'disabled'}>${rotulo}</button></div></div>`;
+  app.innerHTML = `${topo(false)}<section class="criacao"><div class="progresso"><i style="width:${((c.passo + 1) / PASSOS.length) * 100}%"></i></div><h2>${PASSOS[c.passo]}</h2>${corpo}</section>
+    <div class="barra-acao"><div><button class="btn btn-contorno" data-acao="${c.passo ? 'recuar' : 'voltar-capa'}">Voltar</button><button class="btn btn-primario" id="b-av" data-acao="${c.passo === PASSOS.length - 1 ? 'comecar' : 'avancar'}" ${pode ? '' : 'disabled'}>${rotulo}</button></div></div>`;
   window.scrollTo(0, 0);
   const inp = $('#sobrenome');
   if (inp) {
@@ -342,7 +347,7 @@ function comecar() {
   const c = cri;
   prefs.ultimo = { sobrenome: c.sobrenome, numero: c.numero, pe: c.pe, pais: c.pais, pos: c.pos };
   gravar(CH.prefs, prefs);
-  st = M.novaCarreira({ sobrenome: c.sobrenome, numero: c.numero, pe: c.pe, pais: c.pais, pos: c.pos, modo: c.modo, seed: c.seed, traco: c.traco });
+  st = M.novaCarreira({ sobrenome: c.sobrenome, numero: c.numero, pe: c.pe, pais: c.pais, pos: c.pos, modo: c.modo, seed: c.seed, traco: c.traco, origem: c.origem });
   st.ui = { dia: c.dia ? hoje() : null, desafio: !!c.desafio };
   mostradas = 0;
   salvar();
@@ -354,8 +359,13 @@ function fotoDe(n) {
   // Estado do jogador depois das n primeiras temporadas (para acompanhar a revelação).
   if (!n) { const t = st.temporadas[0]; const o = t ? Math.round(t.ovrAntes) : Math.round(st.jogador.ovr); return { ovr: o, idade: 16, clube: st.clube, valor: M.valorMercado(o, 16), rival: null }; }
   const t = st.temporadas[n - 1];
-  return { ovr: t.ovrDepois, idade: t.idade + 1, clube: n === st.temporadas.length ? st.clube : t.clube, valor: t.valor, rival: t.rival };
+  const clube = n === st.temporadas.length ? st.clube : t.clube;
+  // Laço com a torcida do clube atual, como estava depois da última temporada mostrada.
+  const ult = [...st.temporadas.slice(0, n)].reverse().find((x) => x.clube === clube);
+  const torcida = ult && ult.torcida && ult.torcida !== 'traidor' ? ult.torcida : null;
+  return { ovr: t.ovrDepois, idade: t.idade + 1, clube, valor: t.valor, rival: t.rival, torcida, capitao: torcida && ['idolo', 'lenda'].includes(torcida) && (st.capitaes || []).includes(clube) };
 }
+const ROT_TORCIDA = { querido: 'Querido', idolo: 'Ídolo', lenda: 'Lenda' };
 let ovrNoTile = null;
 function jogadorHTML(f) {
   const j = st.jogador;
@@ -370,7 +380,7 @@ function jogadorHTML(f) {
       <div class="carta-info">
         <b class="carta-nome">${esc(j.sobrenome)}</b>
         <span class="carta-clube">${f.clube ? escudo(f.clube, 20) + `<span>${esc(M.CLUBES[f.clube].nome)}</span>` : '<span>Sem clube</span>'}</span>
-        <span class="carta-dados">${f.idade} anos · ${valor(f.valor)}</span>
+        <span class="carta-dados">${f.idade} anos · ${valor(f.valor)}${f.torcida ? `<span class="tc tc-${f.torcida}">${f.capitao ? 'Capitão · ' : ''}${ROT_TORCIDA[f.torcida]}</span>` : ''}</span>
         ${M.TRACOS[j.traco] ? `<span class="carta-estilo">${icone(M.TRACOS[j.traco].icone, 'ico-mini')}${esc(M.TRACOS[j.traco].nome)}</span>` : ''}
         <button class="carta-teto" data-acao="ajuda-teto" aria-label="Teto: até onde o seu OVR pode chegar. Toque para saber mais."><small>Teto</small><i class="trilho"><i class="faixa-teto" style="left:${x(teto.min)}%;width:${Math.max(2, x(teto.max) - x(teto.min))}%"></i><i class="atual" style="left:${x(f.ovr)}%"></i></i><b class="num">${teto.min === teto.max ? teto.max : `${teto.min}–${teto.max}`}</b><i class="ajuda" aria-hidden="true">?</i></button>
       </div>
@@ -397,7 +407,7 @@ function linhaBloco(idade, idxs, nova) {
     <span class="q-clube"><span class="q-esc">${escudo(t0.clube, 22)}${marcas}</span><span class="q-nome"><b>${esc(M.CLUBES[t0.clube].nome)}</b><small class="papel-chip p-${papel}">${M.PAPEIS[papel].curto}</small></span><span class="tr">${tr}</span></span>
     <span class="ovr-pill num ${nivel(Math.round(t0.ovrAntes))}">${Math.round(t0.ovrAntes)}</span>${n(soma((t) => t.jogos))}${cols.map((c) => n(soma((t) => t[c] || 0))).join('')}</button>`;
 }
-const AVISOS = { estreia: 'Convocado!', acesso: 'Acesso!', lesao: 'Lesão', rebaixado: 'Rebaixamento', capitao: 'Capitão!', rival: 'Rival no vestiário', despedida: 'De volta para casa' };
+const AVISOS = { estreia: 'Convocado!', acesso: 'Acesso!', lesao: 'Lesão', rebaixado: 'Rebaixamento', capitao: 'Capitão!', idolo: 'Ídolo!', lenda: 'Lenda do clube!', rival: 'Rival no vestiário', despedida: 'De volta para casa' };
 function textoEspera() {
   if (st.momento) return st.momento.fase && st.momento.fase !== 'Final' ? 'Jogo decisivo…' : 'Final decisiva…';
   const d = st.decisao;
@@ -511,6 +521,7 @@ async function revelar() {
     const t = st.temporadas[i];
     anunciar(t);
     for (const d of t.destaques) if (AVISOS[d.tipo]) aviso(AVISOS[d.tipo], d.texto, 2600);
+    if (t.manchete?.forte && !t.destaques.some((d) => AVISOS[d.tipo])) aviso('Manchete', t.manchete.texto, 3000);
     await espera(prefs.veloc === 'rapido' ? 380 : 750);
     if (minha !== corrida) return false;
     await festa(t);
@@ -548,6 +559,15 @@ async function fluxo() {
 
 // ---------- decisão ----------
 const NOME_PAPEL = { titular: 'Titular', rotacao: 'Rotação', opcao: 'Banco', reserva: 'Fora dos planos' };
+// O que a torcida lembra de você naquele clube (ou do rival dele).
+function memoriaOferta(o) {
+  if (o.tipo === 'ficar') return null;
+  const c = (o.chips || []).find((x) => /^Rival do |^Torcida te odeia|^Volta do ídolo/.test(x.t));
+  if (!c) return null;
+  if (c.t.startsWith('Rival do ')) { const nome = c.t.slice(9); return { t: c.t, cls: 'c-rival', aviso: `Arquirrival do ${nome}: a torcida do ${nome} e a imprensa vão te chamar de traidor.` }; }
+  if (c.t.startsWith('Torcida')) return { t: c.t, cls: 'c-rival', aviso: 'Você traiu essa torcida. Ela não esqueceu.' };
+  return { t: c.t, cls: 'c-volta', aviso: 'A torcida te espera de braços abertos.' };
+}
 function barrasOferta(o) {
   const p = o.perfil || M.perfilOferta(st, o.clube);
   const barra = (rot, v, cls) => `<span class="br"><small>${rot}</small><i><i class="${cls}" style="width:${Math.max(8, v)}%"></i></i></span>`;
@@ -573,8 +593,8 @@ function mostrarDecisao() {
     const apos = d.opcoes.findIndex((o) => o.tipo === 'aposentar');
     // Só reserva a segunda linha quando algum cartão precisa dela, para todos ficarem alinhados sem sobrar espaço.
     const extras = [clubes.length > 3 ? 'muitas' : '', clubes.some(([o]) => o.rotulo.length > 17) ? 'rot2' : '', clubes.some(([o]) => o.titulo.length > (clubes.length > 3 ? 14 : 10)) ? 'tit2' : '',
-      clubes.some(([o]) => M.infoClube(st, o.clube).ligaNome.length > 13) ? 'liga2' : '', clubes.some(([o]) => (o.perfil || M.perfilOferta(st, o.clube)).continental) ? 'tem-cont' : '', clubes.some(([o]) => o.contrato) ? 'tem-cond' : ''].join(' ');
-    corpo = `<div class="ofertas ${extras}">${clubes.map(([o, i]) => `<button class="oferta ${o.tipo === 'ficar' ? 'ficar' : ''}" data-acao="marcar-oferta" data-i="${i}" aria-pressed="false" data-conf="${esc(o.tipo === 'ficar' ? 'Continuar no clube' : `Assinar com ${o.titulo}`)}" data-cond="${o.contrato ? esc(`${M.CONTRATOS[o.contrato].titulo}: ${M.CONTRATOS[o.contrato].texto}`) : ''}"><span class="o-rot">${esc(o.rotulo)}</span><span class="o-tit">${esc(o.titulo)}</span>${escudo(o.clube, 48)}<span class="o-liga">${band(o.pais || M.infoClube(st, o.clube).pais, 16)}${esc(M.infoClube(st, o.clube).ligaNome)}</span>${barrasOferta(o)}<span class="o-cond ${o.contrato ? 'c-' + o.contrato : ''}">${o.contrato ? esc(M.CONTRATOS[o.contrato].chip) : '&nbsp;'}</span></button>`).join('')}</div>
+      clubes.some(([o]) => M.infoClube(st, o.clube).ligaNome.length > 13) ? 'liga2' : '', clubes.some(([o]) => (o.perfil || M.perfilOferta(st, o.clube)).continental) ? 'tem-cont' : '', clubes.some(([o]) => o.contrato || memoriaOferta(o)) ? 'tem-cond' : ''].join(' ');
+    corpo = `<div class="ofertas ${extras}">${clubes.map(([o, i]) => `<button class="oferta ${o.tipo === 'ficar' ? 'ficar' : ''}" data-acao="marcar-oferta" data-i="${i}" aria-pressed="false" data-conf="${esc(o.tipo === 'ficar' ? 'Continuar no clube' : `Assinar com ${o.titulo}`)}" data-cond="${o.contrato ? esc(`${M.CONTRATOS[o.contrato].titulo}: ${M.CONTRATOS[o.contrato].texto}`) : memoriaOferta(o) ? esc(memoriaOferta(o).aviso) : ''}"><span class="o-rot">${esc(o.rotulo)}</span><span class="o-tit">${esc(o.titulo)}</span>${escudo(o.clube, 48)}<span class="o-liga">${band(o.pais || M.infoClube(st, o.clube).pais, 16)}${esc(M.infoClube(st, o.clube).ligaNome)}</span>${barrasOferta(o)}<span class="o-cond ${o.contrato ? 'c-' + o.contrato : memoriaOferta(o) ? memoriaOferta(o).cls : ''}">${o.contrato ? esc(M.CONTRATOS[o.contrato].chip) : memoriaOferta(o) ? esc(memoriaOferta(o).t) : '&nbsp;'}</span></button>`).join('')}</div>
       <p class="cond-txt" hidden></p>
       <button class="btn btn-ouro assinar" data-acao="confirmar-oferta" disabled>Toque num clube para escolher</button>
       `;
@@ -1207,9 +1227,9 @@ function temporadaHTML(t) {
   ].join('');
   const pil = [...t.premios.map((p) => `<span class="pilula">${imgPremio(p)}${esc(p.nome.replace(/ \d{4}$/, ''))}${p.det ? ` · ${esc(p.det)}` : ''}</span>`)].join('');
   const dest = [...(t.momentoResultado ? [{ bom: t.momentoResultado.venceu, texto: (() => { const r = t.momentoResultado; const jogo = !r.fase || r.fase === 'Final' ? 'a final' : 'o jogo'; if (r.rival) return r.venceu ? `Você venceu o duelo com ${r.rival.nome} no lance decisivo.` : `${r.rival.nome} levou a melhor no lance decisivo.`; return r.venceu ? `Você decidiu ${jogo} no lance decisivo.` : `O lance decisivo d${jogo} não saiu como você queria.`; })() }] : []),
-    ...t.destaques.map((x) => ({ bom: ['acesso', 'estreia', 'capitao', 'despedida'].includes(x.tipo), ruim: x.tipo === 'lesao' || x.tipo === 'rebaixado', texto: x.texto }))]
+    ...t.destaques.map((x) => ({ bom: ['acesso', 'estreia', 'capitao', 'idolo', 'lenda', 'despedida'].includes(x.tipo), ruim: x.tipo === 'lesao' || x.tipo === 'rebaixado', texto: x.texto }))]
     .map((x) => `<div class="destaque ${x.bom ? 'bom' : x.ruim ? 'ruim' : ''}">${esc(x.texto)}</div>`).join('');
-  return `<div class="bloco">
+  return `<div class="bloco">${t.manchete ? `<div class="manchete m-${t.manchete.tom}"><small>Manchete</small><b>${esc(t.manchete.texto)}</b></div>` : ''}
     <div class="mini-stats"><div><small>Jogos</small><b class="num">${t.jogos}</b></div>${colunas(st.jogador.pos).map((c) => `<div><small>${ROT_COL[c][1]}</small><b class="num">${t[c] || 0}</b></div>`).join('')}<div><small>OVR</small><b class="num ${d > 0 ? 'mais' : d < 0 ? 'menos' : ''}">${t.ovrDepois}</b></div></div>
     <div class="comps">${comps}</div>${pil ? `<div class="pilulas">${pil}</div>` : ''}${dest}</div>`;
 }
@@ -1270,6 +1290,14 @@ function vitrineHTML() {
 function verVitrine() {
   const v = vitrineHTML();
   abrirFolha(`Vitrine <span class="sub" style="font-size:15px;font-stretch:100%;font-weight:600">${v.n} ${v.n === 1 ? 'título' : 'títulos'}</span>`, `${v.grade}<h4>Prêmios individuais</h4><div class="bloco">${v.premios}</div>`);
+}
+const ROT_LEGADO = { lenda: 'Lenda', idolo: 'Ídolo', querido: 'Querido', traidor: 'Traidor' };
+function imprensaHTML() {
+  const v = st.veredito || M.vereditoImprensa(st);
+  const leg = M.legadoTorcida(st).slice(0, 5);
+  const exp = M.EXPECTATIVA[M.expectativaDe(st)];
+  return `<div class="veredito v-${v.tom}"><small>Expectativa ${esc(exp.toLowerCase())}</small><b>${esc(v.titulo)}</b><span>${esc(v.texto)}</span><em class="num">${v.bom} ${v.bom === 1 ? 'manchete boa' : 'manchetes boas'} · ${v.ruim} ${v.ruim === 1 ? 'crítica' : 'críticas'}</em></div>
+    ${leg.length ? `<div class="legado">${leg.map((x) => `<div class="leg-linha">${escudo(x.id, 22)}<span>${esc(M.CLUBES[x.id].nome)}</span><b class="tc tc-${x.nivel}">${ROT_LEGADO[x.nivel]}${x.nivel === 'lenda' ? ` · camisa ${st.jogador.numero} aposentada` : ''}</b></div>`).join('')}</div>` : '<div class="vazio">Nenhuma torcida te adotou de verdade.</div>'}`;
 }
 function duelo() {
   const v = visivel(); const f = fotoDe(mostradas);
@@ -1343,10 +1371,11 @@ function telaFim() {
   const o = (n) => `style="order:${n}"`;
   app.innerHTML = `${topo(false)}<section class="fim">
     <div class="fim-a">
-      <div class="fim-cab ${nivelNota(n.nota)}" ${o(1)}><div><small>${esc(motivo)}</small><h2 style="font-size:${tamNome}px">${esc(j.sobrenome)}</h2><span class="faixa">${esc(n.faixa)}</span>${M.TRACOS[j.traco] ? `<div class="carta-estilo fim-estilo">${icone(M.TRACOS[j.traco].icone, 'ico-mini')}${esc(M.TRACOS[j.traco].nome)}</div>` : ''}${st.ui?.recorde ? '<div class="recorde">Novo recorde pessoal</div>' : ''}</div>
+      <div class="fim-cab ${nivelNota(n.nota)}" ${o(1)}><div><small>${esc(motivo)}</small><h2 style="font-size:${tamNome}px">${esc(j.sobrenome)}</h2><span class="faixa">${esc(n.faixa)}</span>${M.TRACOS[j.traco] ? `<div class="carta-estilo fim-estilo">${icone(M.TRACOS[j.traco].icone, 'ico-mini')}${esc(M.TRACOS[j.traco].nome)}</div>` : ''}${M.ORIGENS[j.origem] ? `<div class="carta-estilo fim-estilo fim-origem">${icone(M.ORIGENS[j.origem].icone, 'ico-mini')}${esc(M.ORIGENS[j.origem].nome)}</div>` : ''}${st.ui?.recorde ? '<div class="recorde">Novo recorde pessoal</div>' : ''}</div>
         <div class="nota-anel"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="anel-nota" cx="60" cy="60" r="52" fill="none" stroke="#ffc940" stroke-width="9" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ}" style="transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)"/></svg><div class="v"><b class="num" id="nota-v">0</b><small>nota</small></div></div></div>
       <div class="resumo-num" ${o(2)}><div><small>Jogos</small><b class="num">${tot.jogos}</b></div>${colunas(j.pos).map((c) => `<div><small>${ROT_COL[c][1]}</small><b class="num">${tot[c] || 0}</b></div>`).join('')}<div><small>Auge</small><b class="num">${n.pico}</b></div></div>
       <div class="secao" ${o(6)}><h4>Bola de Ouro na história</h4>${historiaBolaHTML(st.premios.filter((p) => p.id === 'bola').length)}</div>
+      <div class="secao" ${o(6)}><h4>Imprensa e torcidas</h4>${imprensaHTML()}</div>
       <div class="secao" ${o(6)}><h4>Você x seu rival</h4>${duelo()}</div>
       <button class="btn btn-primario" ${o(7)} data-acao="nova">Nova carreira</button>
       <div class="par-botoes" ${o(8)}><button class="btn btn-sec" data-acao="compartilhar">Compartilhar cartão</button><button class="btn btn-sec" data-acao="desafiar">Desafiar alguém</button></div>
@@ -1543,6 +1572,7 @@ const acoes = {
   pais: (d) => { cri.pais = d.p; vibrar(10); document.querySelectorAll('.pais').forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === cri.pais)); $('#b-av').disabled = false; },
   pos: (d) => { if (cri.pos !== d.p) cri.traco = null; cri.pos = d.p; vibrar(10); document.querySelectorAll('.pos-btn').forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === cri.pos)); $('.pos-legenda').textContent = POSICOES[cri.pos].nome; $('#b-av').disabled = false; },
   traco: (d) => { cri.traco = d.t; vibrar(10); document.querySelectorAll('.traco').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === cri.traco)); $('#b-av').disabled = false; },
+  origem: (d) => { cri.origem = d.o; vibrar(10); document.querySelectorAll('.origem').forEach((b) => b.setAttribute('aria-pressed', b.dataset.o === cri.origem)); $('#b-av').disabled = false; },
   comecar: () => comecar(),
   escolher: (d) => escolher(d.i),
   'marcar-oferta': (d, b) => {

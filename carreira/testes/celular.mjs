@@ -54,6 +54,10 @@ await foto('estilo'); await verificar('estilo');
 await tocar('.traco');
 await tocar('#b-av');
 await espera(600);
+await foto('origem'); await verificar('origem');
+await tocar(`[data-acao="origem"][data-o="${process.env.ORIGEM || 'varzea'}"]`);
+await tocar('#b-av');
+await espera(600);
 await foto('base'); await verificar('base');
 
 let decisoes = 0; let momentos = 0; let fotoTemp = false; let fotoEvento = false; let fotoFesta = false;

@@ -27,10 +27,10 @@ export const EVENTOS = [
   {
     id: 'rival', titulo: 'Proposta do maior rival', icone: 'raio', peso: 45,
     quando: (st, a) => a.clube().div === 1 && a.papel() === 'titular' && !!a.clubeRival(),
-    texto: (st, a) => `O ${a.nomeClube(a.clubeRival())} oferece o dobro do salário para você trocar de lado.`,
+    texto: (st, a) => (a.classicoNaLiga() ? `O ${a.nomeClube(a.clubeRival())}, arquirrival do ${a.clube().nome}, oferece o dobro do salário para você trocar de lado.` : `O ${a.nomeClube(a.clubeRival())} oferece o dobro do salário para você trocar de lado.`),
     opcoes: [
-      { rotulo: 'Trocar de lado', detalhe: 'Vai para o rival, e a torcida antiga não vai esquecer', aplicar: (a) => { const antigo = a.clube().id; a.mudarPara(a.clubeRival()); a.flag('traidor', antigo); return 'Assinou com o rival. Seu nome virou palavrão no antigo estádio.'; } },
-      { rotulo: 'Ficar e virar ídolo', detalhe: 'Time mais forte por 2 temporadas', aplicar: (a) => { a.efeito('titulo', 1.5, 2); a.flag('idolo', a.clube().id); return 'A torcida cantou seu nome por 90 minutos.'; } },
+      { rotulo: 'Trocar de lado', detalhe: 'Vai para o rival: a torcida antiga não esquece e a imprensa critica', aplicar: (a) => { const antigo = a.clube().id; a.mudarPara(a.clubeRival()); a.flag('traidor', antigo); return 'Assinou com o rival. Seu nome virou palavrão no antigo estádio.'; } },
+      { rotulo: 'Ficar e virar ídolo', detalhe: 'Time mais forte por 2 temporadas', aplicar: (a) => { a.efeito('titulo', 1.5, 2); a.idolatria(a.clube().id, 15); a.flag('idolo', a.clube().id); return 'A torcida cantou seu nome por 90 minutos.'; } },
     ],
   },
   {
@@ -44,7 +44,7 @@ export const EVENTOS = [
   },
   {
     id: 'volta-idolo', titulo: 'O ídolo pode voltar', icone: 'casa', peso: 150,
-    quando: (st, a) => typeof st.flags.idolo === 'string' && st.flags.idolo !== st.clube && st.jogador.idade >= 29,
+    quando: (st, a) => { if (st.jogador.idade < 29) return false; if (typeof st.flags.idolo !== 'string' || st.flags.idolo === st.clube) { const x = (st.idolos || []).find((id) => id !== st.clube && st.saidas[id] === 'idolo'); if (x) st.flags.idolo = x; } return typeof st.flags.idolo === 'string' && st.flags.idolo !== st.clube && (st.saidas || {})[st.flags.idolo] !== 'traidor'; },
     texto: (st, a) => `O ${a.nomeClube(st.flags.idolo)}, onde você virou ídolo, quer você de volta.`,
     opcoes: [
       { rotulo: 'Voltar para casa', detalhe: 'Festa no aeroporto e time mais forte por 2 temporadas', aplicar: (a, st) => { const id = a.flagValor('idolo'); a.mudarPara(id); a.efeito('titulo', 1.5, 2); a.flag('idolo', false); return 'Estádio lotado só para a apresentação.'; } },

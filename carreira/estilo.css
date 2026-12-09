@@ -766,6 +766,8 @@ button.carta-teto { width: 100%; min-height: 30px; text-align: left; grid-templa
 .cena .alvo.comp.off { opacity: .45; }
 .chip-rapida { display: inline-block; margin: 0 0 0 8px; vertical-align: 1px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--estrela); background: rgba(255,201,64,.12); }
 .oferta .o-cond.c-despedida { color: #0b0c10; background: #c6ff3d; }
+.oferta .o-cond.c-rival { color: #ff8a7a; box-shadow: inset 0 0 0 1px rgba(255,107,91,.6); }
+.oferta .o-cond.c-volta { color: #1a1405; background: var(--estrela); }
 @media (max-height: 700px) { .m-clima { font-size: 11px; padding: 3px 8px; } }
 @media (prefers-reduced-motion: reduce) { .barra.treme, .pr-4 { animation: none !important; } }
 .momento-topo h2.longo { font-size: clamp(24px, 7.4vw, 38px); }
@@ -774,3 +776,36 @@ button.carta-teto { width: 100%; min-height: 30px; text-align: left; grid-templa
 .momento .res-caixa { position: absolute; left: 0; right: 0; top: 33%; z-index: 3; display: grid; justify-items: center; gap: 8px; padding: 0 14px; pointer-events: none; }
 .momento .res-caixa .res, .momento .res-caixa .res-sub { position: static; line-height: 1; }
 .momento .res.longo { font-size: clamp(34px, 10.5vw, 60px); line-height: 1.02; text-wrap: balance; }
+
+/* ---------- origem, imprensa e torcidas ---------- */
+.origem { align-items: flex-start; }
+.origem .ic { margin-top: 2px; }
+.o-lista { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; }
+.o-lista i { font-style: normal; font-size: 13px; line-height: 1.35; padding-left: 16px; position: relative; color: #dfe3ea; }
+.o-lista i::before { position: absolute; left: 0; top: 0; font-weight: 900; }
+.o-mais::before { content: '+'; color: var(--menta); }
+.o-menos::before { content: '−'; color: var(--coral); }
+.o-exp { display: inline-block; margin-top: 9px; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.07); color: var(--sub); }
+.o-exp.e-alta { color: var(--coral); background: rgba(255,107,107,.12); }
+.o-exp.e-baixa { color: var(--menta); background: rgba(52,211,153,.12); }
+.tc { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; vertical-align: 1px; background: rgba(255,255,255,.08); color: #dfe3ea; }
+.tc-idolo { background: rgba(255,201,64,.16); color: var(--estrela); }
+.tc-lenda { background: linear-gradient(90deg, #ffc940, #ffe08a); color: #1a1405; }
+.tc-traidor { background: rgba(255,107,107,.14); color: var(--coral); }
+.manchete { margin: -2px 0 12px; padding: 10px 12px 11px; border-radius: 12px; background: #f1ede4; color: #16181d; border-left: 4px solid #9aa1ad; }
+.manchete small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #6b7280; margin-bottom: 3px; }
+.manchete b { display: block; font-family: Georgia, 'Times New Roman', serif; font-size: 16px; line-height: 1.25; font-weight: 700; }
+.manchete.m-bom { border-left-color: #10b981; }
+.manchete.m-ruim { border-left-color: #ef4444; }
+.veredito { display: grid; gap: 4px; padding: 14px 16px; border-radius: var(--r-l); background: var(--p1); border-left: 4px solid #9aa1ad; }
+.veredito small { font-size: 11.5px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: .08em; }
+.veredito b { font-size: 18px; }
+.veredito span { font-size: 14px; color: #dfe3ea; line-height: 1.4; }
+.veredito em { font-style: normal; font-size: 12.5px; color: var(--sub); }
+.veredito.v-bom { border-left-color: var(--menta); } .veredito.v-bom b { color: var(--menta); }
+.veredito.v-ruim { border-left-color: var(--coral); } .veredito.v-ruim b { color: var(--coral); }
+.legado { display: grid; gap: 6px; margin-top: 10px; }
+.leg-linha { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--p1); font-weight: 700; font-size: 14px; }
+.leg-linha span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.leg-linha .tc { margin: 0; white-space: nowrap; }
+@media (max-width: 380px) { .leg-linha { grid-template-columns: auto 1fr; } .leg-linha .tc { grid-column: 2; justify-self: start; } }

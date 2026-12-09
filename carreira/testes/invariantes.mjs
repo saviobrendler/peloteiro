@@ -14,7 +14,7 @@ for (const modo of ['normal', 'intensa', 'expressa']) {
     const seed = `inv-${modo}-${i}`;
     let st;
     try {
-      st = novaCarreira({ sobrenome: 'Teste', numero: 1 + (i % 99), pe: 'E', pais: paises[i % paises.length], pos: posicoes[i % posicoes.length], modo, seed, traco: ['matador', 'garcom', 'joia', 'tardio', 'aco', 'frio', 'midia', 'pavio', 'cria'][i % 9] });
+      st = novaCarreira({ sobrenome: 'Teste', numero: 1 + (i % 99), pe: 'E', pais: paises[i % paises.length], pos: posicoes[i % posicoes.length], modo, seed, traco: ['matador', 'garcom', 'joia', 'tardio', 'aco', 'frio', 'midia', 'pavio', 'cria'][i % 9], origem: ['filho', 'varzea', 'europa', 'bruto', null][i % 5] });
       let passos = 0;
       while (!st.fim && passos++ < 90) {
         if (st.momento) { st = resolverMomento(st, rnd() < 0.5); continue; }

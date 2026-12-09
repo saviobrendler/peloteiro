@@ -26,7 +26,11 @@ Simulador de carreira de futebol rápido, para celular. O jogador começa aos 16
 - O goleiro só evita o gol se segurar ou espalmar. A bola pode bater na trave e entrar, ou raspar nele e entrar.
 - Pressão: uma final de Copa do Mundo é mais difícil que um confronto direto. A faixa certa encolhe e a barra treme. Sangue frio alivia, a vaia do ex-clube piora.
 - Escolhas rápidas no meio do ciclo (jogar no sacrifício, treino extra, entrevista, rival provocando), com efeito na temporada.
-- Memória: 6 temporadas seguidas no clube viram braçadeira de capitão; quem sai cedo é vaiado no reencontro; aos 33 o clube da base faz uma proposta de despedida; o rival pode assinar com o seu clube.
+- Origem (último passo da criação): filho de ex-craque, revelado na várzea, academia na Europa ou talento bruto. Muda a base, a evolução, a pressão e a expectativa da imprensa. `node testes/origens.mjs` compara as quatro.
+- Imprensa: uma manchete por temporada, comparando o que você entregou com o que a sua origem prometia. Crítica com expectativa alta tira votos e aumenta a pressão do ano seguinte. No fim, o veredito da carreira.
+- Torcidas: idolatria de 0 a 100 por clube (minutos, títulos, lances, prêmios). Querido a partir de 35; ídolo a partir de 70, com 2 títulos (ou um continental) e 3 temporadas, e aí vem a braçadeira; lenda a partir de 95, com 6 títulos e 10 temporadas.
+- Clássicos reais (cerca de 75 duplas, em `motor.js`): ir para o rival de quem te viu jogar ou te amava vira traição, com manchete de "mercenário", vaia em todo reencontro e etiqueta de aviso na proposta. Jogar contra um ex-clube vira escolha rápida (comemorar ou não).
+- Memória: quem sai cedo é vaiado no reencontro; aos 33 o clube da base faz uma proposta de despedida; o rival pode assinar com o seu clube.
 - Contratos com condição. A cláusula de desempenho dá +2 na briga por posição, mas o clube te negocia se você não virar titular. O contrato longo também dá +2, mas prende você na janela seguinte.
 - Bola de Ouro alcançável: cerca de 35% das carreiras bem jogadas ganham pelo menos uma.
 - Cartas de estilo no começo da carreira.
