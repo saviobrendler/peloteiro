@@ -545,7 +545,20 @@ async function fluxo() {
     if (st.momento) {
       desenhar(); rolarParaAtual();
       // O resultado entra no estado salvo na hora: recarregar a página não repete o lance.
-      await jogarMomento(st.momento, (ok) => { st = M.resolverMomento(st, ok); salvar(); });
+      const m = st.momento;
+      // Pênalti e falta: você pode deixar para o cobrador oficial.
+      const quem = M.podeDeixar(m) ? await escolherCobranca(m) : 'bater';
+      if (minha !== corrida) return;
+      if (quem === 'bater') {
+        // Primeira vez deste tipo de lance neste aparelho: um treino que não vale nada.
+        prefs.treinos = prefs.treinos || [];
+        if (!prefs.treinos.includes(m.tipo) && TIT_LANCE[m.tipo]) {
+          prefs.treinos.push(m.tipo); gravar(CH.prefs, prefs);
+          await jogarMomento(treinoDe(m));
+          if (minha !== corrida) return;
+        }
+        await jogarMomento(m, (ok) => { st = M.resolverMomento(st, ok); salvar(); });
+      }
       if (minha !== corrida) return;
       ocupado = false; return fluxo();
     }
@@ -808,6 +821,55 @@ function sorteioLance(m) {
 function escudoLance(id, sel) {
   return sel ? `<span class="pl-band">${band(id, 34)}</span>` : escudo(id, 36);
 }
+// ---------- treino e cobrança ----------
+const EXPLICA_TREINO = {
+  penalti: 'Toque num canto do gol e pare a força dentro da faixa clara.',
+  falta: 'Toque num canto. Baixo, no lado da barreira, ela bloqueia; por cima dela, acerte a força.',
+  cara: 'O goleiro sai em você: escolha um canto ou a cavadinha, depois a força.',
+  cabeca: 'Escolha o canto e toque quando a marca passar pela faixa: é o tempo do cabeceio.',
+  passe: 'Escolha um companheiro. O livre tem mais chance de gol, mas pede um passe mais preciso.',
+  carrinho: 'Toque quando a marca passar pela faixa. Cedo demais, ele passa por você; tarde demais, é pênalti.',
+  defesa: 'Quando os botões aparecerem, escolha o lado antes de o tempo acabar.',
+};
+function treinoDe(m) {
+  return { ...m, treino: true, comp: 'Treino', fase: 'Não vale nada', aposta: 'É só para sentir o lance.', pressao: 0.1, facil: true, rival: null, torcida: null, desfecho: ['Pegou o jeito!', 'No jogo é diferente'] };
+}
+function escolherCobranca(m) {
+  return new Promise((resolve) => {
+    const falta = m.tipo === 'falta';
+    const chance = Math.round(M.CHANCE_COBRADOR[m.tipo] * 100);
+    const el = document.createElement('div');
+    el.className = 'pre-lance';
+    el.innerHTML = `<div class="pl-card" role="dialog" aria-label="Quem bate?">
+      <small>${esc(m.comp)} · ${esc(m.fase || 'Final')}</small>
+      <h3>${falta ? 'Falta perigosa' : 'Pênalti'} contra ${esc(m.sel || m.k === 'sel' ? M.artigoPais(m.advId).replace(/^dos /, 'os ').replace(/^do /, 'o ').replace(/^da /, 'a ').replace(/^de /, '') : `o ${m.adversario}`)}</h3>
+      <p>${esc(m.aposta || APOSTA_LANCE[m.tipo])} Quem bate?</p>
+      <div class="pl-ops">
+        <button class="pl-op bater" data-v="bater"><b>Eu bato</b><span>O lance é seu: vira herói se fizer, vira manchete se errar.</span></button>
+        <button class="pl-op deixar" data-v="deixar"><b>Deixo para o cobrador</b><span>${chance}% de chance${falta ? ' de gol' : ''}. Sem glória, e a cobrança vem se ele errar.</span></button>
+      </div><div class="pl-res" aria-live="polite"></div></div>`;
+    document.body.appendChild(el);
+    vibrar([30, 40, 30]);
+    el.querySelectorAll('.pl-op').forEach((b) => b.addEventListener('click', async () => {
+      if (b.dataset.v === 'bater') { el.remove(); resolve('bater'); return; }
+      el.querySelector('.pl-ops').remove();
+      const res = el.querySelector('.pl-res');
+      res.innerHTML = `<p class="pl-espera">O cobrador ajeita a bola…</p>`;
+      const ano = st.pendente?.ano;
+      st = M.resolverMomento(st, false, { deixou: true }); salvar();
+      const t = st.temporadas.find((x) => x.ano === ano && x.momentoResultado) || {};
+      const ok = !!t.momentoResultado?.venceu;
+      await espera(1400);
+      const desfecho = m.desfecho || ['Campeão!', 'Vice'];
+      vibrar(ok ? [60, 50, 120] : 200);
+      res.innerHTML = `<b class="pl-final ${ok ? 'ok' : 'nao'}">${ok ? (falta ? 'Gol de falta!' : 'Gol!') : falta ? 'Parou na barreira' : 'Ele perdeu!'}</b><span class="pl-sub ${ok ? 'ok' : 'nao'}">${esc(ok ? desfecho[0] : desfecho[1])}</span>
+        <button class="btn btn-primario toque">Continuar</button>`;
+      const an = document.getElementById('anuncio'); if (an) an.textContent = res.textContent;
+      res.querySelector('button').addEventListener('click', () => { el.remove(); resolve('deixou'); });
+      res.querySelector('button').focus({ preventScroll: true });
+    }));
+  });
+}
 function jogarMomento(m, aoDecidir) {
   return new Promise((resolve) => {
     const tipo = TIT_LANCE[m.tipo] ? m.tipo : 'penalti';
@@ -850,7 +912,7 @@ function jogarMomento(m, aoDecidir) {
       </div>`;
     const extras = falta ? barreiraSVG(coresB, ladoBarreira) : passe ? companheirosSVG(coresA, coresB, sits) : carrinho ? duelSVG(coresA, coresB) : cabeca ? cabeceioSVG(coresA, coresB) : '';
     const el = document.createElement('div');
-    el.className = `momento m-${tipo}`;
+    el.className = `momento m-${tipo}${m.treino ? " treino" : ""}`;
     el.style.setProperty('--tr', `${(pressao * 2.4).toFixed(2)}px`);
     document.getElementById('aviso').classList.remove('on');
     el.innerHTML = `${cenaMomento(m, coresA, coresB, corGk, ladoBarreira, alvos, extras, tipo)}
@@ -859,7 +921,7 @@ function jogarMomento(m, aoDecidir) {
         <div class="m-fase">${esc(fase)}</div>
         <h2 class="${tipo === 'cabeca' || tipo === 'carrinho' ? 'longo' : ''}">${LOURO}<span>${TIT_LANCE[tipo]}</span>${LOURO}</h2>
         <div class="vs">Contra ${esc(m.adversario)}. ${esc(aposta)}</div>
-        ${rival || torcida ? `<div class="m-clima ${m.torcida === 'vaia' ? 'vaia' : ''}">${ICM.raio}<span>${esc([rival, torcida].filter(Boolean).join(' '))}</span></div>` : ''}
+        ${m.treino ? `<div class="m-clima treino">${ICM.mao}<span>${esc(EXPLICA_TREINO[tipo])}</span></div>` : rival || torcida ? `<div class="m-clima ${m.torcida === 'vaia' ? 'vaia' : ''}">${ICM.raio}<span>${esc([rival, torcida].filter(Boolean).join(' '))}</span></div>` : ''}
         ${placar}
       </div>
       <div class="res-caixa"><div class="res" id="res"></div><div class="res-sub" id="res-sub"></div></div><div class="flash-tela" id="flash"></div>
@@ -901,7 +963,7 @@ function jogarMomento(m, aoDecidir) {
       const an = document.getElementById('anuncio'); if (an) an.textContent = `${texto} ${sub.textContent}`;
       q('#chutar')?.remove(); q('.lados')?.remove(); q('.cronometro')?.remove(); q('.pr-def')?.remove(); q('.forca')?.remove(); q('.m-lema')?.remove(); q('.m-chips')?.remove();
       if (aoDecidir) aoDecidir(ok);
-      const b = document.createElement('button'); b.className = 'btn btn-primario toque'; b.textContent = 'Continuar'; b.disabled = true;
+      const b = document.createElement('button'); b.className = 'btn btn-primario toque'; b.textContent = m.treino ? 'Agora valendo' : 'Continuar'; b.disabled = true;
       q('.momento-base').appendChild(b);
       setTimeout(() => { b.disabled = false; b.focus({ preventScroll: true }); }, 600);
       b.onclick = () => { ledVivo = false; ro.disconnect(); el.remove(); resolve(ok); };
@@ -1226,7 +1288,7 @@ function temporadaHTML(t) {
     t.sel.torneio ? linhaComp(t.sel.torneio.nome, t.sel.torneio.fase, t.sel.torneio.campeao, t.sel.torneio.tipo, true) : '',
   ].join('');
   const pil = [...t.premios.map((p) => `<span class="pilula">${imgPremio(p)}${esc(p.nome.replace(/ \d{4}$/, ''))}${p.det ? ` · ${esc(p.det)}` : ''}</span>`)].join('');
-  const dest = [...(t.momentoResultado ? [{ bom: t.momentoResultado.venceu, texto: (() => { const r = t.momentoResultado; const jogo = !r.fase || r.fase === 'Final' ? 'a final' : 'o jogo'; if (r.rival) return r.venceu ? `Você venceu o duelo com ${r.rival.nome} no lance decisivo.` : `${r.rival.nome} levou a melhor no lance decisivo.`; return r.venceu ? `Você decidiu ${jogo} no lance decisivo.` : `O lance decisivo d${jogo} não saiu como você queria.`; })() }] : []),
+  const dest = [...(t.momentoResultado ? [{ bom: t.momentoResultado.venceu, texto: (() => { const r = t.momentoResultado; const jogo = !r.fase || r.fase === 'Final' ? 'a final' : 'o jogo'; if (r.deixou) return r.venceu ? `Você deixou a cobrança para o cobrador oficial, e ele decidiu ${jogo}.` : `Você deixou a cobrança para o cobrador oficial, e ele errou.`; if (r.rival) return r.venceu ? `Você venceu o duelo com ${r.rival.nome} no lance decisivo.` : `${r.rival.nome} levou a melhor no lance decisivo.`; return r.venceu ? `Você decidiu ${jogo} no lance decisivo.` : `O lance decisivo d${jogo} não saiu como você queria.`; })() }] : []),
     ...t.destaques.map((x) => ({ bom: ['acesso', 'estreia', 'capitao', 'idolo', 'lenda', 'despedida'].includes(x.tipo), ruim: x.tipo === 'lesao' || x.tipo === 'rebaixado', texto: x.texto }))]
     .map((x) => `<div class="destaque ${x.bom ? 'bom' : x.ruim ? 'ruim' : ''}">${esc(x.texto)}</div>`).join('');
   return `<div class="bloco">${t.manchete ? `<div class="manchete m-${t.manchete.tom}"><small>Manchete</small><b>${esc(t.manchete.texto)}</b></div>` : ''}
@@ -1290,6 +1352,10 @@ function vitrineHTML() {
 function verVitrine() {
   const v = vitrineHTML();
   abrirFolha(`Vitrine <span class="sub" style="font-size:15px;font-stretch:100%;font-weight:600">${v.n} ${v.n === 1 ? 'título' : 'títulos'}</span>`, `${v.grade}<h4>Prêmios individuais</h4><div class="bloco">${v.premios}</div>`);
+}
+function historiaHTML() {
+  const h = M.historiaCarreira(st);
+  return `<ol class="historia">${h.map((x) => `<li class="h-${x.tom}"><span class="h-idade num">${x.idade}</span><span class="h-txt">${esc(x.texto)}</span></li>`).join('')}</ol>`;
 }
 const ROT_LEGADO = { lenda: 'Lenda', idolo: 'Ídolo', querido: 'Querido', traidor: 'Traidor' };
 function imprensaHTML() {
@@ -1375,6 +1441,7 @@ function telaFim() {
         <div class="nota-anel"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="anel-nota" cx="60" cy="60" r="52" fill="none" stroke="#ffc940" stroke-width="9" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ}" style="transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)"/></svg><div class="v"><b class="num" id="nota-v">0</b><small>nota</small></div></div></div>
       <div class="resumo-num" ${o(2)}><div><small>Jogos</small><b class="num">${tot.jogos}</b></div>${colunas(j.pos).map((c) => `<div><small>${ROT_COL[c][1]}</small><b class="num">${tot[c] || 0}</b></div>`).join('')}<div><small>Auge</small><b class="num">${n.pico}</b></div></div>
       <div class="secao" ${o(6)}><h4>Bola de Ouro na história</h4>${historiaBolaHTML(st.premios.filter((p) => p.id === 'bola').length)}</div>
+      <div class="secao" ${o(2)}><h4>Sua história</h4>${historiaHTML()}</div>
       <div class="secao" ${o(6)}><h4>Imprensa e torcidas</h4>${imprensaHTML()}</div>
       <div class="secao" ${o(6)}><h4>Você x seu rival</h4>${duelo()}</div>
       <button class="btn btn-primario" ${o(7)} data-acao="nova">Nova carreira</button>
@@ -1502,9 +1569,14 @@ async function gerarCartao() {
   T(j.pos, 806, 248, F(800, 32), '#b9cfff');
   Tcabe(n.faixa, 720, 320, 800, 40, 262, '#ffc940');
   if (M.TRACOS[j.traco]) Tcabe(M.TRACOS[j.traco].nome, 720, 366, 600, 27, 262, '#c9cfda');
+  if (M.ORIGENS[j.origem]) Tcabe(M.ORIGENS[j.origem].nome, 720, 404, 600, 25, 262, '#9fb0c8');
+  const ver = st.veredito || M.vereditoImprensa(st);
+  Tcabe(ver.titulo, 720, 442, 800, 25, 262, ver.tom === 'bom' ? '#34d399' : ver.tom === 'ruim' ? '#ff8a7a' : '#c9cfda');
   Tcabe(j.sobrenome, 470, 512, 850, 64, 510);
   const esc0 = ESCUDOS[clubeVida]; if (esc0) { const im = await imagemArquivo(esc0.arquivo); if (im.naturalWidth) g.drawImage(im, 470, 534, 40, 40); }
-  Tcabe(`${conta[clubeVida] > 1 ? conta[clubeVida] + ' temporadas' : '1 temporada'} · ${M.CLUBES[clubeVida].nome}`, esc0 ? 520 : 470, 564, 600, 28, esc0 ? 460 : 510, '#c9cfda');
+  const laco = M.nivelIdolo(st, clubeVida);
+  const rotLaco = laco === 'lenda' ? 'Lenda · ' : laco === 'idolo' ? 'Ídolo · ' : '';
+  Tcabe(`${rotLaco}${conta[clubeVida] > 1 ? conta[clubeVida] + ' temporadas' : '1 temporada'} · ${M.CLUBES[clubeVida].nome}`, esc0 ? 520 : 470, 564, laco === 'lenda' || laco === 'idolo' ? 750 : 600, 28, esc0 ? 460 : 510, laco === 'lenda' || laco === 'idolo' ? '#ffc940' : '#c9cfda');
   // Números.
   const nums = [['Jogos', tot.jogos], ...colunas(j.pos).map((c) => [ROT_COL[c][1] === 'Sem sofrer gol' ? 'Sem sofrer' : ROT_COL[c][1], tot[c] || 0]), ['Títulos', st.trofeus.length]];
   nums.forEach(([r, v], k) => { const x = 72 + k * 240; caixa(x, 616, 216, 140, 32, '#14161c'); T(String(v), x + 108, 700, F(850, 60), '#f3f4f6', 'center'); T(r, x + 108, 736, F(600, 25), '#9298a6', 'center'); });

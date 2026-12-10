@@ -60,7 +60,7 @@ await tocar('#b-av');
 await espera(600);
 await foto('base'); await verificar('base');
 
-let decisoes = 0; let momentos = 0; let fotoTemp = false; let fotoEvento = false; let fotoFesta = false;
+let decisoes = 0; let momentos = 0; let cobrancas = 0; let fotoTemp = false; let fotoEvento = false; let fotoFesta = false;
 for (let passo = 0; passo < 160; passo++) {
   await espera(300);
   const estado = await page.evaluate(() => ({
@@ -70,8 +70,18 @@ for (let passo = 0; passo < 160; passo++) {
   if (estado.fim) break;
   const temFesta = await page.$('.festa');
   if (temFesta) { if (!fotoFesta) { await espera(700); await foto('festa'); fotoFesta = true; } await page.evaluate(() => document.querySelector('.festa')?.click()); continue; }
+  // Pênalti ou falta: quem bate? Alterna entre bater e deixar para o cobrador.
+  if (await page.$('.pre-lance .pl-op')) {
+    cobrancas++;
+    await espera(500); await foto(`quem-bate-${cobrancas}`); await verificar('quem-bate');
+    const deixar = cobrancas % 2 === 0;
+    await tocar(`.pre-lance .pl-op.${deixar ? 'deixar' : 'bater'}`);
+    if (deixar) { await page.waitForSelector('.pre-lance .pl-res .btn', { visible: true, timeout: 6000 }); await espera(300); await foto(`cobrador-${cobrancas}`); await tocar('.pre-lance .pl-res .btn'); }
+    continue;
+  }
   if (estado.momento) {
     momentos++;
+    if (await page.$('.momento.treino')) console.log('treino:', await page.evaluate(() => document.querySelector('.m-clima.treino')?.textContent));
     await espera(900);
     await foto(`momento-${momentos}`);
     const chutar = await page.$('#chutar');
@@ -115,6 +125,7 @@ await espera(2500);
 await foto('fim'); await verificar('fim');
 await page.evaluate(() => window.scrollTo(0, 900)); await espera(300); await foto('fim-vitrine');
 await page.evaluate(() => document.querySelector('.historia-bola')?.scrollIntoView({ block: 'center' })); await espera(300); await foto('fim-historia-bola');
+await page.evaluate(() => document.querySelector('.historia')?.scrollIntoView({ block: 'start' })); await espera(300); await foto('fim-sua-historia'); await verificar('historia');
 console.log('história:', await page.evaluate(() => document.querySelector('.historia-bola p')?.textContent));
-console.log(JSON.stringify({ decisoes, momentos, erros }, null, 1));
+console.log(JSON.stringify({ decisoes, momentos, cobrancas, erros }, null, 1));
 await browser.close();

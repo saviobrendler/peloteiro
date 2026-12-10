@@ -30,7 +30,12 @@ Simulador de carreira de futebol rápido, para celular. O jogador começa aos 16
 - Imprensa: uma manchete por temporada, comparando o que você entregou com o que a sua origem prometia. Crítica com expectativa alta tira votos e aumenta a pressão do ano seguinte. No fim, o veredito da carreira.
 - Torcidas: idolatria de 0 a 100 por clube (minutos, títulos, lances, prêmios). Querido a partir de 35; ídolo a partir de 70, com 2 títulos (ou um continental) e 3 temporadas, e aí vem a braçadeira; lenda a partir de 95, com 6 títulos e 10 temporadas.
 - Clássicos reais (cerca de 75 duplas, em `motor.js`): ir para o rival de quem te viu jogar ou te amava vira traição, com manchete de "mercenário", vaia em todo reencontro e etiqueta de aviso na proposta. Jogar contra um ex-clube vira escolha rápida (comemorar ou não).
-- Memória: quem sai cedo é vaiado no reencontro; aos 33 o clube da base faz uma proposta de despedida; o rival pode assinar com o seu clube.
+- Quem bate: em pênalti e falta decisivos (fora do duelo com o rival) você pode deixar para o cobrador oficial (74% no pênalti, 38% na falta). Sem glória; se ele errar, a torcida cobra e, com expectativa média ou alta, sai a manchete "fugiu da responsabilidade".
+- Treino: a primeira vez de cada tipo de lance neste aparelho vem antes um treino que não vale nada, com uma frase explicando a mecânica (`prefs.treinos`).
+- Sua história: na tela final, até 14 momentos da carreira em ordem (lances, Bolas de Ouro, primeiros títulos, ídolo e lenda, traição), montados por `historiaCarreira` em `motor.js`.
+- Peso dos títulos: liga e copa fora das ligas fortes (as 5 grandes da Europa, Brasileirão e argentino) valem menos para a torcida e para a imprensa; continental fora da UEFA e da CONMEBOL também.
+- Rival no continental: se o time dele está na mesma Champions, Libertadores ou competição secundária, o duelo pode acontecer na fase de liga, de grupos ou no mata-mata.
+- Memória: quem sai cedo é vaiado no reencontro; sair cedo de clube grande sem virar titular vira manchete de fracasso; aos 33 o clube da base faz uma proposta de despedida; o rival pode assinar com o seu clube.
 - Contratos com condição. A cláusula de desempenho dá +2 na briga por posição, mas o clube te negocia se você não virar titular. O contrato longo também dá +2, mas prende você na janela seguinte.
 - Bola de Ouro alcançável: cerca de 35% das carreiras bem jogadas ganham pelo menos uma.
 - Cartas de estilo no começo da carreira.
