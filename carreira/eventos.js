@@ -82,7 +82,7 @@ export const EVENTOS = [
     texto: 'O técnico recém-chegado quer você jogando numa função diferente.',
     opcoes: [
       { rotulo: 'Aceitar a nova função', detalhe: 'Titular por 2 temporadas · −2 OVR agora', aplicar: (a) => { a.ovr(-2); a.efeito('papel', 8, 2); return 'Adaptação dura, mas a vaga é sua.'; } },
-      { rotulo: 'Bater de frente', detalhe: '40%: técnico demitido, você vira titular · 60%: banco', aplicar: (a) => sim(a, 0.4, () => (a.efeito('papel', 5, 1), 'O técnico caiu. Você ganhou a queda de braço.'), () => (a.efeito('papel', -8, 1), 'Você foi parar no banco.')) },
+      { rotulo: 'Bater de frente', detalhe: '40%: técnico demitido, você vira titular · 60%: banco', aplicar: (a) => sim(a, 0.4, () => (a.efeito('papel', 5, 1), `O técnico caiu. ${a.trocarTecnico(70)} assume, e você ganhou a queda de braço.`), () => (a.efeito('papel', -8, 1), 'Você foi parar no banco.')) },
     ],
   },
   {
@@ -396,7 +396,7 @@ export const EVENTOS = [
     quando: (st) => st.clubesPassados.length >= 1 && st.jogador.idade >= 23,
     texto: 'O técnico que mais confiou em você assumiu um gigante e quer te levar junto.',
     opcoes: [
-      { rotulo: 'Seguir o treinador', detalhe: 'Vai para um clube mais forte e titular por 2 temporadas', aplicar: (a) => { const id = a.clubeGigante() || a.clubeParecido(); a.mudarPara(id); a.efeito('papel', 5, 2); return `Reencontro no ${a.nomeClube(id)}.`; } },
+      { rotulo: 'Seguir o treinador', detalhe: 'Vai para um clube mais forte e titular por 2 temporadas', aplicar: (a) => { const id = a.clubeGigante() || a.clubeParecido(); a.mudarPara(id); a.efeito('papel', 5, 2); const tec = a.levarTecnico(); return tec ? `Reencontro com ${tec} no ${a.nomeClube(id)}.` : `Reencontro no ${a.nomeClube(id)}.`; } },
       { rotulo: 'Ficar onde está', detalhe: 'Nada muda', aplicar: () => 'Gratidão não é contrato.' },
     ],
   },

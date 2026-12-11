@@ -407,7 +407,7 @@ function linhaBloco(idade, idxs, nova) {
     <span class="q-clube"><span class="q-esc">${escudo(t0.clube, 22)}${marcas}</span><span class="q-nome"><b>${esc(M.CLUBES[t0.clube].nome)}</b><small class="papel-chip p-${papel}">${M.PAPEIS[papel].curto}</small></span><span class="tr">${tr}</span></span>
     <span class="ovr-pill num ${nivel(Math.round(t0.ovrAntes))}">${Math.round(t0.ovrAntes)}</span>${n(soma((t) => t.jogos))}${cols.map((c) => n(soma((t) => t[c] || 0))).join('')}</button>`;
 }
-const AVISOS = { estreia: 'Convocado!', acesso: 'Acesso!', lesao: 'Lesão', rebaixado: 'Rebaixamento', capitao: 'Capitão!', idolo: 'Ídolo!', lenda: 'Lenda do clube!', rival: 'Rival no vestiário', despedida: 'De volta para casa' };
+const AVISOS = { tecnico: 'Técnico novo', copaLista: 'Na lista da Copa!', corte: 'Cortado da Copa', foraCopa: 'Fora da Copa', estreia: 'Convocado!', acesso: 'Acesso!', lesao: 'Lesão', rebaixado: 'Rebaixamento', capitao: 'Capitão!', idolo: 'Ídolo!', lenda: 'Lenda do clube!', rival: 'Rival no vestiário', despedida: 'De volta para casa' };
 function textoEspera() {
   if (st.momento) return st.momento.fase && st.momento.fase !== 'Final' ? 'Jogo decisivo…' : 'Final decisiva…';
   const d = st.decisao;
@@ -602,8 +602,9 @@ function mostrarDecisao() {
   if (['evento', 'estilo', 'rapida'].includes(d.tipo)) {
     corpo = `<div class="escolhas">${d.opcoes.map((o, i) => `<button class="escolha" data-acao="escolher" data-i="${i}"><b>${esc(o.titulo)}</b>${barraChance(o.sub)}<small>${esc(o.sub)}</small></button>`).join('')}</div>`;
   } else {
-    const clubes = d.opcoes.map((o, i) => [o, i]).filter(([o]) => o.tipo !== 'aposentar');
+    const clubes = d.opcoes.map((o, i) => [o, i]).filter(([o]) => o.tipo !== 'aposentar' && o.tipo !== 'despedida');
     const apos = d.opcoes.findIndex((o) => o.tipo === 'aposentar');
+    const desp = d.opcoes.findIndex((o) => o.tipo === 'despedida');
     // Só reserva a segunda linha quando algum cartão precisa dela, para todos ficarem alinhados sem sobrar espaço.
     const extras = [clubes.length > 3 ? 'muitas' : '', clubes.some(([o]) => o.rotulo.length > 17) ? 'rot2' : '', clubes.some(([o]) => o.titulo.length > (clubes.length > 3 ? 14 : 10)) ? 'tit2' : '',
       clubes.some(([o]) => M.infoClube(st, o.clube).ligaNome.length > 13) ? 'liga2' : '', clubes.some(([o]) => (o.perfil || M.perfilOferta(st, o.clube)).continental) ? 'tem-cont' : '', clubes.some(([o]) => o.contrato || memoriaOferta(o)) ? 'tem-cond' : ''].join(' ');
@@ -611,7 +612,10 @@ function mostrarDecisao() {
       <p class="cond-txt" hidden></p>
       <button class="btn btn-ouro assinar" data-acao="confirmar-oferta" disabled>Toque num clube para escolher</button>
       `;
-    if (apos >= 0) corpo = `<button class="aposentar-btn" data-acao="aposentar-pedir" data-i="${apos}">${icone('chuteira', 'ico-mini')}<span>Pendurar as chuteiras</span></button>` + corpo;
+    const btnApos = apos >= 0 ? `<button class="aposentar-btn" data-acao="aposentar-pedir" data-i="${apos}">${icone('chuteira', 'ico-mini')}<span>Parar agora</span></button>` : '';
+    const btnDesp = desp >= 0 ? `<button class="aposentar-btn despedida-btn" data-acao="despedida-pedir" data-i="${desp}">${icone('estrela', 'ico-mini')}<span>Última temporada</span></button>` : '';
+    if (btnApos && btnDesp) corpo = `<div class="fim-btns">${btnDesp}${btnApos}</div><p class="fim-dica">A última temporada é no clube atual, com jogo de despedida.</p>` + corpo;
+    else if (btnApos) corpo = btnApos.replace('Parar agora', 'Pendurar as chuteiras') + corpo;
   }
   const html = `<div class="dock" role="dialog" aria-label="${esc(d.titulo)}"><div><h3>${ico}<span>${esc(d.titulo)}</span></h3><div class="dock-meta num">${st.jogador.idade} anos · OVR ${Math.round(st.jogador.ovr)}${d.tipo === 'rapida' ? '<span class="chip-rapida">Escolha rápida</span>' : ''}</div><p>${esc(d.texto)}</p>${corpo}${!['evento', 'estilo', 'rapida'].includes(d.tipo) && st.ui?.vistoBarras !== true && d.opcoes.filter((o) => o.tipo !== 'aposentar').length <= 3 ? '<p class="legenda-barras">Minutos fazem você evoluir e chegar ao teto. Títulos enchem a vitrine. Vitrine pesa na Bola de Ouro e na convocação.</p>' : ''}</div></div>`;
   const slot = $('#slot-decisao');
@@ -832,7 +836,7 @@ const EXPLICA_TREINO = {
   defesa: 'Quando os botões aparecerem, escolha o lado antes de o tempo acabar.',
 };
 function treinoDe(m) {
-  return { ...m, treino: true, comp: 'Treino', fase: 'Não vale nada', aposta: 'É só para sentir o lance.', pressao: 0.1, facil: true, rival: null, torcida: null, desfecho: ['Pegou o jeito!', 'No jogo é diferente'] };
+  return { ...m, treino: true, titulo: null, comp: 'Treino', fase: 'Não vale nada', aposta: 'É só para sentir o lance.', pressao: 0.1, facil: true, rival: null, torcida: null, desfecho: ['Pegou o jeito!', 'No jogo é diferente'] };
 }
 function escolherCobranca(m) {
   return new Promise((resolve) => {
@@ -919,7 +923,7 @@ function jogarMomento(m, aoDecidir) {
       <div class="momento-topo">
         <div class="m-comp">${ICM.taca}<span><i></i><b>${esc(m.comp)}</b><i></i></span></div>
         <div class="m-fase">${esc(fase)}</div>
-        <h2 class="${tipo === 'cabeca' || tipo === 'carrinho' ? 'longo' : ''}">${LOURO}<span>${TIT_LANCE[tipo]}</span>${LOURO}</h2>
+        <h2 class="${tipo === 'cabeca' || tipo === 'carrinho' || m.titulo ? 'longo' : ''}">${LOURO}<span>${m.titulo || TIT_LANCE[tipo]}</span>${LOURO}</h2>
         <div class="vs">Contra ${esc(m.adversario)}. ${esc(aposta)}</div>
         ${m.treino ? `<div class="m-clima treino">${ICM.mao}<span>${esc(EXPLICA_TREINO[tipo])}</span></div>` : rival || torcida ? `<div class="m-clima ${m.torcida === 'vaia' ? 'vaia' : ''}">${ICM.raio}<span>${esc([rival, torcida].filter(Boolean).join(' '))}</span></div>` : ''}
         ${placar}
@@ -1288,8 +1292,9 @@ function temporadaHTML(t) {
     t.sel.torneio ? linhaComp(t.sel.torneio.nome, t.sel.torneio.fase, t.sel.torneio.campeao, t.sel.torneio.tipo, true) : '',
   ].join('');
   const pil = [...t.premios.map((p) => `<span class="pilula">${imgPremio(p)}${esc(p.nome.replace(/ \d{4}$/, ''))}${p.det ? ` · ${esc(p.det)}` : ''}</span>`)].join('');
-  const dest = [...(t.momentoResultado ? [{ bom: t.momentoResultado.venceu, texto: (() => { const r = t.momentoResultado; const jogo = !r.fase || r.fase === 'Final' ? 'a final' : 'o jogo'; if (r.deixou) return r.venceu ? `Você deixou a cobrança para o cobrador oficial, e ele decidiu ${jogo}.` : `Você deixou a cobrança para o cobrador oficial, e ele errou.`; if (r.rival) return r.venceu ? `Você venceu o duelo com ${r.rival.nome} no lance decisivo.` : `${r.rival.nome} levou a melhor no lance decisivo.`; return r.venceu ? `Você decidiu ${jogo} no lance decisivo.` : `O lance decisivo d${jogo} não saiu como você queria.`; })() }] : []),
-    ...t.destaques.map((x) => ({ bom: ['acesso', 'estreia', 'capitao', 'idolo', 'lenda', 'despedida'].includes(x.tipo), ruim: x.tipo === 'lesao' || x.tipo === 'rebaixado', texto: x.texto }))]
+  const dest = [...(t.momentoResultado ? [{ bom: t.momentoResultado.venceu, texto: (() => { const r = t.momentoResultado; const jogo = !r.fase || r.fase === 'Final' ? 'a final' : 'o jogo'; if (r.modo === 'despedida') return r.venceu ? 'Você fechou a carreira com o lance de despedida.' : 'O lance de despedida não saiu, mas o estádio te aplaudiu de pé.';
+    if (r.modo === 'selMM' && !r.deixou) { const de = { '16 avos de final': 'dos 16 avos de final', 'Oitavas de final': 'das oitavas de final', 'Quartas de final': 'das quartas de final', Semifinal: 'da semifinal' }[r.fase] || 'do mata-mata'; return r.venceu ? `Você levou a seleção adiante no lance decisivo ${de}.` : `A seleção caiu no lance decisivo ${de}.`; } if (r.deixou) return r.venceu ? `Você deixou a cobrança para o cobrador oficial, e ele decidiu ${jogo}.` : `Você deixou a cobrança para o cobrador oficial, e ele errou.`; if (r.rival) return r.venceu ? `Você venceu o duelo com ${r.rival.nome} no lance decisivo.` : `${r.rival.nome} levou a melhor no lance decisivo.`; return r.venceu ? `Você decidiu ${jogo} no lance decisivo.` : `O lance decisivo d${jogo} não saiu como você queria.`; })() }] : []),
+    ...t.destaques.map((x) => ({ bom: ['acesso', 'estreia', 'capitao', 'idolo', 'lenda', 'despedida', 'copaLista'].includes(x.tipo), ruim: ['lesao', 'rebaixado', 'corte', 'foraCopa'].includes(x.tipo), texto: x.texto }))]
     .map((x) => `<div class="destaque ${x.bom ? 'bom' : x.ruim ? 'ruim' : ''}">${esc(x.texto)}</div>`).join('');
   return `<div class="bloco">${t.manchete ? `<div class="manchete m-${t.manchete.tom}"><small>Manchete</small><b>${esc(t.manchete.texto)}</b></div>` : ''}
     <div class="mini-stats"><div><small>Jogos</small><b class="num">${t.jogos}</b></div>${colunas(st.jogador.pos).map((c) => `<div><small>${ROT_COL[c][1]}</small><b class="num">${t[c] || 0}</b></div>`).join('')}<div><small>OVR</small><b class="num ${d > 0 ? 'mais' : d < 0 ? 'menos' : ''}">${t.ovrDepois}</b></div></div>
@@ -1327,7 +1332,8 @@ function motivoPapel(t) {
   const a = t.ajustePapel || {};
   if (a.promessa) return `Seu OVR (${ovr}) ainda estava abaixo do nível do elenco (${elenco}), mas o clube da base prometeu ${t.papel === 'titular' ? 'vaga de titular' : 'espaço na rotação'} até os 18 anos e cumpriu.`;
   if (a.base) return `Seu OVR (${ovr}) já dava para brigar por vaga num elenco de nível ${elenco}, mas antes dos 18 anos o clube poupa o garoto: você ficou como opção no banco.`;
-  const extra = [a.jovem ? 'Por ser jovem, o técnico te deu uma chance a mais.' : '', a.outros > 0 ? 'Seu estilo e os acontecimentos do ano ajudaram.' : a.outros < 0 ? 'Os acontecimentos do ano tiraram espaço.' : ''].filter(Boolean).join(' ');
+  const tc = t.tecnico ? `O técnico ${t.tecnico.nome} ${M.ROT_CONFIANCA[M.nivelConfianca(t.tecnico.confianca)]}${a.tecnico >= 0.5 ? ', e isso te deu espaço.' : a.tecnico <= -0.5 ? ', e isso te tirou espaço.' : '.'}` : '';
+  const extra = [a.jovem ? 'Por ser jovem, o técnico te deu uma chance a mais.' : '', tc, a.outros > 0 ? 'Seu estilo e os acontecimentos do ano ajudaram.' : a.outros < 0 ? 'Os acontecimentos do ano tiraram espaço.' : ''].filter(Boolean).join(' ');
   return extra ? `${base} ${extra}` : base;
 }
 function verBloco(idxs, sel = idxs[idxs.length - 1]) {
@@ -1430,7 +1436,7 @@ function telaFim() {
   mostradas = st.temporadas.length;
   const n = st.nota; const tot = M.totais(st); const j = st.jogador;
   const v = vitrineHTML();
-  const motivo = st.motivoFim === 'voluntaria' ? `Pendurou as chuteiras aos ${j.idade} anos` : st.motivoFim === 'forcada' ? `O corpo parou aos ${j.idade} anos` : 'Aposentadoria aos 40 anos';
+  const motivo = st.motivoFim === 'despedida' ? `Despediu-se aos ${j.idade} anos` : st.motivoFim === 'voluntaria' ? `Pendurou as chuteiras aos ${j.idade} anos` : st.motivoFim === 'forcada' ? `O corpo parou aos ${j.idade} anos` : 'Aposentadoria aos 40 anos';
   const gol = j.pos === 'GOL';
   const circ = (2 * Math.PI * 52).toFixed(1);
   const tamNome = Math.max(18, Math.min(30, Math.round(30 * 8 / Math.max(8, j.sobrenome.length))));
@@ -1659,7 +1665,8 @@ const acoes = {
   },
   'confirmar-oferta': (d) => { if (d.i != null) escolher(d.i); },
   'ajuda-teto': () => aviso('Teto', 'Até onde o seu OVR pode chegar. Cai se ficar no banco.', 5200),
-  'aposentar-pedir': (d, b) => { if (confirmado(b, 'Toque de novo para se aposentar')) escolher(d.i); },
+  'aposentar-pedir': (d, b) => { if (confirmado(b, b.closest('.fim-btns') ? 'Toque de novo' : 'Toque de novo para se aposentar')) escolher(d.i); },
+  'despedida-pedir': (d, b) => { if (confirmado(b, 'Toque de novo')) escolher(d.i); },
   pular: () => { pulando = true; },
   'ver-bloco': (d) => verBloco(d.i.split(',').map(Number), d.s ? Number(d.s) : undefined),
   'ver-vitrine': () => verVitrine(),

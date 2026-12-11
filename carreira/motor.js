@@ -328,6 +328,41 @@ function pesoTitulo(st, tipo, clube, liga) {
   if (tipo === 'cont') return 0.6;
   return 1;
 }
+// ---------- o técnico ----------
+// Cada clube tem um técnico, com confiança de 0 a 100 em você. Ela soma ou tira na briga por posição.
+export const nivelConfianca = (c) => (c >= 68 ? 'confia' : c >= 38 ? 'avalia' : 'desconfia');
+export const ROT_CONFIANCA = { confia: 'confia em você', avalia: 'ainda te avalia', desconfia: 'não confia em você' };
+function novoTecnico(st, r, clube, confianca, desde = st.ano) {
+  const v = st.tecnico;
+  if (v && v.confianca >= 60 && v.confianca > ((st.exTecnico && st.exTecnico.confianca) || 0)) st.exTecnico = { nome: v.nome, pais: v.pais, confianca: v.confianca };
+  const pais = r() < 0.7 ? CLUBES[clube].pais : paisSorteado(r);
+  st.tecnico = { nome: nomeInventado(r, PAISES[pais] ? pais : 'BRA'), pais, clube, confianca, desde };
+}
+function garantirTecnico(st) {
+  if (!st.tecnico || st.tecnico.clube !== st.clube) novoTecnico(st, rngDe(st.seed, 'tecnico', st.ano, st.clube), st.clube, st.emprestimo ? 50 : 55);
+}
+const efeitoTecnico = (st) => (st.tecnico && st.tecnico.clube === st.clube ? limitar((st.tecnico.confianca - 50) / 20, -2.5, 2) : 0);
+function mudarConfianca(st, n) { if (st.tecnico) st.tecnico.confianca = limitar(Math.round(st.tecnico.confianca + n), 0, 100); }
+// No fim da temporada: o técnico reavalia você, e uma campanha ruim pode derrubar ele.
+function tecnicoDaTemporada(st, t) {
+  const tc = st.tecnico; if (!tc || tc.clube !== t.clube) return;
+  const r = rngDe(st.seed, 'tecnico', st.ano, 'fim');
+  const alvo = limitar(50 + (st.jogador.ovr - CLUBES[t.clube].forca) * 4 + (t.papel === 'titular' ? 5 : 0), 10, 92);
+  let n = (alvo - tc.confianca) * 0.3;
+  const m = t.momentoResultado;
+  if (m && !m.sel && m.modo !== 'despedida') n += m.deixou ? (m.venceu ? 0 : -2) : m.venceu ? 8 : -4;
+  mudarConfianca(st, n);
+  if (st.ultimaTemporada != null) return;
+  const ruim = t.rebaixado || (t.div === 1 && t.posicao > t.nTabela * 0.6);
+  const anos = st.ano - tc.desde + 1;
+  if (r() < (ruim ? 0.35 : 0.05 + Math.min(0.12, anos * 0.025))) {
+    const saiu = tc.nome;
+    novoTecnico(st, r, t.clube, 45, st.ano + 1);
+    st.tecnicoNovo = { anterior: saiu, ano: st.ano + 1, clube: t.clube };
+    t.destaques.push({ tipo: 'tecnico', texto: `${saiu} deixa o ${CLUBES[t.clube].nome}. O novo técnico é ${st.tecnico.nome}` });
+  }
+}
+
 const PESO_IDOLO_TROFEU = { liga: 11, liga2: 5, copa: 5, ucl: 18, liberta: 18, cont: 14, cont2: 6, mundial: 6 };
 
 export function novaCarreira({ sobrenome, numero, pe, pais, pos, modo = 'normal', seed, traco, origem }) {
@@ -573,6 +608,13 @@ function gerarDecisao(st) {
     }
     return { tipo: 'fimEmprestimo', titulo: 'Fim do empréstimo', texto: `O empréstimo ao ${CLUBES[atual].nome} acabou. O ${CLUBES[dono].nome} quer saber o seu próximo passo.`, opcoes };
   }
+  // 1b. Você pediu para ser negociado.
+  if (st.pediuSaida && !st.emprestimo) {
+    st.pediuSaida = false;
+    const ids = gerarOfertas(st, r, 3);
+    const opcoes = opcoesFim(st, [...ids.map((id) => ofertaTransferencia(st, id)), { ...opcaoClube(st, st.clube, 'ficar', 'Ficar no'), tipo: 'ficar' }]);
+    return { tipo: 'mercado', titulo: 'Você pediu para sair', texto: `O ${CLUBES[st.clube].nome} aceitou ouvir propostas. Estas chegaram.`, opcoes };
+  }
   // 2. Fim de contrato por falta de espaço
   if (j.idade >= 24 && st.periodosReserva >= MODOS[st.modo].tolerancia && !st.emprestimo && st.flags.vitalicio !== st.clube) {
     st.periodosReserva = 0;
@@ -605,8 +647,7 @@ function gerarDecisao(st) {
   }
   // 3b. Contrato longo em vigor: as propostas chegam, mas o clube não libera.
   if (st.preso && st.preso.clube === st.clube && st.ano < st.preso.ate) {
-    const opcoes = [{ ...opcaoClube(st, st.clube, 'ficar', 'Seguir no'), tipo: 'ficar' }];
-    if (j.idade >= 33) opcoes.push(aposentar());
+    const opcoes = opcoesFim(st, [{ ...opcaoClube(st, st.clube, 'ficar', 'Seguir no'), tipo: 'ficar' }]);
     return { tipo: 'mercado', titulo: 'Contrato em vigor', texto: `Chegaram propostas, mas o contrato longo segura você no ${CLUBES[st.clube].nome} até ${st.preso.ate}.`, opcoes };
   }
   // 4. Empréstimo para jovem sem espaço
@@ -626,11 +667,14 @@ function gerarDecisao(st) {
     opcoes.unshift({ ...o, contrato: 'despedida', perfil: perfilOferta(st, st.clubeBase, 2) });
   }
   opcoes.push({ ...opcaoClube(st, st.clube, 'ficar', 'Ficar no'), tipo: 'ficar' });
-  if (j.idade >= 33) opcoes.push(aposentar());
+  opcoesFim(st, opcoes);
   const texto = j.ovr >= 85 ? 'Os gigantes estão de olho. Para onde vai a sua história?' : 'Chegaram propostas. Você pode aceitar uma ou ficar onde está.';
   return { tipo: 'mercado', titulo: 'Janela de transferências', texto, opcoes };
 }
 const aposentar = () => ({ tipo: 'aposentar', rotulo: 'Pendurar as chuteiras', titulo: 'Aposentar', sub: 'Encerrar a carreira agora', chips: [] });
+const despedida = () => ({ tipo: 'despedida', rotulo: 'Anunciar a última temporada', titulo: 'Última temporada', sub: 'Mais uma temporada no clube, com festa e jogo de despedida', chips: [] });
+// A partir dos 33: parar agora ou anunciar a última temporada.
+function opcoesFim(st, opcoes) { if (st.jogador.idade >= 33) { opcoes.push(aposentar()); if (st.clube && !st.emprestimo) opcoes.push(despedida()); } return opcoes; }
 
 function sortearEvento(st, r) {
   const a = api(st, r);
@@ -704,6 +748,12 @@ function api(st, r) {
     momento: () => { st.flags.momentoForcado = true; },
     rival: () => st.mundo.estrelas[0],
     nomeClube: (id) => CLUBES[id].nome,
+    tecnico: () => st.tecnico,
+    confianca: (n) => mudarConfianca(st, n),
+    trocarTecnico: (confianca) => { novoTecnico(st, rngDe(st.seed, 'tecnico', st.ano, 'troca'), st.clube, confianca); st.tecnicoNovo = null; return st.tecnico.nome; },
+    pedirSaida: () => { st.pediuSaida = true; },
+    // O técnico que mais confiou em você assume o clube novo (chamar depois de mudarPara).
+    levarTecnico: () => { const x = st.exTecnico; if (!x) return null; st.tecnico = { nome: x.nome, pais: x.pais, clube: st.clube, confianca: Math.max(75, x.confianca), desde: st.ano + 1 }; st.tecnicoNovo = null; return x.nome; },
     pais: (c) => nomePais(c),
     artigo: (c) => artigoPais(c),
   };
@@ -747,6 +797,8 @@ function mudarClube(st, id, comoEmprestimo) {
   else { st.dono = null; st.emprestimo = null; }
   st.clube = id;
   st.periodosReserva = 0;
+  st.pediuSaida = false;
+  st.tecnicoNovo = null;
 }
 
 // ---------- escolher uma opção ----------
@@ -776,6 +828,11 @@ export function escolher(st, indice) {
     case 'definitivo': st.emprestimo = null; st.dono = null; break;
     case 'ficar': if (st.jogador.traco === 'cria' && st.clube === st.clubeBase) st.jogador.ovr = Math.min(99, st.jogador.ovr + 1); break;
     case 'aposentar': encerrar(st, 'voluntaria'); st.decisao = null; return st;
+    case 'despedida':
+      // Uma temporada a mais, com o time jogando por você e um último lance garantido.
+      st.ultimaTemporada = st.ano; st.clausula = null; st.preso = null;
+      st.efeitos.push({ tipo: 'titulo', valor: 0.8, resta: 1 }, { tipo: 'papel', valor: 2, resta: 1 });
+      break;
     case 'estilo': st.jogador.traco = o.traco; break;
     case 'manterEstilo': break;
     case 'evento': {
@@ -793,7 +850,7 @@ export function escolher(st, indice) {
   }
   st.decisao = null;
   if (st.fim) return st;
-  st.blocoRestante = st.k;
+  st.blocoRestante = st.ultimaTemporada === st.ano ? 1 : st.k;
   st.ultimoBloco = [];
   st.rapidaFeita = false;
   return continuar(st);
@@ -839,6 +896,37 @@ const RAPIDAS = [
       { rotulo: 'Comemorar na cara deles', detalhe: 'A torcida nova vibra · a antiga nunca mais esquece, e a imprensa critica', aplicar: (a, st) => { const ex = a.exNaLiga(); a.marcarReencontro(ex); a.idolatria(st.clube, 6); a.idolatria(ex, -25); a.efeito('bola', 0.8, 1); a.flag('provocou', { clube: ex, ano: st.ano }); return `A torcida do ${a.clube().nome} foi ao delírio. A do ${a.nomeClube(ex)}, não.`; } },
       { rotulo: 'Não comemorar', detalhe: 'Respeito das duas torcidas', aplicar: (a, st) => { const ex = a.exNaLiga(); a.marcarReencontro(ex); a.idolatria(ex, 8); a.idolatria(st.clube, -2); return 'Braços abaixados. Até a torcida adversária aplaudiu.'; } },
     ] },
+  { id: 'tecnicoNovo', titulo: 'Técnico novo', icone: 'prancheta', peso: 14,
+    quando: (st) => !!st.tecnicoNovo && st.tecnicoNovo.clube === st.clube && st.tecnicoNovo.ano >= st.ano - 2 && !!st.tecnico && st.tecnico.clube === st.clube && st.ultimaTemporada == null,
+    texto: (st, a) => `${a.tecnico().nome} chegou ao ${a.clube().nome}. Ele ainda não sabe quem você é.`,
+    opcoes: [
+      { rotulo: 'Ganhar ele no treino', detalhe: '70%: ganha a confiança dele · 30%: exagera na carga, −1 de OVR', aplicar: (a, st) => { st.tecnicoNovo = null; return a.sorte(0.7) ? (a.confianca(18), 'Primeiro a chegar, último a sair. Ele reparou.') : (a.confianca(6), a.ovr(-1), 'Treinou demais e sentiu a coxa: −1 de OVR.'); } },
+      { rotulo: 'Mostrar quem manda no vestiário', detalhe: (st, a) => `${['idolo', 'lenda'].includes(a.nivelIdolo(st.clube)) ? 70 : 40}%: vira o homem de confiança dele · ${['idolo', 'lenda'].includes(a.nivelIdolo(st.clube)) ? 30 : 60}%: choque de egos, perde espaço`,
+        aplicar: (a, st) => { st.tecnicoNovo = null; const p = ['idolo', 'lenda'].includes(a.nivelIdolo(st.clube)) ? 0.7 : 0.4; return a.sorte(p) ? (a.confianca(28), 'Ele entendeu o recado: o time passa por você.') : (a.confianca(-22), a.efeito('papel', -1, 1), 'Ele não gostou nada. Começou a temporada no banco.'); } },
+    ] },
+  { id: 'cobrarMinutos', titulo: 'Sem espaço', icone: 'relogio', peso: 9,
+    quando: (st, a) => st.jogador.idade >= 20 && st.jogador.idade <= 36 && !st.emprestimo && ['reserva', 'opcao'].includes(a.papel()) && !!st.tecnico && st.tecnico.clube === st.clube && st.ultimaTemporada == null,
+    texto: (st, a) => `Mais uma temporada no banco do ${a.clube().nome}. ${a.tecnico().nome} não te dá espaço.`,
+    opcoes: [
+      { rotulo: 'Cobrar em público', detalhe: '40%: ele cede e você ganha a vaga · 60%: perde a confiança dele e vira manchete',
+        aplicar: (a, st) => (a.sorte(0.4) ? (a.efeito('papel', 4, 1), a.confianca(5), a.flag('cobrou', { ano: st.ano, ok: true }), 'A entrevista caiu como uma bomba, e ele cedeu.') : (a.confianca(-25), a.efeito('papel', -1.5, 1), a.flag('cobrou', { ano: st.ano, ok: false }), 'Ele respondeu na coletiva e te esqueceu de vez.')) },
+      { rotulo: 'Conversar no particular', detalhe: 'Ganha a confiança dele aos poucos · um pouco mais de espaço', aplicar: (a) => { a.confianca(12); a.efeito('papel', 1, 1); return 'Conversa franca. Ele prometeu olhar com outros olhos.'; } },
+      { rotulo: 'Pedir para ser negociado', detalhe: 'Na próxima janela chegam 3 propostas · a torcida não gosta', aplicar: (a, st) => { a.pedirSaida(); a.idolatria(st.clube, -8); a.confianca(-10); return 'O pedido chegou à diretoria. A janela vai ser agitada.'; } },
+    ] },
+  { id: 'tecnicoDesconfia', titulo: 'Fora da lista', icone: 'alerta', peso: 8,
+    quando: (st) => st.jogador.idade >= 19 && !!st.tecnico && st.tecnico.clube === st.clube && st.tecnico.confianca <= 35 && st.ultimaTemporada == null,
+    texto: (st, a) => `${a.tecnico().nome} te deixou fora da lista do clássico. O recado foi claro.`,
+    opcoes: [
+      { rotulo: 'Treinar calado', detalhe: 'Recupera a confiança dele aos poucos', aplicar: (a) => { a.confianca(16); return 'Cabeça baixa e trabalho. Ele vai ter que te ver.'; } },
+      { rotulo: 'Ir à diretoria', detalhe: '50%: o técnico cai · 50%: a diretoria fica com ele, e você perde espaço',
+        aplicar: (a) => (a.sorte(0.5) ? `A diretoria demitiu o técnico. ${a.trocarTecnico(58)} assume e quer você no time.` : (a.confianca(-15), a.efeito('papel', -2, 1), 'A diretoria bancou o técnico. Seu espaço encolheu.')) },
+    ] },
+  { id: 'listaCopa', titulo: 'A lista da Copa', icone: 'passaporte', especial: true,
+    texto: (st, a) => `A lista para a Copa do Mundo ${st.ano + 1} sai no fim da temporada. ${st.jogador.ovr >= corteSelecao(st.paisSelecao) + 2 ? 'Sua vaga parece encaminhada, se o corpo aguentar.' : 'Você está na briga por uma das últimas vagas.'}`,
+    opcoes: [
+      { rotulo: 'Jogar tudo até a lista', detalhe: 'Vaga mais perto · 15%: lesão e corte da Copa', aplicar: (a, st) => { a.efeito('selecao', 2.5, 1); st.riscoCorte = 0.15; return 'Cada jogo vale a Copa. Você não tira o pé.'; } },
+      { rotulo: 'Administrar o corpo', detalhe: 'Chega inteiro · menos jogos no clube e a vaga fica mais difícil', aplicar: (a, st) => { a.efeito('jogos', -0.1, 1); a.efeito('selecao', -1, 1); st.riscoCorte = 0.01; return 'Você escolheu chegar inteiro.'; } },
+    ] },
   { id: 'rivalJunto', titulo: 'O rival no seu vestiário', icone: 'raio', peso: 50, quando: (st) => st.mundo.estrelas[0].clube === st.clube,
     texto: (st, a) => `${a.rival().nome} chegou ao ${a.clube().nome}. Agora vocês disputam o mesmo vestiário.`,
     opcoes: [
@@ -851,12 +939,23 @@ function decisaoRapida(st) {
   if (st.jogador.idade < 18 || r() > (st.k === 1 ? 0.4 : 0.5)) return null;
   const a = api(st, r);
   const usadas = st.rapidasUsadas || [];
-  const cands = RAPIDAS.filter((x) => !usadas.slice(-3).includes(x.id) && (!x.quando || x.quando(st, a)) && !(x.id === 'rivalJunto' && usadas.includes('rivalJunto')));
+  const cands = RAPIDAS.filter((x) => !x.especial && !usadas.slice(-3).includes(x.id) && (!x.quando || x.quando(st, a)) && !(x.id === 'rivalJunto' && usadas.includes('rivalJunto')));
   if (!cands.length) return null;
   const x = sortearPeso(r, cands, (c) => c.peso || 1);
   st.rapidasUsadas = [...usadas, x.id];
+  return montarRapida(st, x, a);
+}
+function montarRapida(st, x, a) {
   return { tipo: 'rapida', id: x.id, titulo: x.titulo, icone: x.icone, texto: typeof x.texto === 'function' ? x.texto(st, a) : x.texto,
-    opcoes: x.opcoes.map((o, i) => ({ tipo: 'rapida', indice: i, rotulo: o.rotulo, titulo: o.rotulo, sub: o.detalhe })) };
+    opcoes: x.opcoes.map((o, i) => ({ tipo: 'rapida', indice: i, rotulo: o.rotulo, titulo: o.rotulo, sub: typeof o.detalhe === 'function' ? o.detalhe(st, a) : o.detalhe })) };
+}
+// Antes de uma temporada de Copa, quem briga por vaga (ou quer chegar inteiro) decide como jogar até a lista.
+function decisaoCopa(st) {
+  const j = st.jogador;
+  const corte = corteSelecao(st.paisSelecao);
+  if (!ANOS_COPA(st.ano + 1) || (st.copaPerguntada || []).includes(st.ano) || j.idade < 19 || j.idade > 36 || j.ovr < corte - 4 || j.ovr > corte + 3 || (st.copaPerguntada || []).length >= 2) return null;
+  st.copaPerguntada = [...(st.copaPerguntada || []), st.ano];
+  return montarRapida(st, RAPIDAS.find((x) => x.id === 'listaCopa'), api(st, rngDe(st.seed, 'copa', st.ano)));
 }
 
 function continuar(st) {
@@ -866,17 +965,20 @@ function continuar(st) {
       st.rapidaFeita = true;
       if (d) { st.decisao = d; return st; }
     }
+    const dc = decisaoCopa(st);
+    if (dc) { st.decisao = dc; return st; }
     const t = simularTemporada(st);
     if (t.momento) { st.pendente = t; st.momento = t.momento; return st; }
     fecharTemporada(st, t);
   }
+  if (!st.fim && st.ultimaTemporada != null) encerrar(st, 'despedida');
   if (!st.fim) st.decisao = gerarDecisao(st);
   return st;
 }
 
 // Pode deixar a cobrança para o cobrador oficial: mais seguro, sem glória (e com cobrança se der errado).
 export const CHANCE_COBRADOR = { penalti: 0.74, falta: 0.38 };
-export const podeDeixar = (m) => !!m && !!CHANCE_COBRADOR[m.tipo] && m.modo !== 'rival';
+export const podeDeixar = (m) => !!m && !!CHANCE_COBRADOR[m.tipo] && m.modo !== 'rival' && m.modo !== 'despedida';
 export function resolverMomento(st, venceu, { deixou = false } = {}) {
   const t = st.pendente; if (!t) return st;
   const m = t.momento;
@@ -937,7 +1039,7 @@ function tipoLance(st, r) {
 }
 // Pressão de 0 a 1: final de Copa do Mundo pesa mais que confronto direto. Sangue frio alivia.
 function pressaoLance(st, f, conf) {
-  const base = f.k === 'sel' ? (f.tipoSel === 'copaMundo' ? 1 : 0.8) : f.k === 'cont' ? (conf === 'UEFA' || conf === 'CONMEBOL' ? 0.85 : 0.65) : f.k === 'contDuelo' ? 0.7
+  const base = f.k === 'sel' ? (f.tipoSel === 'copaMundo' ? 1 : 0.8) : f.k === 'cont' ? (conf === 'UEFA' || conf === 'CONMEBOL' ? 0.85 : 0.65) : f.k === 'contDuelo' ? (f.mm ? 0.8 : 0.7) : f.k === 'selMM' ? (f.tipoSel === 'copaMundo' ? 0.85 : 0.7) : f.k === 'despedida' ? 0.3
     : { mundial: 0.7, cont2: 0.55, copa: 0.5 }[f.k] ?? { titulo: 0.65, queda: 0.6, acesso: 0.55, rival: 0.5, direto: 0.3 }[f.modo] ?? 0.4;
   // Origem e imprensa: o filho do craque é comparado, o garoto da várzea joga solto, quem foi criticado sente o peso.
   const origem = origemDe(st);
@@ -950,7 +1052,7 @@ function pressaoLance(st, f, conf) {
 const ESPERADO = {
   alta: [[18, 1.5], [20, 2.3], [23, 3], [31, 3.6], [99, 3]],
   media: [[18, 1], [20, 1.6], [23, 2.3], [31, 3], [99, 2.5]],
-  baixa: [[18, 0.9], [20, 1.5], [23, 2.2], [31, 3], [99, 2.3]],
+  baixa: [[18, 0.9], [20, 1.5], [23, 2.3], [31, 3], [99, 2.5]],
 };
 const PONTOS_IMPRENSA_TROFEU = { liga: 2, liga2: 0.6, copa: 1, ucl: 3, liberta: 3, cont: 3, cont2: 1.5, mundial: 1, copaMundo: 4, contSel: 2.5, olimpico: 1.5 };
 const PONTOS_IMPRENSA_PREMIO = { bola: 5, bola2: 3, bola3: 2, craqueLiga: 1.5, chuteira: 2, luva: 2, artilheiro: 1, garcom: 1, selecaoAno: 1.5, jovem: 1.5, craqueCopa: 2, goleiroLiga: 1, defensorLiga: 1, meioLiga: 1 };
@@ -966,7 +1068,7 @@ const MANCHETES = {
   },
   ruim: {
     filho: ['A sombra do pai pesa: {N} decepciona no {C}', 'Só o sobrenome? {N} vira alvo da crítica', 'Torcida do {C} cobra mais de {N}: "o pai jogava mais"'],
-    varzea: ['{N} perde espaço no {C} e volta a ser um desconhecido', 'Ano para esquecer de {N} no {C}'],
+    varzea: ['{N} perde espaço no {C} e volta a ser um desconhecido', 'Ano para esquecer de {N} no {C}', 'Quem é {N}? Longe dos holofotes, o garoto da várzea some do mapa'],
     europa: ['Formado na Europa, {N} ainda não convenceu no {C}', 'Muita academia, pouco gol: {N} vira alvo no {C}', '{N} decepciona e a imprensa pergunta: onde está o craque?'],
     bruto: ['Talento jogado fora? {N} não engrena no {C}', 'Promessa que não vingou: {N} some no {C}', '{N} tem talento de sobra e cabeça de menos, diz a imprensa'],
     geral: ['{N} decepciona no {C}', 'Ano ruim de {N}: a torcida do {C} perdeu a paciência', 'Cadê o {N} de antes? Temporada apagada no {C}'],
@@ -978,6 +1080,14 @@ const MANCHETES = {
 // O lance decisivo da temporada, quando ele decidiu alguma coisa, vira a capa.
 function mancheteLance(st, m, N, C, exp) {
   if (!m || m.modo === 'direto') return null;
+  if (m.modo === 'despedida') return m.venceu ? { texto: `${N} se despede ${{ defesa: 'com uma defesa', carrinho: 'salvando o time', passe: 'com uma assistência' }[m.tipo] || 'com gol'}, e o ${C} inteiro chora`, tom: 'bom' } : { texto: `Sem o lance final, mas aplaudido de pé: ${N} se despede do ${C}`, tom: 'bom' };
+  if (m.modo === 'selMM') {
+    const fs = FASE_SEL[m.faseSel] || ['', 'a próxima fase', 'no mata-mata'];
+    const pais = comArtigo(m.meuId); const pl = /^os /.test(pais);
+    const cai = pl ? 'caem' : 'cai', vai = pl ? 'vão' : 'vai';
+    if (m.deixou) return m.venceu || exp === 'baixa' ? null : { texto: `Fugiu da responsabilidade? ${N} não bateu, e ${pais} ${cai} ${fs[2]}`, tom: 'ruim' };
+    return m.venceu ? { texto: `${N} decide, e ${pais} ${vai} para ${fs[1]}`, tom: 'bom' } : { texto: `${N} falha, e ${pais} ${cai} ${fs[2]}`, tom: exp === 'baixa' ? 'neutro' : 'ruim' };
+  }
   const de = m.sel ? artigoPais(m.meuId) : `do ${m.meuNome}`;
   const final = !m.modo;
   if (m.deixou) {
@@ -1013,6 +1123,9 @@ function mancheteDaTemporada(st, t, r) {
     const X = CLUBES[fr.clube].nome;
     return sair(escolha(r, [`Não aguentou a pressão: ${N} deixa o ${X} pela porta dos fundos`, `O ${X} desistiu de ${N}`, `${N} sai do ${X} sem deixar saudade`]), 'ruim', true);
   }
+  if (st.ultimaTemporada === st.ano && !t.momentoResultado) return sair(`A última dança: ${N} se despede do ${C}`, 'bom', true);
+  const cb = st.flags.cobrou;
+  if (cb && cb.ano === st.ano) { st.flags.cobrou = null; return sair(cb.ok ? `${N} peita o técnico e ganha a vaga no ${C}` : `${N} cobra o técnico em público e perde espaço no ${C}`, cb.ok ? 'neutro' : 'ruim', true); }
   const pv = st.flags.provocou;
   if (pv && pv.ano === st.ano) return sair(`${N} provoca o ex-clube, e a imprensa critica: "faltou respeito com o ${CLUBES[pv.clube].nome}"`, 'ruim', true);
   if (t.premios.some((p) => p.id === 'bola')) {
@@ -1038,7 +1151,9 @@ function mancheteDaTemporada(st, t, r) {
     return tom;
   }
   // Quem veio de baixo e não se firma volta ao anonimato.
-  const anonimo = exp === 'baixa' && idade >= 21 && (t.papel === 'reserva' || t.papel === 'opcao');
+  // Também volta ao anonimato quem passa dos 24 longe das ligas grandes, ou na segunda divisão.
+  const longe = !LIGAS_FORTES.has(t.ligaId) && !LIGAS_MEDIAS.has(t.ligaId);
+  const anonimo = exp === 'baixa' && ((idade >= 21 && (t.papel === 'reserva' || t.papel === 'opcao')) || (idade >= 25 && (longe || t.div === 2) && s < e));
   if ((d <= -1.5 || anonimo) && idade >= 19) {
     const tom = sair(escolha(r, MANCHETES.ruim[r() < 0.7 ? chave : 'geral']), 'ruim', d <= -3);
     // Expectativa alta e entrega baixa: a crítica pesa nos votos e na pressão do próximo ano.
@@ -1070,7 +1185,9 @@ function simularTemporada(st) {
   const info = infoClube(st, st.clube);
   const ef = (tipo) => st.efeitos.filter((e) => e.tipo === tipo).reduce((a, e) => a + e.valor, 0);
   const capitao = (st.capitaes || []).includes(st.clube) ? 1.5 : 0;
-  const deltaPapel = j.ovr - info.forca + ef('papel') + efTraco(j.traco, 'papel') + capitao;
+  garantirTecnico(st);
+  const tec = efeitoTecnico(st);
+  const deltaPapel = j.ovr - info.forca + ef('papel') + efTraco(j.traco, 'papel') + capitao + tec;
   const papelLivre = papelDe(deltaPapel + bonusJovem(j.idade));
   const papelSemPromessa = limiteBase(papelLivre, j.idade);
   const papel = comPromessa(st, st.clube, papelSemPromessa);
@@ -1079,9 +1196,9 @@ function simularTemporada(st) {
   const forcas = {};
   for (const id of Object.keys(CLUBES)) forcas[id] = forcaEfetiva(st, r, id, infl);
   const t = { ano: st.ano, idade: j.idade, clube: st.clube, ligaId: info.ligaId, liga: info.ligaNome, div: info.div, emprestimo: !!st.emprestimo,
-    papel, ovrAntes: j.ovr, trofeus: [], premios: [], destaques: [], mundo: {},
+    papel, ovrAntes: j.ovr, trofeus: [], premios: [], destaques: [], mundo: {}, tecnico: { nome: st.tecnico.nome, pais: st.tecnico.pais, confianca: st.tecnico.confianca },
     // Para explicar a minutagem na tela: nível do elenco e o que somou ou tirou na briga por posição.
-    elenco: Math.round(info.forca), ajustePapel: { jovem: papelLivre !== papelDe(deltaPapel) ? bonusJovem(j.idade) : 0, outros: Math.round(ef('papel') + efTraco(j.traco, 'papel')), base: papelSemPromessa !== papelLivre && papel === papelSemPromessa, promessa: papel !== papelSemPromessa } };
+    elenco: Math.round(info.forca), ajustePapel: { jovem: papelLivre !== papelDe(deltaPapel) ? bonusJovem(j.idade) : 0, outros: Math.round(ef('papel') + efTraco(j.traco, 'papel')), tecnico: Math.round(tec * 10) / 10, base: papelSemPromessa !== papelLivre && papel === papelSemPromessa, promessa: papel !== papelSemPromessa } };
 
   // Ligas: tabela final por força + acaso.
   const tabelas = {};
@@ -1143,7 +1260,13 @@ function simularTemporada(st) {
         // O time do rival cruzou o seu caminho antes da final: vira chance de duelo.
         const rc = st.mundo.estrelas[0].clube;
         const jogo = rc !== st.clube && mm.jogos.find((x) => (x.a === st.clube && x.b === rc) || (x.b === st.clube && x.a === rc));
-        if (jogo && jogo.rot !== 'Vice') t[tipo].duelo = { adv: rc, rot: jogo.rot };
+        // Os dois no mata-mata: o duelo cai na fase em que um deles foi eliminado (o outro seguiu vivo).
+        const ordemF = [...rot, 'Campeão'];
+        const iEu = ordemF.indexOf(fase), iEle = ordemF.indexOf(mm.fase[rc]);
+        const iMm = Math.min(iEu, iEle);
+        const noMataMata = rc !== st.clube && lista.includes(rc) && iEu >= 0 && iEle >= 0 && iEu !== iEle && iMm >= (/^Fase/.test(rot[0]) ? 1 : 0) && rot[iMm] !== 'Vice';
+        if (jogo && jogo.rot !== 'Vice') t[tipo].duelo = { adv: rc, rot: jogo.rot, mm: !/^Fase/.test(jogo.rot) };
+        else if (noMataMata) t[tipo].duelo = { adv: rc, rot: rot[iMm], mm: true };
         // Na fase de liga ou de grupos, todo mundo se enfrenta muito: estar na mesma competição já basta.
         else if (rc !== st.clube && lista.includes(rc) && /^Fase/.test(rot[0])) t[tipo].duelo = { adv: rc, rot: rot[0] };
         if (fase === 'Campeão') t.trofeus.push({ comp: nome, tipo: tipo === 'cont' ? (conf === 'UEFA' ? 'ucl' : conf === 'CONMEBOL' ? 'liberta' : 'cont') : 'cont2' });
@@ -1199,10 +1322,20 @@ function simularTemporada(st) {
   const corteEf = corte - (vis - 45) / 10 - (papel === 'titular' ? 1 : papel === 'reserva' ? -3 : 0) - ef('selecao');
   const conv = j.ovr >= corteEf && j.idade >= 18 && ef('jogos') > -0.6;
   t.sel = { pais: ps, convocado: conv };
+  // Ano de Copa: a lista sai, e uma lesão na reta final pode cortar você.
+  const anoCopa = ANOS_COPA(st.ano + 1);
+  if (anoCopa && conv) {
+    const rc = rngDe(st.seed, 'corte', st.ano);
+    const risco = (st.riscoCorte ?? 0.04) * (j.traco === 'aco' ? 0.4 : 1) * (j.origem === 'bruto' ? 1.6 : 1);
+    if (rc() < risco) { t.sel.cortado = true; t.destaques.push({ tipo: 'corte', texto: `Lesão na reta final: cortado da Copa do Mundo ${st.ano + 1}` }); }
+    else t.destaques.push({ tipo: 'copaLista', texto: `Na lista da Copa do Mundo ${st.ano + 1}` });
+  } else if (anoCopa && j.idade >= 19 && j.ovr >= corteEf - 3) t.destaques.push({ tipo: 'foraCopa', texto: `Fora da lista da Copa do Mundo ${st.ano + 1}` });
+  st.riscoCorte = undefined;
+  const joga = conv && !t.sel.cortado;
   const forcaSel = (cod) => {
     let f = (PAISES[cod] ? PAISES[cod][3] : EXTRA_FORCA[cod] || 60) + normal(r) * 1.5;
     f += Math.min(3, st.mundo.estrelas.filter((e) => e.pais === cod && e.ovr >= 86).length * 0.6);
-    if (cod === ps && conv) f += limitar((j.ovr - corteEf) * 0.3, 0, 4);
+    if (cod === ps && joga) f += limitar((j.ovr - corteEf) * 0.3, 0, 4);
     return f;
   };
   if (conv) {
@@ -1220,8 +1353,15 @@ function simularTemporada(st) {
     const mm = mataMata(r, embaralhar(r, ordem.slice(0, tamanho)), (c) => forcaSel(c), rotulos);
     const meu = classificados.includes(ps) ? (mm.fase[ps] || 'Fase de grupos') : 'Não se classificou';
     t.mundo[tipo] = mm.campeao;
-    if (conv) {
-      t.sel.torneio = { nome, fase: meu, campeao: mm.campeao, final: mm.final, tipo };
+    if (joga) {
+      // Quem eliminou você (para o lance no mata-mata).
+      const jg = mm.jogos.find((x) => (x.a === ps || x.b === ps) && x.rot === meu);
+      const elim = jg ? (jg.a === ps ? jg.b : jg.a) : null;
+      // Se você vencer o lance, pega o lugar dele e enfrenta quem ele enfrentou na fase seguinte.
+      const rotProx = rotulos[rotulos.indexOf(meu) + 1];
+      const jp = elim && rotProx ? mm.jogos.find((x) => (x.a === elim || x.b === elim) && x.rot === rotProx) : null;
+      const prox = jp ? (jp.a === elim ? jp.b : jp.a) : null;
+      t.sel.torneio = { nome, fase: meu, campeao: mm.campeao, final: mm.final, tipo, rotulos, elim, prox, elimPassou: !!prox && mm.fase[elim] !== rotProx };
       if (meu === 'Campeão') t.trofeus.push({ comp: nome, tipo });
       if (JOGOS_FASE[meu]) { t.sel.jogos += Math.round(JOGOS_FASE[meu] / 2); t.sel.gols += Math.round(JOGOS_FASE[meu] / 2 * taxa[0] * fOvr * 0.8 * entre(r, 0.5, 1.4)); }
     }
@@ -1249,9 +1389,11 @@ function simularTemporada(st) {
   for (const k of ['cont', 'mundial', 'cont2']) if (t[k] && t[k].final && t[k].final.includes(st.clube)) cands.push({ k, peso: k === 'cont' ? 0.7 : 0.45 });
   if (t.copa && t.copa.final && t.copa.final.includes(st.clube)) cands.push({ k: 'copa', peso: 0.25 });
   if (t.sel.torneio && t.sel.torneio.final && t.sel.torneio.final.includes(ps)) cands.push({ k: 'sel', peso: 0.8, tipoSel: t.sel.torneio.tipo });
+  // Mata-mata da seleção: o jogo da eliminação vira lance (vencer leva o país uma fase adiante).
+  else if (t.sel.torneio && t.sel.titular && t.sel.torneio.elim && FASE_SEL[t.sel.torneio.fase]) cands.push({ k: 'selMM', peso: t.sel.torneio.tipo === 'copaMundo' ? 0.6 : 0.3, tipoSel: t.sel.torneio.tipo });
   // Final contra o time do rival vira lance com muito mais frequência.
   const rivalE = st.mundo.estrelas[0];
-  const doRival = (f) => (f.k === 'sel' ? rivalE.pais !== st.jogador.pais && t.sel.torneio.final.includes(rivalE.pais) : f.k !== 'liga' && t[f.k] && t[f.k].final && t[f.k].final.includes(rivalE.clube) && rivalE.clube !== st.clube);
+  const doRival = (f) => (f.k === 'selMM' ? rivalE.pais !== st.jogador.pais && t.sel.torneio.elim === rivalE.pais : f.k === 'sel' ? rivalE.pais !== st.jogador.pais && t.sel.torneio.final.includes(rivalE.pais) : f.k !== 'liga' && t[f.k] && t[f.k].final && t[f.k].final.includes(rivalE.clube) && rivalE.clube !== st.clube);
   for (const f of cands) if (doRival(f)) { f.peso += 0.35; f.rival = true; }
   {
     const L = LIGA[info.ligaId]; const n = tab.length; const pos = t.posicao;
@@ -1265,20 +1407,26 @@ function simularTemporada(st) {
     if (rivalE.clube !== st.clube && tab.includes(rivalE.clube)) cands.push({ k: 'liga', modo: 'rival', adv: rivalE.clube, peso: 0.07, natural: false, rival: true });
   }
   // Duelo com o time do rival no mata-mata continental (antes da final).
-  for (const k of ['cont', 'cont2']) if (t[k] && t[k].duelo && t[k].duelo.adv === rivalE.clube) cands.push({ k: 'contDuelo', ctx: k, modo: 'rival', adv: t[k].duelo.adv, rot: t[k].duelo.rot, peso: 0.07, natural: false, rival: true });
+  for (const k of ['cont', 'cont2']) if (t[k] && t[k].duelo && t[k].duelo.adv === rivalE.clube) cands.push({ k: 'contDuelo', ctx: k, modo: 'rival', adv: t[k].duelo.adv, rot: t[k].duelo.rot, mm: !!t[k].duelo.mm, peso: t[k].duelo.mm ? 0.1 : 0.07, natural: false, rival: true });
+  // Última temporada anunciada: o jogo de despedida tem lance garantido.
+  const despedidaAgora = st.ultimaTemporada === st.ano;
+  if (despedidaAgora) {
+    const classico = tab.find((id) => id !== st.clube && ehClassico(st.clube, id));
+    cands.push({ k: 'despedida', modo: 'despedida', adv: classico || tab.find((id) => id !== st.clube), peso: 9, natural: false });
+  }
   const devidos = MOMENTOS_GARANTIDOS.filter((idade) => j.idade >= idade).length;
-  const forcar = st.flags.momentoForcado || st.momentosUsados < devidos;
-  if (st.momentosUsados < MAX_MOMENTOS && cands.length) {
+  const forcar = st.flags.momentoForcado || st.momentosUsados < devidos || despedidaAgora;
+  if ((st.momentosUsados < MAX_MOMENTOS || despedidaAgora) && cands.length) {
     cands.sort((a, b) => b.peso - a.peso);
     // Lance garantido prefere o duelo com o rival, quando ele está no caminho.
     const comRival = cands.find((c) => c.rival);
-    const f = forcar && comRival && (st.duelos ? st.duelos.v + st.duelos.d : 0) < 2 ? comRival : cands[0];
+    const f = despedidaAgora ? cands.find((c) => c.k === 'despedida') : forcar && comRival && (st.duelos ? st.duelos.v + st.duelos.d : 0) < 2 ? comRival : cands[0];
     // O clássico contra o rival acontece com mais frequência que uma rodada qualquer.
-    const pesoFogo = f.rival && (f.k === 'liga' || f.k === 'contDuelo') ? 0.3 : f.peso;
+    const pesoFogo = f.k === 'contDuelo' && f.mm ? 0.45 : f.rival && (f.k === 'liga' || f.k === 'contDuelo') ? 0.3 : f.peso;
     if (forcar || (titular && pesoFogo > 0 && r() < pesoFogo * freq)) {
       st.flags.momentoForcado = false;
       const tipo = tipoLance(st, r);
-      const advClube = f.k === 'sel' ? null : f.k === 'liga' || f.k === 'contDuelo' ? f.adv : (t[f.k].final || []).find((x) => x !== st.clube);
+      const advClube = f.k === 'sel' || f.k === 'selMM' ? null : f.k === 'liga' || f.k === 'contDuelo' || f.k === 'despedida' ? f.adv : (t[f.k].final || []).find((x) => x !== st.clube);
       const rivalNaFinal = f.rival || (advClube && advClube === rivalE.clube);
       // A torcida lembra como você saiu: vaia quem saiu cedo ou trocou de lado, aplaude o ídolo.
       const saida = advClube && (st.saidas || {})[advClube];
@@ -1286,8 +1434,16 @@ function simularTemporada(st) {
       const pressao = limitar(pressaoLance(st, f, info.conf) + (torcida === 'vaia' ? 0.15 : torcida === 'aplauso' ? -0.1 : 0) + (rivalNaFinal ? 0.1 : 0), 0, 1);
       const base = { k: f.k, tipo, facil: !!efTraco(j.traco, 'facil') || !!st.flags.frio, ovr: j.ovr, pressao, torcida,
         rival: rivalNaFinal ? { nome: rivalE.nome, grupo: grupo(rivalE.pos), pais: rivalE.pais } : null };
-      if (f.k === 'contDuelo') {
-        const fase = /^Fase/.test(f.rot) ? f.rot : `${f.rot}, jogo de ida`;
+      if (f.k === 'despedida') {
+        t.momento = { ...base, modo: 'despedida', comp: info.ligaNome, fase: 'Último jogo da carreira', titulo: 'Lance de <em>despedida</em>',
+          aposta: `Estádio lotado para a sua despedida. ${{ defesa: 'Falta uma última defesa.', carrinho: 'Falta um último desarme.', passe: 'Falta a última assistência.' }[tipo] || 'Falta o gol de despedida.'}`,
+          desfecho: ['Despedida perfeita!', 'Aplaudido de pé'], adversario: CLUBES[f.adv].nome, advId: f.adv, meuId: st.clube, meuNome: CLUBES[st.clube].nome, natural: false };
+      } else if (f.k === 'selMM') {
+        const ctx = t.sel.torneio; const adv = ctx.elim;
+        t.momento = { ...base, modo: 'selMM', sel: true, comp: ctx.nome, fase: FASE_SEL[ctx.fase][0], faseSel: ctx.fase, aposta: 'Quem perder volta para casa.', desfecho: ['Classificado!', 'Eliminado'],
+          adversario: nomePais(adv), advId: adv, meuId: ps, meuNome: nomePais(ps), natural: false };
+      } else if (f.k === 'contDuelo') {
+        const fase = /^Fase/.test(f.rot) ? f.rot : `${{ Oitavas: 'Oitavas de final', Quartas: 'Quartas de final' }[f.rot] || f.rot}, jogo de ida`;
         t.momento = { ...base, modo: 'rival', comp: t[f.ctx].nome, fase, aposta: `Do outro lado está o seu rival, ${rivalE.nome}.`, desfecho: ['Duelo vencido!', 'Duelo perdido'],
           adversario: CLUBES[f.adv].nome, advId: f.adv, meuId: st.clube, meuNome: CLUBES[st.clube].nome, natural: false };
       } else if (f.k === 'liga') {
@@ -1324,7 +1480,28 @@ function artigoPais(cod) {
 }
 export { artigoPais };
 
+// Nome da fase do mata-mata da seleção: [como aparece, para onde vai quem vence, onde cai quem perde].
+const FASE_SEL = { '16 avos': ['16 avos de final', 'as oitavas', 'nos 16 avos'], Oitavas: ['Oitavas de final', 'as quartas', 'nas oitavas'], Quartas: ['Quartas de final', 'a semifinal', 'nas quartas'], Semifinal: ['Semifinal', 'a final', 'na semifinal'] };
+const comArtigo = (cod) => artigoPais(cod).replace(/^dos /, 'os ').replace(/^do /, 'o ').replace(/^da /, 'a ').replace(/^de /, '');
 function aplicarFinal(st, t, m, venceu) {
+  if (m.modo === 'despedida') return;
+  if (m.modo === 'selMM') {
+    const ctx = t.sel.torneio;
+    if (venceu && ctx && ctx.rotulos) {
+      const i = ctx.rotulos.indexOf(ctx.fase);
+      if (i >= 0 && ctx.rotulos[i + 1]) {
+        ctx.fase = ctx.rotulos[i + 1]; t.sel.jogos += 1;
+        // Você toma o lugar de quem eliminou e cai na fase seguinte, para quem ele enfrentaria.
+        const { elim, prox } = ctx; const meu = m.meuId;
+        if (elim && prox) {
+          const naFinal = ctx.fase === 'Vice';
+          if (ctx.final) ctx.final = ctx.final.map((x) => (x !== elim ? x : naFinal ? meu : ctx.elimPassou ? prox : meu));
+          if (ctx.elimPassou && ctx.campeao === elim) { ctx.campeao = prox; t.mundo[ctx.tipo] = prox; }
+        }
+      }
+    }
+    return;
+  }
   if (m.modo === 'rival') {
     // Vencer o duelo dá holofote na Bola de Ouro desta temporada.
     st.efeitos.push({ tipo: 'bola', valor: venceu ? 2.5 : -1, resta: 1 });
@@ -1413,7 +1590,8 @@ function torcidaDaTemporada(st, t) {
   if (t.acesso) n += 10;
   if (t.rebaixado) n -= 12;
   const m = t.momentoResultado;
-  if (m && !m.sel && m.k !== 'sel') n += m.deixou ? (m.venceu ? 0 : -3) : m.venceu ? 8 : -5;
+  if (m && m.modo === 'despedida') n += m.venceu ? 12 : 6;
+  else if (m && !m.sel && m.k !== 'sel') n += m.deixou ? (m.venceu ? 0 : -3) : m.venceu ? 8 : -5;
   for (const p of t.premios) n += { bola: 6, craqueLiga: 4, artilheiro: 2, goleiroLiga: 3, defensorLiga: 3, meioLiga: 3 }[p.id] || 0;
   idolatria(st, id, t.emprestimo ? n * 0.6 : n);
   const depois = nivelIdolo(st, id, 1);
@@ -1544,6 +1722,7 @@ function fecharTemporada(st, t) {
   if (t.acesso) t.destaques.push({ tipo: 'acesso', texto: `${CLUBES[st.clube].nome} conquista o acesso` });
   torcidaDaTemporada(st, t);
   t.manchete = mancheteDaTemporada(st, t, r);
+  tecnicoDaTemporada(st, t);
 
   // Totais. Agora sim os clubes trocam de divisão.
   for (const [c, l] of st.ligaPendente || []) st.ligaDe[c] = l;
@@ -1616,7 +1795,8 @@ function fecharTemporada(st, t) {
   st.ano++;
   st.blocoRestante--;
   // Fim de carreira.
-  if (j.idade >= IDADE_FIM) encerrar(st, 'idade');
+  if (st.ultimaTemporada != null) encerrar(st, 'despedida');
+  else if (j.idade >= IDADE_FIM) encerrar(st, 'idade');
   else if (j.idade >= 26 && j.ovr < 45) encerrar(st, 'forcada');
 }
 const LESOES = [['Lesão no ligamento do joelho', 6], ['Ruptura do tendão de Aquiles', 8], ['Fratura no pé', 3], ['Lesão muscular grave', 2], ['Lesão no tornozelo', 2]];
@@ -1629,6 +1809,10 @@ function premio(st, t, id, nome, det) {
 
 function encerrar(st, motivo) {
   st.fim = true; st.motivoFim = motivo; st.blocoRestante = 0;
+  // Homenagens: lenda tem a camisa aposentada; ídolo ganha jogo de despedida.
+  const leg = legadoTorcida(st);
+  const lendas = leg.filter((x) => x.nivel === 'lenda');
+  st.homenagens = (lendas.length ? lendas : leg.filter((x) => x.nivel === 'idolo').slice(0, 1)).map((x) => ({ clube: x.id, nivel: x.nivel }));
   st.nota = notaLenda(st);
   st.veredito = vereditoImprensa(st);
 }
@@ -1703,8 +1887,14 @@ const maiuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 function textoLance(m) {
   const rival = m.rival ? m.rival.nome : 'o rival';
   if (m.deixou) {
-    const onde = !m.modo ? `na final ${artigoLiga(m.comp)}` : { titulo: 'na briga pelo título', queda: 'contra a queda', acesso: 'na briga pelo acesso', direto: 'no confronto direto' }[m.modo] || '';
+    const onde = !m.modo ? `na final ${artigoLiga(m.comp)}` : m.modo === 'selMM' ? `${(FASE_SEL[m.faseSel] || [])[2] || 'no mata-mata'} ${artigoLiga(m.comp)}` : { titulo: 'na briga pelo título', queda: 'contra a queda', acesso: 'na briga pelo acesso', direto: 'no confronto direto' }[m.modo] || '';
     return { texto: `Deixou ${m.tipo === 'falta' ? 'a falta' : 'o pênalti'} para o cobrador ${onde}, e ${m.venceu ? 'deu certo' : 'ele errou'}`, tom: m.venceu ? 'neutro' : 'ruim' };
+  }
+  if (m.modo === 'despedida') return m.venceu ? { texto: maiuscula(`${LANCE_HIST[m.tipo] || 'o lance'} de despedida, no último jogo`), tom: 'bom', peso: 6 } : { texto: 'O último jogo, aplaudido de pé', tom: 'neutro', peso: 5 };
+  if (m.modo === 'selMM') {
+    const fs = FASE_SEL[m.faseSel] || ['', 'a próxima fase', 'no mata-mata'];
+    return m.venceu ? { texto: maiuscula(`${LANCE_HIST[m.tipo] || 'o lance'} que levou ${comArtigo(m.meuId)} para ${fs[1]} ${artigoLiga(m.comp)}`), tom: 'bom', peso: 3 }
+      : { texto: maiuscula(`${LANCE_PERDIDO[m.tipo] || 'o lance perdido'} ${fs[2]} ${artigoLiga(m.comp)}`), tom: 'ruim', peso: 2 };
   }
   if (m.venceu) {
     const x = LANCE_HIST[m.tipo] || 'o lance';
@@ -1744,6 +1934,7 @@ export function historiaCarreira(st) {
     for (const d of t.destaques) {
       if (d.tipo === 'capitao' || d.tipo === 'idolo' || d.tipo === 'lenda') add(t.idade, d.texto.split(':')[0], 'bom', d.tipo === 'lenda' ? 4 : 2);
       else if (d.tipo === 'estreia') add(t.idade, 'Primeira convocação para a seleção', 'bom', 1);
+      else if (d.tipo === 'corte') add(t.idade, d.texto, 'ruim', 3);
       else if (d.tipo === 'rival') add(t.idade, d.texto, 'neutro', 1);
       else if (d.tipo === 'despedida') add(t.idade, d.texto, 'bom', 2);
       else if (d.tipo === 'rebaixado' && !vistos['queda:' + t.clube]) { vistos['queda:' + t.clube] = 1; add(t.idade, d.texto, 'ruim', 1); }
@@ -1757,7 +1948,11 @@ export function historiaCarreira(st) {
     if (tt) add(tt.idade, `Ouro olímpico com ${artigoPais(tr.pais || st.paisSelecao).replace(/^dos /, 'os ').replace(/^do /, 'o ').replace(/^da /, 'a ').replace(/^de /, '')}`, 'bom', 3);
   }
   const fim = st.temporadas.length ? st.temporadas[st.temporadas.length - 1].idade + 1 : st.jogador.idade;
-  if (st.fim) add(fim, st.motivoFim === 'voluntaria' ? 'Pendurou as chuteiras' : st.motivoFim === 'forcada' ? 'O corpo pediu para parar' : 'Aposentadoria aos 40', 'neutro', 9);
+  for (const h of st.homenagens || []) {
+    if (h.nivel === 'lenda') add(fim, `O ${CLUBES[h.clube].nome} aposentou a camisa ${st.jogador.numero}`, 'bom', 7);
+    else add(fim, `Jogo de despedida no ${CLUBES[h.clube].nome}, com estádio lotado`, 'bom', 5);
+  }
+  if (st.fim) add(fim, st.motivoFim === 'voluntaria' ? 'Pendurou as chuteiras' : st.motivoFim === 'despedida' ? `Última temporada anunciada: fim de carreira aos ${fim}` : st.motivoFim === 'forcada' ? 'O corpo pediu para parar' : 'Aposentadoria aos 40', 'neutro', 9);
   // No máximo 14 momentos: os mais importantes ficam, na ordem da carreira.
   const escolhidos = itens.map((x, i) => ({ ...x, i })).sort((a, b) => b.peso - a.peso || a.i - b.i).slice(0, 14);
   return escolhidos.sort((a, b) => a.idade - b.idade || a.i - b.i).map(({ idade, texto, tom }) => ({ idade, texto, tom }));
